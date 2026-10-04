@@ -29,11 +29,10 @@ jobs:
       #       export/debug/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          haxelib --always --quiet --global --skip-dependencies update haxelib
+          arch -x86_64 haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          arch -x86_64 haxelib run lime rebuild mac -nocolor
           arch -x86_64 haxelib run lime build mac -debug -DCOMPILE_EXPERIMENTAL
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
@@ -89,11 +88,9 @@ jobs:
       #       export/debug/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime rebuild mac -nocolor
           haxelib run lime build mac -debug -DCOMPILE_EXPERIMENTAL
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7

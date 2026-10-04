@@ -5,8 +5,8 @@
 
 		<!-- Hxcpp & OpenFL & Lime (Required for Flixel) -->
 		<git name="hxcpp" url="https://github.com/CodenameCrew/cne-hxcpp"/>
-		<git name="openfl" url="https://github.com/CodenameCrew/cne-openfl" ref="cne" skipDeps="true"/>
-		<git name="lime" url="https://github.com/CodenameCrew/cne-lime" ref="cne" skipDeps="true"/>
+		<git name="openfl" url="https://github.com/CodenameCrew/cne-openfl" ref="cne"/>
+		<git name="lime" url="https://github.com/CodenameCrew/cne-lime" ref="cne"/>
 
 		<!-- Flixel -->
 		<git name="flixel" url="https://github.com/CodenameCrew/cne-flixel" ref="cne" skipDeps="true"/>
@@ -28,7 +28,6 @@
 		<!-- For building lime -->
 		<lib global="true" name="hxp"/> <lib name="hxp"/>
 		<lib global="true" name="format"/> <lib name="format"/>
-		<lib global="true" name="svg"/> <lib name="svg"/>
 	</if>
 
 	<!-- Hxcpp Building -->
@@ -37,7 +36,6 @@
 
 		<!-- Build hxcpp -->
 		<cmd inLib="hxcpp" dir="tools/hxcpp" cmd="haxe compile.hxml" />
-		<cmd inLib="lime" cmd="haxelib run lime rebuild hxcpp"/>
 	</if>
 
 	<!-- Lime Building -->
@@ -47,7 +45,7 @@
 		<!-- Build lime -->
 		<cmd inLib="lime" dir="tools" cmd="haxe tools.hxml"/>
 		<unless cond="no-lime-rebuild">
-			<cmd inLib="lime" cmd="haxelib run lime rebuild $PLATFORM -nocolor -nocffi -release"/>
+			<cmd inLib="lime" cmd="haxelib run lime rebuild $PLATFORM -nocolor -release"/>
 		</unless>
 	</if>
 </libraries>
