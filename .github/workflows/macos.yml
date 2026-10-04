@@ -32,11 +32,9 @@ jobs:
       #       export/release/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          arch -x86_64 haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          arch -x86_64 haxelib run lime rebuild mac -nocolor -release
           arch -x86_64 haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
       - name: Tar files
         run: tar -zcvf CodenameEngine.tar.gz -C export/release/macos/bin .
@@ -96,11 +94,9 @@ jobs:
       #       export/release/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime rebuild mac -nocolor -release
           haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
       - name: Tar files
         run: tar -zcvf CodenameEngine.tar.gz -C export/release/macos/bin .
@@ -155,10 +151,10 @@ jobs:
         with:
           name: Codename Engine-ARM64
           path: arm
-      - name: Tar files (x64)
-        run: tar -xvf intel/CodenameEngine.tar.gz -C intel
-      - name: Tar files (ARM64)
-        run: tar -xvf arm/CodenameEngine.tar.gz -C arm
+      - name: Extract files (x64)
+        run: tar -xzvf intel/CodenameEngine.tar.gz -C intel
+      - name: Extract files (ARM64)
+        run: tar -xzvf arm/CodenameEngine.tar.gz -C arm
       - name: Removing ARM64 and x64 artifacts
         uses: geekyeggo/delete-artifact@v6
         with:
