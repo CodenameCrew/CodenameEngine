@@ -61,6 +61,14 @@ Compiling to another platform is going to be another full build and rounds of te
 2. Run the required setup script (`setup-windows.bat` on Windows, `setup-unix.sh` on Mac and Linux).
     - This installs the engine's libraries **and builds Lime** (its tools and native library) for your platform, so your C++ compiler (in case its missing in Windows, the script will guide the installation) and Lime's extra libraries must already be installed.
     - If you'd rather skip building Lime, run the script with `--no-lime-rebuild` and rebuild it yourself with `haxelib run lime rebuild <platform>`.
+    - Warning: If you encounter any errors while building (ex. `No such file or directory`), lime's git submodules may be outdated. In that case, try the following steps below:
+      1. Run `cd .haxelib/lime/git` to enter the local lime repository.
+      2. Run the following commands to initialize lime's submodules:
+          - `git submodule init`
+          - `git submodule sync`
+          - `git submodule update`
+      3. Run `cd ../../..` to navigate back to the CodenameEngine repository.
+      4. Run `haxelib run lime rebuild <platform> -clean` to rebuild lime.
 3. Compile the *unmodified* build of Codename by doing any of the following:
     1. Manually compile by running `haxelib run lime build <platform> -nocffi` / `haxelib run lime test <platform> -nocffi`. You can run `haxelib run lime setup` to make your install of Lime global, which allows you to omit `haxelib run` every time you want to build or test.
     2. Using the helper script for your platform in `/building`. This would be `cne-windows.bat` in Windows, and `cne-unix.sh` on Mac and Linux. You may run `cne-windows.bat -help` or `cne-unix.sh -help` for commands you can use.
