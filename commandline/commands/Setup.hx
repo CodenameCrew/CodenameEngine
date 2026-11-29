@@ -44,6 +44,7 @@ class Setup {
 			"i" => "ignore-sum"
 		]);
 		var CHECK_VSTUDIO = !args.existsOption("no-vscheck");
+		var CHECK_GIT = !args.existsOption("no-gitcheck");
 		var REINSTALL_ALL = args.existsOption("reinstall");
 		var IGNORE_SUM = REINSTALL_ALL || args.existsOption("ignore-sum");
 		var SILENT = args.existsOption("silent-progress");
@@ -157,7 +158,8 @@ class Setup {
 		final defines = args.args.copy();
 		defines.push(platform);
 		defines.push("true");
-		if(args.args.length == 0) defines.push("all");
+		if (args.args.length == 0) defines.push("all");
+		if (args.existsOption("no-lime-rebuild")) defines.push("no-lime-rebuild");
 
 		function parse(libNode:Access) {
 			if(libNode.name == "if" || libNode.name == "unless") {
@@ -188,7 +190,35 @@ class Setup {
 			Sys.command(cmd);
 		}
 
-		for(event in events) {
+		if (CHECK_VSTUDIO && Compiler.getBuildTarget().toLowerCase() == "windows" && !vswhere([  // moved this above everything due to rebuild commands
+			"-latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+			"-products * -requiresAny -requires Microsoft.VisualStudio.Component.Windows10SDK.19041 Microsoft.VisualStudio.Component.Windows11SDK.*"
+		])) {
+			prettyPrint("Installing Microsoft Visual Studio Community Components (Dependency)");
+
+			// thanks to @crowplexus for these two lines!  - Nex
+			command("curl -L -# -o vs_Community.exe https://aka.ms/vs/17/release/vs_community.exe");
+			command("vs_Community.exe --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows10SDK.19041 -p");  // i know some other versions may work too, but just in case  - Nex
+			FileSystem.deleteFile("vs_Community.exe");
+
+			prettyPrint("Because of this component, if you want to compile, you need to restart the device.\nAFTER YOU REBOOT, remember to run this setup again to install the remaining engine's libraries!");
+			Sys.print("Do you wish to do it now [y/n]? ");
+			if (Sys.stdin().readLine().toLowerCase() == "y") command("shutdown /r /t 0 /f");
+			return;
+		}
+
+		var hasGit = false;
+		try hasGit = new Process('git --version').exitCode(true) == 0 catch (_) {}  // if git doesnt exist it'll crash the process, in vswhere i check before if it exists since its windows only so thats a diff story  - Nex
+		if (CHECK_GIT && Lambda.exists(events, e -> e.type == INSTALL && (e.data:Library).type == "git") && !hasGit) {
+			prettyPrint([
+				"!! ERROR !!",
+				"Git is required to install the engine's libraries but it was not found on your system.",
+				"Please install Git (https://git-scm.com/downloads) and run this setup again!"
+			].join("\n"));
+			return;
+		}
+
+		for (event in events) {
 			switch(event.type) {
 				case INSTALL:
 					var lib:Library = event.data;
@@ -269,7 +299,7 @@ class Setup {
 			}
 		}
 
-		if(shouldCheckHaxeVersion) {
+		if (shouldCheckHaxeVersion) {
 			final proc = new Process('haxe --version');
 			proc.exitCode(true);
 			final haxeVer = proc.stdout.readLine();
@@ -293,36 +323,24 @@ class Setup {
 		}
 
 		try File.saveContent(libSumFile, libSum) catch (_) {}
+	}
 
-		if (CHECK_VSTUDIO && Compiler.getBuildTarget().toLowerCase() == "windows" ) {
-			var files = Sys.getEnv("ProgramFiles(x86)");
-			if (files == null) files = "C:/Program Files (x86)";
+	public static function vswhere(args:Array<String>) {
+		var files = Sys.getEnv("ProgramFiles(x86)");
+		if (files == null) files = "C:/Program Files (x86)";
 
-			// vswhere.exe is used to find any visual studio related installations on the system, including full visual studio ide installations, visual studio build tools installations, and other related components  - Nex
-			var vswhere = '$files/Microsoft Visual Studio/Installer/vswhere.exe';
-			var installed = false;
-			if (FileSystem.exists(vswhere)) {
-				var process = new Process('"$vswhere" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -requires Microsoft.VisualStudio.Component.Windows10SDK.19041 -property installationPath');
-				var out = StringTools.trim(process.stdout.readAll().toString());
-				var code = process.exitCode(true);
-				process.close();
+		// vswhere.exe is used to find any visual studio related installations on the system, including full visual studio ide installations, visual studio build tools installations, and other related components  - Nex
+		final vswhere = '$files/Microsoft Visual Studio/Installer/vswhere.exe';
+		if (!FileSystem.exists(vswhere)) return false;
 
-				installed = code == 0 && out != "";  // vswhere gives 0 even when the component is missing  - Nex
-			}
+		for (arg in args) {
+			final process = new Process(vswhere, arg.split(" "));
+			final out = StringTools.trim(process.stdout.readAll().toString());
 
-			if (!installed) {
-				prettyPrint("Installing Microsoft Visual Studio Community (Dependency)");
-
-				// thanks to @crowplexus for these two lines!  - Nex
-				command("curl -L -# -o vs_Community.exe https://aka.ms/vs/17/release/vs_community.exe");
-				command("vs_Community.exe --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows10SDK.19041 -p");
-				FileSystem.deleteFile("vs_Community.exe");
-
-				prettyPrint("Because of this component, if you want to compile, you need to restart the device.");
-				Sys.print("Do you wish to do it now [y/n]? ");
-				if(Sys.stdin().readLine().toLowerCase() == "y") command("shutdown /r /t 0 /f");
-			}
+			if (process.exitCode(true) != 0 || out == "") return false;  // vswhere returns an error code only when theres an actual process error, not if it cant find the component; if it cant find it returns an empty string  - Nex
 		}
+
+		return true;
 	}
 
 	public static function prettyPrint(text:String) {

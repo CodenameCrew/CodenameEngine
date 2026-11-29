@@ -1,7 +1,9 @@
 package funkin.backend.system.framerate;
 
 import funkin.backend.system.Logs;
+#if (windows || mac)
 import funkin.backend.utils.native.HiddenProcess;
+#end
 #if cpp
 import cpp.Float64;
 import cpp.UInt64;
