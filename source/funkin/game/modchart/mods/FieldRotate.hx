@@ -7,13 +7,13 @@ class FieldRotate extends BaseModifier {
 	var fieldY:ModifierFloat = 0;
 	var fieldZ:ModifierFloat = 0;
 
-	var localPitch:LaneModValue = new LaneModValue("localpitch", "");
-	var localYaw:LaneModValue = new LaneModValue("localyaw", "");
-	var localRoll:LaneModValue = new LaneModValue("localroll", "");
+	var localPitch:LaneModValue = new LaneModValue("localpitch", "", 0, ["rotationx"]);
+	var localYaw:LaneModValue = new LaneModValue("localyaw", "", 0, ["rotationy"]);
+	var localRoll:LaneModValue = new LaneModValue("localroll", "", 0, ["rotationz"]);
 
-	var pitch:LaneModValue = new LaneModValue("pitch", "");
-	var yaw:LaneModValue = new LaneModValue("yaw", "");
-	var roll:LaneModValue = new LaneModValue("roll", "");
+	var pitch:LaneModValue = new LaneModValue("pitch", "", 0, ["fieldpitch"]);
+	var yaw:LaneModValue = new LaneModValue("yaw", "", 0, ["fieldyaw"]);
+	var roll:LaneModValue = new LaneModValue("roll", "", 0, ["fieldroll"]);
 
 	public function new(parent:ModchartManager) {
 		super(parent, 10);

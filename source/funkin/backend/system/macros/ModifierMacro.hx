@@ -245,8 +245,10 @@ class ModifierMacro {
 			}
 			for (aliasArr in aliases) {
 				for (alias in aliasArr) {
-					funkin.game.modchart.ModchartManager.references.set(StringTools.replace(alias, "%c", ""), $i{clsName});
-					funkin.game.modchart.ModchartManager.references.set(alias, $i{clsName});
+					var colIdx = alias.indexOf("%c");
+
+					funkin.game.modchart.ModchartManager.references.set(colIdx < 0 ? alias : StringTools.replace(alias, "%c", ""), $i{clsName});
+					funkin.game.modchart.ModchartManager.references.set(colIdx < 0 ? alias + "%c" : alias, $i{clsName});
 				}
 			}
 		}

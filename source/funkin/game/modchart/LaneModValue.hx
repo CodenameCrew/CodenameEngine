@@ -45,11 +45,13 @@ class LaneModValue {
 
 		if (aliases != null) {
 			for (alias in aliases) {
-				if (!ignoreBase)
-					manager.aliases.set(alias.replace("%c", ""), prefix + suffix);
-	
+				var colIdx = alias.indexOf("%c");
+
 				for (i in 0...manager.laneCount)
-					manager.aliases.set(alias.replace("%c", Std.string(i)), prefix + i + suffix);
+					manager.aliases.set(colIdx < 0 ? alias + i : alias.replace("%c", Std.string(i)), prefix + i + suffix);
+
+				if (!ignoreBase)
+					manager.aliases.set(colIdx < 0 ? alias : alias.replace("%c", ""), prefix + suffix);
 			}
 		}
 	}
