@@ -120,7 +120,7 @@ class VSliceParser {
 					if (values.ease != "CLASSIC" && values.ease != null) {
 						if (values.ease == "INSTANT") arr = arr.concat([false]);
 						else {
-							var cneEase = parseEase(values.ease);
+							var cneEase = parseEase(values.ease, values.easeDir);
 							arr = arr.concat([true, values.duration == null ? 4 : values.duration, cneEase[0], cneEase[1]]);
 						}
 					}
@@ -148,7 +148,7 @@ class VSliceParser {
 						}, values.anim, values.force == null ? false : values.force]
 					});
 				case "ScrollSpeed":
-					var cneEase = values.ease == null || values.ease == "INSTANT" ? ["linear", null] : parseEase(values.ease);
+					var cneEase = values.ease == null || values.ease == "INSTANT" ? ["linear", null] : parseEase(values.ease, values.easeDir);
 					result.events.push({
 						time: event.t,
 						name: "Scroll Speed Change",  // we dont support the strumline value and also i will put the whole ease name into a single parameter since it works anyways  - Nex
@@ -161,7 +161,7 @@ class VSliceParser {
 						params: [values.rate == null ? 4 : values.rate, values.intensity == null ? 1 : values.intensity]
 					});
 				case "ZoomCamera":
-					var cneEase = values.ease == null || values.ease == "INSTANT" ? ["linear", null] : parseEase(values.ease);
+					var cneEase = values.ease == null || values.ease == "INSTANT" ? ["linear", null] : parseEase(values.ease, values.easeDir);
 					result.events.push({
 						time: event.t,
 						name: "Camera Zoom",  // we dont support the direct mode since welp, its kind of useless here  - Nex
@@ -254,7 +254,8 @@ class VSliceParser {
 		return null;
 	}
 
-	public static function parseEase(vsliceEase:String):Array<String> {
+	public static function parseEase(vsliceEase:String, ?vsliceEaseDir:String):Array<String> {
+		if (vsliceEaseDir != null) return [vsliceEase, vsliceEaseDir]; // they changed it for some reason
 		for (key in ['InOut', 'In', 'Out']) if (vsliceEase.endsWith(key)) return [vsliceEase.substr(0, vsliceEase.length - key.length), key];
 		return [vsliceEase];
 	}
