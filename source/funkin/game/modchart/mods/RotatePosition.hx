@@ -12,7 +12,7 @@ class RotatePosition extends BaseModifier {
 	var centerRotateZ:LaneModValue = new LaneModValue("centerrotatez", "");
 
 	public function new(parent:ModchartManager) {
-		super(parent, 0);
+		super(parent, 10);
 	}
 
 	final screenCenter:Vector3D = new Vector3D();
