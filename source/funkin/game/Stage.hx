@@ -142,11 +142,23 @@ class Stage extends FlxBasic implements IBeatReceiver {
 						var isSolid = node.name == "solid";
 
 						var spr = new FunkinSprite();
-						(isSolid ? spr.makeSolid : spr.makeGraphic)(
-							Std.parseInt(node.att.width),
-							Std.parseInt(node.att.height),
-							(node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1
-						);
+
+						if ((node.has.color && node.att.color.contains(",")) || (node.has.colors && node.att.colors.contains(","))) {
+							spr.loadGraphic(flixel.util.FlxGradient.createGradientBitmapData(
+								Std.parseInt(node.att.width),
+								Std.parseInt(node.att.height),
+								[for (a in (node.has.color ? node.att.color : node.att.colors).split(",")) CoolUtil.getColorFromDynamic(a)],
+								node.has.chunksize ? Std.parseInt(node.att.chunksize) : 1,
+								node.has.rotation ? Std.parseInt(node.att.rotation) : 90,
+								node.has.interpolate && node.att.interpolate != "false"
+							));
+						} else {
+							(isSolid ? spr.makeSolid : spr.makeGraphic)(
+								Std.parseInt(node.att.width),
+								Std.parseInt(node.att.height),
+								(node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1
+							);
+						}
 
 						if (isSolid) tempRemove(node.x, "updateHitbox");
 						for (a in ["width", "height", "color"]) tempRemove(node.x, a);
