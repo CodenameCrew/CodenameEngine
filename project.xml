@@ -173,6 +173,8 @@
 	<library name="assets"    preload="true"  if="PRELOAD_ALL"/>
 	<library name="assets"    preload="false" if="NO_PRELOAD_ALL"/>
 
+	<assets path="art/mac_crash_guide.txt" rename="IF IT CRASHES AT STARTUP.txt" type="text" if="mac" />
+
 	<section unless="TEST_BUILD">
 		<assets path="assets/"    rename="assets"	exclude="*.ogg" if="web"/>
 		<assets path="assets/"    rename="assets"	exclude="*.mp3" unless="web"/>
@@ -222,7 +224,7 @@
 
 	<!-- EXPERMENTAL FEATURES -->
 	<haxedef name="EXPERIMENTAL_FLXGRAPHIC_DESTROY_FIX"/>
-	<haxedef name="openfl_dpi_aware" unless="mac"/>
+	<haxedef name="openfl_dpi_aware"/>
 	<haxedef name="openfl_pool_events"/>
 	<haxedef name="openfl-enable-handle-error"/>
 	<haxedef name="lime_disable_assets_version"/>

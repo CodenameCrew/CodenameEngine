@@ -1,14 +1,18 @@
 package funkin.backend.system.framerate;
 
 import funkin.backend.system.Logs;
-import funkin.backend.utils.MemoryUtil;
+#if (windows || mac)
 import funkin.backend.utils.native.HiddenProcess;
+#end
 #if cpp
 import cpp.Float64;
 import cpp.UInt64;
 #end
 #if windows
 import funkin.backend.utils.native.Windows;
+#end
+#if linux
+import sys.io.File;
 #end
 
 using StringTools;
@@ -27,12 +31,18 @@ class SystemInfo extends FramerateCategory {
 
 	public static function init() {
 		#if linux
-		var process = new HiddenProcess("cat", ["/etc/os-release"]);
-		if (process.exitCode() != 0) Logs.error('Unable to grab OS Label');
+		var osRelease = null;
+		try {
+			var input = File.read("/etc/os-release", false);
+			osRelease = input.readAll().toString();
+			input.close();
+		} catch (_) {}
+
+		if (osRelease == null) Logs.error('Unable to grab OS Label');
 		else {
 			var osName = "";
 			var osVersion = "";
-			for (line in process.stdout.readAll().toString().split("\n")) {
+			for (line in osRelease.split("\n")) {
 				if (line.startsWith("PRETTY_NAME=")) {
 					var index = line.indexOf('"');
 					if (index != -1)
@@ -104,10 +114,13 @@ class SystemInfo extends FramerateCategory {
 
 			cpuName = process.stdout.readAll().toString().trim().split(":")[1].trim();
 			#elseif linux
-			var process = new HiddenProcess("cat", ["/proc/cpuinfo"]);
-			if (process.exitCode() != 0) throw 'Could not fetch CPU information';
+			var cpuInfo = null;
+			var input = File.read("/proc/cpuinfo", false);
+			cpuInfo = input.readAll().toString();
+			input.close();
+			if (cpuInfo == null) throw 'Could not fetch CPU information';
 
-			for (line in process.stdout.readAll().toString().split("\n")) {
+			for (line in cpuInfo.split("\n")) {
 				if (line.indexOf("model name") == 0) {
 					cpuName = line.substring(line.indexOf(":") + 2);
 					break;

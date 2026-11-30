@@ -33,13 +33,9 @@ jobs:
       - name: Installing/Updating libraries
         run: |
           haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime setup -alias -y -nocffi
-          haxelib run lime rebuild hxcpp
-          haxelib run lime rebuild tools
-          haxelib run lime rebuild windows -nocolor -release
           haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -DHXCPP_OPTIMIZE_LINK
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7

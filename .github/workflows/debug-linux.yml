@@ -41,13 +41,9 @@ jobs:
       - name: Installing/Updating libraries
         run: |
           haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime setup -alias -y -nocffi
-          haxelib run lime rebuild hxcpp
-          haxelib run lime rebuild tools
-          haxelib run lime rebuild linux -nocolor
           haxelib run lime build linux -debug -DCOMPILE_EXPERIMENTAL
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .

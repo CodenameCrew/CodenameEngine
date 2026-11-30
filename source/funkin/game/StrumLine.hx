@@ -261,11 +261,11 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		}
 
 		if (daNote.tooLate) {
-			if (!cpu) {
+			if (cpu) deleteNote(daNote);
+			else {
 				if (PlayState.instance != null) PlayState.instance.noteMiss(this, daNote);
 				else __dispatchOnMiss(daNote);
 			}
-			else deleteNote(daNote);
 			return;
 		}
 
