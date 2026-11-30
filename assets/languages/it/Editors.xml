@@ -78,9 +78,9 @@
 
 		<group name="ChartDataScreen" prefix="chartDataScreen.">
 			<str id="title">Proprietà del Chart</str>
-			<str id="editChartData">Modifica informazioni del Chart</str>
+			<str id="editChartData">Modifica info. del Chart</str>
 			<str id="stage">Palcoscenico</str>
-			<str id="scrollSpeed">Velocità di Scorrimento</str>
+			<str id="scrollSpeed">Velocità di Scorr.</str>
 		</group>
 
 		<group name="SongPosInfo" prefix="songPosInfo.">
@@ -170,10 +170,10 @@
 			<str id="scrollSpeed">Velocità di Scorrimento</str>
 			<str id="stagePos">Posizione</str>
 			<str id="scale">Scala</str>
-			<str id="spacing">Spaziatura</str>
-			<str id="hudPos">Posizione HUD(X [Rapporto 0-1],Y)</str>
+			<str id="spacing">Spazio</str>
+			<str id="hudPos">Posizione HUD(X [Tra 0-1],Y)</str>
 			<str id="visible">Visibile?</str>
-			<str id="useChartScrollSpeed">Velocità Scorrimento Chart?</str>
+			<str id="useChartScrollSpeed">Usa Velocità Chart?</str>
 			<str id="vocalSuffix">Suffisso delle Voci</str>
 			<str id="keyCount">Numero di Note</str>
 		</group>
@@ -431,17 +431,17 @@
 					<str id="scale">Scala</str>
 					<str id="editInfo">Modifica Informazioni</str>
 					<str id="editSprite">Modifica Sprite</str>
-					<str id="camPosition">Posizioni Telecamera (X, Y)</str>
+					<str id="camPosition">Pos. Telecamera (X, Y)</str>
 					<str id="charFlipped">Invertito?</str>
 					<str id="antialiased">Con antialiasing?</str>
-					<str id="testCharAs">Prova personaggio come...</str>
-					<str id="charDesign">Personaggio realizzato come...</str>
+					<str id="testCharAs">Prova come...</str>
+					<str id="charDesign">Realizzato come...</str>
 				</group>
 
 				<group name="CharacterDragModeWindow" prefix="dragMode.">
-					<str id="currentDrag">Modalità di Trascinamento Attuale</str>
-					<str id="offset">Scostamento</str>
-					<str id="position">Posizione</str>
+					<str id="currentDrag">Modalità Trascinamento</str>
+					<str id="offset">Scostam.</str>
+					<str id="position">Posiz.</str>
 					<str id="none">Nessuno</str>
 				</group>
 
@@ -628,21 +628,21 @@
 			<str id="elementName">Nome Elemento</str>
 			<str id="nameID">Nome Identificatore</str>
 			<str id="imageFile">File Immagine\n(in "{0}")</str>
-			<str id="scroll">Scorrimento {0}</str>
+			<str id="scroll">Scorr. {0}</str>
 			<str id="scale">Scala {0}</str>
 			<str id="width">Larghezza</str>
 			<str id="height">Altezza</str>
 			<str id="camera">Teleamera {0}</str>
-			<str id="spacing">Spaziatura (X, Y)</str>
-			<str id="skew">Distorsione {0}</str>
+			<str id="spacing">Spazio (X, Y)</str>
+			<str id="skew">Inclinaz. {0}</str>
 			<str id="alpha">Opacità</str>
-			<str id="angle">Angolazione</str>
-			<str id="zoomFactor">Fattore di Ingrandimento</str>
+			<str id="angle">Angolo</str>
+			<str id="zoomFactor">Fattore Zoom</str>
 			<str id="positionName">Nome Posizione</str>
 			<str id="flipX">Inverti X</str>
 			<str id="antialiasing">Antialiasing</str>
-			<str id="highMemory">Utilizzo di memoria alto</str>
-			<str id="lowMemory">Utilizzo di memoria basso</str>
+			<str id="highMemory">Memoria alta</str>
+			<str id="lowMemory">Memoria bassa</str>
 			<str id="attributes">Attributi</str>
 			<str id="transformPreview">Anteprima Trasformazione:</str>
 			<str id="animations">Animazioni</str>
