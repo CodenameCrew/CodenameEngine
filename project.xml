@@ -43,6 +43,9 @@
 		<haxedef name="HXCPP_TRACY_INCLUDE_CALLSTACKS"/>
 	</section>
 
+	<!-- Requires the hxcpp fork that exports __hxcpp_gc_yieldpoint; remove this line when building against stock hxcpp. -->
+	<haxedef name="HXCPP_GC_YIELDPOINT" if="cpp"/>
+
 	<!-- Uncomment this to achive faster compile times, will strip extraneous and commonly unused features. -->
 	<!-- <define name="STRIPPED_COMPILE" unless="debug"/> -->
 
