@@ -1,11 +1,42 @@
 package funkin.backend.utils;
 
 import flixel.util.FlxColor;
+import haxe.io.Bytes;
+import haxe.io.Path;
+import lime.graphics.Image;
 import openfl.display.BitmapData;
 import openfl.geom.Point;
 import openfl.geom.Rectangle;
+#if WEBP_SUPPORT
+import webp.WebP;
+#end
 
 final class BitmapUtil {
+	public static function isWebP(bytes:Bytes):Bool {
+		return bytes != null && bytes.length >= 12 && bytes.getString(0, 4) == "RIFF" && bytes.getString(8, 4) == "WEBP";
+	}
+
+	public static function imageFromBytes(bytes:Bytes):Image {
+		#if WEBP_SUPPORT
+		if (isWebP(bytes)) return WebP.getImageFromBytes(bytes);
+		#end
+		return Image.fromBytes(bytes);
+	}
+
+	public static function imageFromFile(path:String):Image {
+		#if WEBP_SUPPORT
+		if (Path.extension(path).toLowerCase() == "webp") return WebP.getImageFromBytes(sys.io.File.getBytes(path));
+		#end
+		return Image.fromFile(path);
+	}
+
+	public static function bitmapDataFromBytes(bytes:Bytes):BitmapData {
+		#if WEBP_SUPPORT
+		if (isWebP(bytes)) return BitmapData.fromImage(WebP.getImageFromBytes(bytes));
+		#end
+		return BitmapData.fromBytes(bytes);
+	}
+
 	/**
 	 * Returns the most present color in a Bitmap.
 	 * @param bmap Bitmap

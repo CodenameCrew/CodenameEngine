@@ -73,7 +73,7 @@ class ModsFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 		var path = getAssetPath();
 		editedTimes[id] = FileSystem.stat(path).mtime.getTime();
 
-		var e = Image.fromFile(path);
+		var e = BitmapUtil.imageFromFile(path);
 		return e;
 	}
 

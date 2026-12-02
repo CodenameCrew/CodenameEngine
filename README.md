@@ -99,5 +99,6 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 - Credits to the [flixel-animate](https://github.com/MaybeMaru/flixel-animate) team for the Animate Atlas support
 - Credits to Smokey555 for the backup Animate Atlas to spritesheet code
 - Credits to MAJigsaw77 for [hxvlc](https://github.com/MAJigsaw77/hxvlc) (video cutscene/mp4 support) and [hxdiscord_rpc](https://github.com/MAJigsaw77/hxdiscord_rpc) (discord rpc integration)
+- Credits to Binpuki for [hxWebP](https://github.com/Binpuki/hxWebP) (webp image support)
 - Credits to [Ninjamuffin99](https://github.com/ninjamuffin99) and the [Funkin Crew](https://github.com/FunkinCrew) for the base game Friday Night Funkin'
 </details>

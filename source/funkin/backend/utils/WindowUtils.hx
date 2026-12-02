@@ -138,7 +138,7 @@ final class WindowUtils {
 		WindowUtils.title = title != null ? title : (Flags.WINDOW_TITLE_USE_MOD_NAME ? Flags.MOD_NAME : Flags.TITLE);
 
 		if (image != null && Assets.exists(image = Paths.image(image)))
-			Lib.application.window.setIcon(Image.fromBytes(Assets.getBytes(image)));
+			Lib.application.window.setIcon(BitmapUtil.imageFromBytes(Assets.getBytes(image)));
 	}
 
 	/**
