@@ -11,8 +11,8 @@ class StatsInfo extends FramerateCategory {
 		visible = Options.fpsCounterStats;
 	}
 
-	public override function __enterFrame(t:Int) {
-		if (alpha <= 0.05) return;
+	public override function __enterFrame(t:Float) {
+		if (alpha <= 0.05 || !visible) return;
 
 		var buf = new StringBuf();
 		StringMacro.addLine(buf, 'totalDC: ${Context3DStats.totalDrawCalls()}');

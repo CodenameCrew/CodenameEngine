@@ -5,6 +5,7 @@ package funkin.editors.charter;
 import flixel.input.keyboard.FlxKey;
 import flixel.math.FlxPoint;
 import flixel.sound.FlxSound;
+import flixel.sound.FlxSoundData;
 import flixel.util.FlxSort;
 import funkin.backend.chart.*;
 import funkin.backend.chart.ChartData;
@@ -368,6 +369,11 @@ class Charter extends UIState {
 						keybind: [SPACE],
 						onSelect: _playback_play
 					},
+					{
+						label: translate("playback.snap"),
+						onSelect: _playback_snap,
+						icon: Options.charterPauseQuant ? 1 : 0
+					},
 					null,
 					{
 						label: translate("playback.speedRaise", ["25"]),
@@ -582,7 +588,9 @@ class Charter extends UIState {
 		if (Framerate.isLoaded) {
 			Framerate.fpsCounter.alpha = 0.4;
 			Framerate.memoryCounter.alpha = 0.4;
+			#if SHOW_BUILD_ON_FPS
 			Framerate.codenameBuildField.alpha = 0.4;
+			#end
 		}
 
 		if (Options.editorsResizable)
@@ -607,7 +615,9 @@ class Charter extends UIState {
 		if(Framerate.isLoaded) {
 			Framerate.fpsCounter.alpha = 1;
 			Framerate.memoryCounter.alpha = 1;
+			#if SHOW_BUILD_ON_FPS
 			Framerate.codenameBuildField.alpha = 1;
+			#end
 		}
 		super.destroy();
 	}
@@ -622,11 +632,24 @@ class Charter extends UIState {
 		Conductor.setupSong(PlayState.SONG);
 		noteTypes = PlayState.SONG.noteTypes;
 
-		FlxG.sound.setMusic(FlxG.sound.load(Paths.inst(__song, __diff, PlayState.SONG.meta.instSuffix)));
-		if (Assets.exists(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix)))
-			vocals = FlxG.sound.load(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix));
+		// TODO: MAYBE MAKE WAVEFORMS WORK TOO FOR STREAMED SOUNDS??
+
+		var data = FlxSoundData.fromAssetKey(Paths.inst(__song, __diff, PlayState.SONG.meta.instSuffix), false);
+		if (data.isStreamable) data.buffer.load();
+
+		FlxG.sound.setMusic(FlxG.sound.load(data));
+
+		if (Assets.exists(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix))) {
+			data = FlxSoundData.fromAssetKey(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix), false);
+			if (data.isStreamable) data.buffer.load();
+
+			vocals = FlxG.sound.load(data);
+		}
 		else
-			vocals = new FlxSound();
+		{
+			vocals = FlxG.sound.list.recycle(FlxSound);
+			vocals.alive = vocals.exists = true;
+		}
 
 		vocals.muted = !PlayState.SONG.meta.needsVoices;
 		vocals.group = FlxG.sound.defaultMusicGroup;
@@ -637,6 +660,28 @@ class Charter extends UIState {
 		for (strL in PlayState.SONG.strumLines) {
 			createStrumline(strumLines.members.length, strL, false, false);
 			noteCount += strL.notes.length;
+		}
+
+		// checks for newly created songs
+		if (PlayState.SONG.strumLines.length == 0) {
+			createStrumline(0, {
+				characters: ["dad"],
+				type: 0, // Opponent
+				notes: [],
+				position: "dad",
+				visible: true,
+				keyCount: 4
+			}, false, false);
+
+			createStrumline(1, {
+				characters: ["bf"],
+				type: 1, // Player
+				notes: [],
+				position: "boyfriend",
+				visible: true,
+				strumLinePos: 0.75,
+				keyCount: 4
+			}, false, false);
 		}
 
 		// create notes
@@ -699,7 +744,7 @@ class Charter extends UIState {
 		CharterGridSeperatorBase.lastConductorSprY = Math.NEGATIVE_INFINITY;
 
 		updateWaveforms();
-		updateCameraChanges();
+		updateEventChanges();
 	}
 
 	public function getWavesToGenerate():Array<{name:String, sound:FlxSound}> {
@@ -755,8 +800,11 @@ class Charter extends UIState {
 		}
 	}
 
-	public function updateCameraChanges() {
-		if (!Options.charterShowCameraHighlights) return;
+	public function updateEventChanges() {
+
+		var characterChanges:Array<Array<CharacterChange>> = [];
+		for(i in 0...strumLines.members.length)
+			characterChanges.push([]);
 
 		cameraMovementChanges = [];
 		for (grp in [leftEventsGroup, rightEventsGroup]) {
@@ -764,11 +812,17 @@ class Charter extends UIState {
 			grp.sortEvents();
 			for(e in grp.members) {
 				for(event in e.events) {
-					if (event.name == "Camera Movement") {
+					if (event.name == "Camera Movement" && Options.charterShowCameraHighlights) {
 						cameraMovementChanges.push({
 							strumLineID: event.params[0],
 							step: e.step,
 							endStep: __endStep
+						});
+					} else if(event.name == "Character Change"){
+						characterChanges[event.params[0]].push({
+							index: event.params[1],
+							character: event.params[2],
+							step: e.step
 						});
 					}
 				}
@@ -785,6 +839,35 @@ class Charter extends UIState {
 				cameraMovementChanges[i-1].endStep = cameraMovementChanges[i].step;
 			}
 		}
+
+		if(characterChanges.length != 0)
+			for(index => sl in strumLines.members){
+				//need to sort again for both local and global events to be used
+				characterChanges[index].sort(function(e1, e2) {
+					return FlxSort.byValues(FlxSort.ASCENDING, e1.step, e2.step);
+				});
+
+				strumLines.members[index].characterChanges = characterChanges[index];
+			}
+
+		for(e in leftEventsGroup.members) {
+			for(event in e.events) {
+				if (event.name == "Camera Movement"){
+					e.refreshEventIcons();
+					break;
+				}
+			}
+		}
+
+		for(e in rightEventsGroup.members) {
+			for(event in e.events) {
+				if (event.name == "Camera Movement"){
+					e.refreshEventIcons();
+					break;
+				}
+			}
+		}
+
 	}
 
 	public override function beatHit(curBeat:Int) {
@@ -1179,6 +1262,7 @@ class Charter extends UIState {
 			var note:CharterNote = cast selected;
 			note.strumLineID = strumLines.members.indexOf(note.strumLine);
 			note.strumLine = null; // For static undos :D
+			CharterNote.callScriptOnNote('onCharterNoteDelete', note);
 			notesGroup.remove(note);
 			note.kill();
 		} else if (selected is CharterEvent) {
@@ -1198,9 +1282,11 @@ class Charter extends UIState {
 
 		notesGroup.autoSort = false;
 		selection.loop(function (n:CharterNote) {
+			final lastAlive = n.alive;
 			n.strumLine = strumLines.members[n.strumLineID];
 			n.revive();
 			notesGroup.add(n);
+			if (!lastAlive) CharterNote.callScriptOnNote('onCharterNoteRevive', n);
 		}, function (e:CharterEvent) {
 			e.revive();
 			(e.global ? rightEventsGroup : leftEventsGroup).add(e);
@@ -1744,7 +1830,6 @@ class Charter extends UIState {
 		if (selection == null || selection.length == 0) return;
 		selection.loop((n:CharterNote) -> {
 			noteDeleteAnims.deleteNotes.push({note: n, time: noteDeleteAnims.deleteTime});
-			CharterNote.callScriptOnNote('onCharterNoteDelete', n);
 		});
 		selection = deleteSelection(selection, true);
 	}
@@ -1759,7 +1844,6 @@ class Charter extends UIState {
 			if (oldNote != null && oldNote.step == note.step && oldNote.strumLineID == note.strumLineID && oldNote.id == note.id) {
 				noteDeleteAnims.deleteNotes.push({note: oldNote, time: noteDeleteAnims.deleteTime});
 				toDelete.push(oldNote);
-				CharterNote.callScriptOnNote('onCharterNoteDelete', oldNote);
 			}
 			oldNote = note;
 		}
@@ -1915,16 +1999,21 @@ class Charter extends UIState {
 		if (Conductor.songPosition >= FlxG.sound.music.getDefault(vocals).length - Conductor.songOffset) return;
 
 		if (FlxG.sound.music.playing) {
-			FlxG.sound.music.pause();
-			vocals.pause();
-			for (strumLine in strumLines.members) strumLine.vocals.pause();
-		} else {
-			FlxG.sound.music.play(true, Conductor.songPosition + Conductor.songOffset);
-			vocals.play(true, FlxG.sound.music.getActualTime());
-			for (strumLine in strumLines.members) {
-				strumLine.vocals.play(true, FlxG.sound.music.getActualTime());
-			}
+			final arr = [FlxG.sound.music, vocals];
+			for (strumLine in strumLines.members) arr.push(strumLine.vocals);
+			FlxSound.pauseSounds(arr);
+
+			if (Options.charterPauseQuant) Conductor.songPosition = Conductor.getTimeForStep(quantStep(Conductor.curStepFloat));
 		}
+		else {
+			final time = Conductor.songPosition + Conductor.songOffset;
+			final arr = [FlxG.sound.music.prepare(time), vocals.prepare(time)];
+			for (strumLine in strumLines.members) arr.push(strumLine.vocals.prepare(time));
+			FlxSound.playSounds(arr);
+		}
+	}
+	function _playback_snap(t) {
+		t.icon = (Options.charterPauseQuant = !Options.charterPauseQuant) ? 1 : 0;
 	}
 
 	function _playback_speed_raise(_) playBackSlider.value += .25;
@@ -1996,7 +2085,7 @@ class Charter extends UIState {
 		__event.refreshEventIcons();
 		(__event.global ? rightEventsGroup : leftEventsGroup).add(__event);
 		undos.addToUndo(CEditEvent(__event, [], __event.events));
-		updateCameraChanges();
+		updateEventChanges();
 	}
 
 	public function getBookmarkList():Array<ChartBookmark> {
@@ -2224,7 +2313,7 @@ class Charter extends UIState {
 	}
 	function _view_showeventCameraHighlights(t) {
 		t.icon = (Options.charterShowCameraHighlights = !Options.charterShowCameraHighlights) ? 1 : 0;
-		updateCameraChanges();
+		updateEventChanges();
 	}
 	function _view_switchWaveformRainbow(t) {
 		t.icon = (Options.charterRainbowWaveforms = !Options.charterRainbowWaveforms) ? 1 : 0;
@@ -2714,4 +2803,10 @@ typedef CameraChange = {
 	var strumLineID:Int;
 	var step:Float;
 	var endStep:Float;
+}
+
+typedef CharacterChange = {
+	var character:String;
+	var index:Int;
+	var step:Float;
 }

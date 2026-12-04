@@ -3,26 +3,38 @@ package funkin.options.categories;
 import funkin.backend.system.framerate.Framerate;
 
 class AppearanceOptions extends TreeMenuScreen {
+	var framerateOption:NumOption; // use for changing the text
 	var fpsAdvancedOption:TextOption;
 	var lastFPSDebugMode:Int = 1; 
 
 	public function new() {
 		super('optionsTree.appearance-name', 'optionsTree.appearance-desc', 'AppearanceOptions.');
 
-		add(new NumOption(getNameID('framerate'), getDescID('framerate'),
-			30, 240, 1,
+		add(new ArrayOption(getNameID('framePacer'), getDescID('framePacer'),
+			[0, 1, 2, 3], [getID('framePacer-off'), getID('framePacer-adaptive'), getID('framePacer-followDisplay'), getID('framePacer-unlimited')],
+			'framePacerMode', __changeFramePacer
+		));
+		add(framerateOption = new NumOption(getNameID('framerate'), getDescID('framerate'),
+			30, Math.POSITIVE_INFINITY, 1,
 			'framerate', __changeFPS
 		));
+		framerateOption.locked = Options.framePacerMode >= 2;
 		add(new Checkbox(getNameID('fpsCounter'), getDescID('fpsCounter'), 'fpsCounter', __changeFPSCounter));
 		add(new Checkbox(getNameID('flashingMenu'), getDescID('flashingMenu'), 'flashingMenu'));
 		add(new Checkbox(getNameID('colorHealthBar'), getDescID('colorHealthBar'), 'colorHealthBar'));
 		add(new Checkbox(getNameID('week6PixelPerfect'), getDescID('week6PixelPerfect'), 'week6PixelPerfect'));
+		#if DISCORD_RPC add(new Checkbox(getNameID('discordRPC'), getDescID('discordRPC'), 'discordRPC')); #end
 
 		add(new Separator());
 		add(new TextOption('optionsMenu.advanced', 'optionsTree.appearance.advanced-desc', ' >', () ->
 			parent.addMenu(new AdvancedAppearanceOptions())));
 
 		__changeFPSCounter();
+	}
+
+	private function __changeFramePacer(value:Int) {
+		Options.applyFramePacerMode();
+		framerateOption.locked = value >= 2;
 	}
 
 	private function __changeFPS(value:Float) {
@@ -37,7 +49,7 @@ class AppearanceOptions extends TreeMenuScreen {
 		
 		if (Options.fpsCounter) {
 			if (fpsAdvancedOption == null) {
-				insert(2, fpsAdvancedOption = new TextOption(getNameID('fpsAdvanced'), getDescID('fpsAdvanced'), ' >', () -> parent.addMenu(new FramerateAppearanceOptions())));
+				insert(3, fpsAdvancedOption = new TextOption(getNameID('fpsAdvanced'), getDescID('fpsAdvanced'), ' >', () -> parent.addMenu(new FramerateAppearanceOptions())));
 			}
 		} else if (fpsAdvancedOption != null) {
 			remove(fpsAdvancedOption, true);
@@ -55,7 +67,7 @@ class AdvancedAppearanceOptions extends TreeMenuScreen {
 
 		add(new ArrayOption(getNameID('quality'), getDescID('quality'),
 			[0, 1, 2], [getID('quality-low'), getID('quality-high'), getID('quality-custom')],
-			'quality', __changeQuality, null
+			'quality', __changeQuality
 		));
 
 		for (option in (qualityOptions = [

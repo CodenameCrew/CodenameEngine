@@ -1,11 +1,18 @@
 package funkin.backend.system.framerate;
 
 import funkin.backend.system.Logs;
-import funkin.backend.utils.MemoryUtil;
+#if (windows || mac)
 import funkin.backend.utils.native.HiddenProcess;
+#end
 #if cpp
 import cpp.Float64;
 import cpp.UInt64;
+#end
+#if windows
+import funkin.backend.utils.native.Windows;
+#end
+#if linux
+import sys.io.File;
 #end
 
 using StringTools;
@@ -24,12 +31,18 @@ class SystemInfo extends FramerateCategory {
 
 	public static function init() {
 		#if linux
-		var process = new HiddenProcess("cat", ["/etc/os-release"]);
-		if (process.exitCode() != 0) Logs.error('Unable to grab OS Label');
+		var osRelease = null;
+		try {
+			var input = File.read("/etc/os-release", false);
+			osRelease = input.readAll().toString();
+			input.close();
+		} catch (_) {}
+
+		if (osRelease == null) Logs.error('Unable to grab OS Label');
 		else {
 			var osName = "";
 			var osVersion = "";
-			for (line in process.stdout.readAll().toString().split("\n")) {
+			for (line in osRelease.split("\n")) {
 				if (line.startsWith("PRETTY_NAME=")) {
 					var index = line.indexOf('"');
 					if (index != -1)
@@ -54,26 +67,30 @@ class SystemInfo extends FramerateCategory {
 			if (osName != "")
 				osInfo = '${osName} ${osVersion}'.trim();
 		}
-		#elseif windows
-		var windowsCurrentVersionPath = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
-		var buildNumber = Std.parseInt(RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, "CurrentBuildNumber"));
-		var edition = RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, "ProductName");
-
-		var lcuKey = "WinREVersion"; // Last Cumulative Update Key On Older Windows Versions
-		if (buildNumber >= 22000) { // Windows 11 Initial Release Build Number
-			edition = edition.replace("Windows 10", "Windows 11");
-			lcuKey = "LCUVer"; // Last Cumulative Update Key On Windows 11
-		}
-
-		var lcuVersion = RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, lcuKey);
-
-		osInfo = edition;
-
-		if (lcuVersion != null && lcuVersion != "")
-			osInfo += ' ${lcuVersion}';
-		else if (lime.system.System.platformVersion != null && lime.system.System.platformVersion != "")
-			osInfo += ' ${lime.system.System.platformVersion}';
 		#else
+		#if windows
+		final buildNumber = Windows.getBuildNumber();
+
+		if (buildNumber >= 9200) {
+			final windowsCurrentVersionPath = "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion";
+			var edition = RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, "ProductName");
+
+			var lcuKey = "WinREVersion"; // Last Cumulative Update Key On Older Windows Versions
+			if (buildNumber >= 22000) {
+				edition = edition.replace("Windows 10", "Windows 11");
+				lcuKey = "LCUVer";
+			}
+
+			final lcuVersion = RegistryUtil.get(HKEY_LOCAL_MACHINE, windowsCurrentVersionPath, lcuKey);
+
+			osInfo = edition;
+			if (lcuVersion != null && lcuVersion != "")
+				osInfo += ' ${lcuVersion}';
+			else if (lime.system.System.platformVersion != null && lime.system.System.platformVersion != "")
+				osInfo += ' ${lime.system.System.platformVersion}';
+		}
+		else
+		#end
 		if (lime.system.System.platformLabel != null && lime.system.System.platformLabel != "" && lime.system.System.platformVersion != null && lime.system.System.platformVersion != "")
 			osInfo = '${lime.system.System.platformLabel.replace(lime.system.System.platformVersion, "").trim()} ${lime.system.System.platformVersion}';
 		else
@@ -82,17 +99,28 @@ class SystemInfo extends FramerateCategory {
 
 		try {
 			#if windows
-			cpuName = RegistryUtil.get(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "ProcessorNameString");
+			if (buildNumber >= 9200) {
+				cpuName = RegistryUtil.get(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "ProcessorNameString");
+			}
+			else {
+				var process = new HiddenProcess("wmic", ["cpu", "get", "name"]);
+				if (process.exitCode() != 0) throw 'Could not fetch CPU information';
+
+				cpuName = process.stdout.readAll().toString().trim().split("\n")[1].trim();
+			}
 			#elseif mac
 			var process = new HiddenProcess("sysctl -a | grep brand_string"); // Somehow this isn't able to use the args but it still works
 			if (process.exitCode() != 0) throw 'Could not fetch CPU information';
 
 			cpuName = process.stdout.readAll().toString().trim().split(":")[1].trim();
 			#elseif linux
-			var process = new HiddenProcess("cat", ["/proc/cpuinfo"]);
-			if (process.exitCode() != 0) throw 'Could not fetch CPU information';
+			var cpuInfo = null;
+			var input = File.read("/proc/cpuinfo", false);
+			cpuInfo = input.readAll().toString();
+			input.close();
+			if (cpuInfo == null) throw 'Could not fetch CPU information';
 
-			for (line in process.stdout.readAll().toString().split("\n")) {
+			for (line in cpuInfo.split("\n")) {
 				if (line.indexOf("model name") == 0) {
 					cpuName = line.substring(line.indexOf(":") + 2);
 					break;
@@ -182,8 +210,8 @@ class SystemInfo extends FramerateCategory {
 		visible = Options.fpsCounterSystem;
 	}
 
-	public override function __enterFrame(t:Int) {
-		if (alpha <= 0.05) return;
+	public override function __enterFrame(t:Float) {
+		if (alpha <= 0.05 || !visible) return;
 
 		var buf = new StringBuf();
 		buf.add(__formattedSysText);

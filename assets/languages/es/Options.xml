@@ -63,9 +63,15 @@
 	</group>
 
 	<group name="AppearanceOptions" prefix="AppearanceOptions.">
+		<str id="framePacer-name">Sincronía</str>
+		<str id="framePacer-desc">Pantalla ajusta los FPS a la tasa de refresco de tu monitor y activa la sincronización de scanlines y la alineación de envío; la opción FPS se desactiva mientras está activa. Adaptativo sólo las activa cuando los FPS coinciden con la tasa de refresco o una división exacta de ella (1/2, 1/4...). Apagado vuelve al comportamiento anterior. Sin límite elimina por completo el límite de FPS. La sincronización cuesta unos 0.3 ms de latencia de entrada: en pantalla completa la línea de desgarro queda fijada en el borde de la pantalla, fuera de la vista, y en modo ventana cada fotograma se muestra en vez de dar tirones.</str>
+		<str id="framePacer-off">Apagado</str>
+		<str id="framePacer-adaptive">Adaptativo</str>
+		<str id="framePacer-followDisplay">Pantalla</str>
+		<str id="framePacer-unlimited">Sin límite</str>
+
 		<str id="framerate-name">FPS</str>
 		<str id="framerate-desc">Yo creo que se explica sólo.</str>
-		<str id="framerate-unlimited">Ilimitado</str>
 
 		<str id="flashingMenu-name">Luces Intermitentes</str>
 		<str id="flashingMenu-desc">Si está desactivado, el menú no parpadeará, y otros parpadeos serán más lentos.</str>
@@ -189,7 +195,10 @@
 		<str id="charterAutoSavesSeparateFolder-name">Carpeta de Autoguardados</str>
 		<str id="charterAutoSavesSeparateFolder-desc">Si está activado, el autoguardado se guardará en otra carpeta con su fecha en vez de sobreescribir el archivo actual. (song/autosaves/)</str>
 
-		<str id="legacyMemoryCounter-name">Contador de Memoria Clásico</str>
-		<str id="legacyMemoryCounter-desc">Si está activado, el contador de memoria mostrará el uso de memoria del GC de Haxe y su máximo (el comportamiento original) en vez de la memoria de trabajo vista en el Administrador de Tareas.</str>	</group>
+		<str id="legacyModMenuNames-name">Nombres de mods heredados</str>
+		<str id="legacyModMenuNames-desc">Si se marca esta opción, se utilizará el nombre de la carpeta del mod para el mod.</str>
 
+		<str id="legacyMemoryCounter-name">Contador de Memoria Clásico</str>
+		<str id="legacyMemoryCounter-desc">Si está activado, el contador de memoria mostrará el uso de memoria del GC de Haxe y su máximo (el comportamiento original) en vez de la memoria de trabajo vista en el Administrador de Tareas.</str>
+	</group>
 </language>

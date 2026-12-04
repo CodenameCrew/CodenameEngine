@@ -10,6 +10,7 @@ import flixel.graphics.frames.FlxFramesCollection;
 import flixel.util.typeLimit.OneOfTwo;
 
 import animate.FlxAnimateFrames;
+import animate.FlxAnimateFrames.FlxAnimateSpritemapCollection;
 
 import funkin.backend.assets.ModsFolder;
 import funkin.backend.scripting.Script;
@@ -21,47 +22,54 @@ class Paths
 	public static var assetsTree:AssetsLibraryList;
 
 	public static var tempFramesCache:Map<String, FlxFramesCollection> = [];
+	static var tempPathsCache:Map<String, Null<String>> = [];
 
 	public static function init() {
 		FlxG.signals.preStateSwitch.add(function() {
 			tempFramesCache.clear();
+			tempPathsCache.clear();
 		});
 	}
 
 	static function getExistingPath(path:String, prefix:String, nullFail:Bool):Null<String> {
 		var fixedPath = prefix + path;
 
-		#if (sys && !windows)
 		if (Assets.exists(fixedPath)) return fixedPath;
-		else if (Flags.PATHS_UNIX_FIX) {
-			final isFile = path.lastIndexOf(".") != -1, parts = path.split("/");
-			final n = parts.length - 1;
+		else if (Flags.PATHS_CASE_SENSITIVE_FIX || (prefix.contains("data/config")) || (prefix.contains("data") && path.contains("config"))) {
+			if (tempPathsCache.exists(fixedPath)) return tempPathsCache.get(fixedPath);
+
+			final isFile = path.lastIndexOf(".") != -1, parts = path.split("/"), keyCache = fixedPath;
+			var n = parts.length - 1, hasEndSlash = parts[n] == "", pass = true;
+			if (hasEndSlash) {
+				parts.pop();
+				n--;
+			}
 
 			fixedPath = prefix;
 			for (i => part in parts) {
-				final partIsFile = isFile && i == n;
-				final lower = part.toLowerCase(), entries = partIsFile ? assetsTree.getFiles(fixedPath) : assetsTree.getFolders(fixedPath);
-				var pass = false;
+				if (pass) pass = false;
+				else {
+					fixedPath += (i == n && !hasEndSlash) ? part : part + "/";
+					continue;
+				}
+
+				final lower = part.toLowerCase(), entries = (isFile && i == n) ? assetsTree.getFiles(fixedPath) : assetsTree.getFolders(fixedPath);
 
 				for (entry in entries) if (entry.toLowerCase() == lower) {
 					pass = true;
-					if (partIsFile) fixedPath += entry;
-					else fixedPath += entry + "/";
+					fixedPath += (i == n && !hasEndSlash) ? entry : entry + "/";
 					break;
 				}
 
 				if (!pass) {
-					if (nullFail) return null;
-					else fixedPath += part;
+					if (nullFail) return tempPathsCache[keyCache] = null;
+					else fixedPath += (i == n && !hasEndSlash) ? part : part + "/";
 				}
 			}
 
-			return fixedPath;
+			return tempPathsCache[keyCache] = fixedPath;
 		}
 		else if (!nullFail) return fixedPath;
-		#else
-		if (!nullFail || Assets.exists(fixedPath)) return fixedPath;
-		#end
 
 		return null;
 	}
@@ -70,32 +78,41 @@ class Paths
 		if (exts == null)
 			return library == null ? getExistingPath(file, 'assets/', false) : getExistingPath('$library/$file', '$library:assets/', false);
 
-		var idx = file.lastIndexOf("/");
-		var p:Null<String> = idx == -1 ? "" : file.substr(0, idx);
-		file = file.substr(idx + 1);
+		var idx = file.lastIndexOf("/") + 1;
+		var dir = file.substr(0, idx);
+		file = file.substr(idx);
 
-		final e:Array<String> = (exts is String) ? [exts] : (cast exts);
+		final extArr:Array<String> = (exts is String) ? null : (cast exts);
+		final ext:String = extArr != null ? extArr[0] : (cast exts);
+		var fileExt:Null<String> = null;
 
-		idx = file.lastIndexOf(".");
-		if (idx != -1) {
-			e.unshift(file.substr(idx + 1));
+		if ((idx = file.lastIndexOf(".")) != -1) {
+			fileExt = file.substr(idx + 1);
 			file = file.substr(0, idx);
 		}
 
-		p = library == null ? getExistingPath(p, 'assets/', true) : getExistingPath('$library/$p', '$library:assets/', true);
-		if (p == null) return library == null ? 'assets/$file.${e[0]}' : '$library:assets/$library/$file.${e[0]}';
-		else p += "/";
+		dir = library == null ? getExistingPath(dir, 'assets/', false) : getExistingPath('$library/$dir', '$library:assets/', false);
 
-		for (extension in e) {
-			final path = getExistingPath('$file.$extension', p, true);
-			if (path != null) return path;
+		var path:String;
+		if (fileExt != null && (path = getExistingPath('$file.$fileExt', dir, true)) != null) return path;
+
+		if (extArr == null) {
+			if ((path = getExistingPath('$file.$ext', dir, true)) != null) return path;
+			// If incorrectly assumed if filename is an extension ex: Paths.music("Sneaky Snitch (website.com)")
+			else if (fileExt != null && (path = getExistingPath('$file.$fileExt.$ext', dir, true)) != null) return path;
+		}
+		else {
+			for (extension in extArr) {
+				if ((path = getExistingPath('$file.$extension', dir, true)) != null) return path;
+				else if (fileExt != null && (path = getExistingPath('$file.$fileExt.$extension', dir, true)) != null) return path;
+			}
 		}
 
-		return '$p$file.${e[0]}';
+		return '$dir$file.${fileExt ?? ext}';
 	}
 
-	public static inline function video(key:String, ?ext:String)
-		return getPath('videos/$key.${ext != null ? ext : Flags.VIDEO_EXT}');
+	public static inline function video(key:String, ?ext:OneOfTwo<String, Array<String>>)
+		return getPath('videos/$key', null, ext != null ? ext : Flags.VIDEO_EXTS);
 
 	public static inline function ndll(key:String)
 		return getPath('ndlls/$key.ndll');
@@ -127,38 +144,37 @@ class Paths
 	public static inline function ps1(key:String, ?library:String)
 		return getPath('data/$key.ps1', library);
 
-	static public function sound(key:String, ?library:String, ?ext:String)
-		return getPath('sounds/$key.${ext != null ? ext : Flags.SOUND_EXT}', library);
+	static public function sound(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)
+		return getPath('sounds/$key', library, ext != null ? ext : Flags.SOUND_EXTS);
 
 	public static inline function soundRandom(key:String, min:Int, max:Int, ?library:String)
 		return sound(key + FlxG.random.int(min, max), library);
 
-	inline static public function music(key:String, ?library:String, ?ext:String)
-		return getPath('music/$key.${ext != null ? ext : Flags.SOUND_EXT}', library);
+	inline static public function music(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)
+		return getPath('music/$key', library, ext != null ? ext : Flags.SOUND_EXTS);
 
-	inline static public function voices(song:String, ?difficulty:String, ?suffix:String = "", ?ext:String) {
+	inline static public function voices(song:String, ?difficulty:String, ?suffix:String = "", ?ext:OneOfTwo<String, Array<String>>) {
 		if (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;
-		if (ext == null) ext = Flags.SOUND_EXT;
-		var diff = getPath('songs/$song/song/Voices$suffix-${difficulty}.${ext}', null);
-		return Assets.exists(diff) ? diff : getPath('songs/$song/song/Voices$suffix.${ext}', null);
+		var diff = getPath('songs/$song/song/Voices$suffix-${difficulty}', null, ext != null ? ext : Flags.SOUND_EXTS);
+		return Assets.exists(diff) ? diff : getPath('songs/$song/song/Voices$suffix', null, ext != null ? ext : Flags.SOUND_EXTS);
 	}
 
-	inline static public function inst(song:String, ?difficulty:String, ?suffix:String = "", ?ext:String) {
+	inline static public function inst(song:String, ?difficulty:String, ?suffix:String = "", ?ext:OneOfTwo<String, Array<String>>) {
 		if (difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;
-		if (ext == null) ext = Flags.SOUND_EXT;
-		var diff = getPath('songs/$song/song/Inst$suffix-${difficulty}.${ext}', null);
-		return Assets.exists(diff) ? diff : getPath('songs/$song/song/Inst$suffix.${ext}', null);
+		var diff = getPath('songs/$song/song/Inst$suffix-${difficulty}', null, ext != null ? ext : Flags.SOUND_EXTS);
+		return Assets.exists(diff) ? diff : getPath('songs/$song/song/Inst$suffix', null, ext != null ? ext : Flags.SOUND_EXTS);
 	}
 
-	static public function image(key:String, ?library:String, checkForAtlas:Bool = false, ?ext:String) {
-		if (ext == null) ext = Flags.IMAGE_EXT;
+	static public function image(key:String, ?library:String, checkForAtlas:Bool = true, ?ext:OneOfTwo<String, Array<String>>) {
+		final defaultPath = getPath('images/$key', library, ext != null ? ext : Flags.IMAGE_EXTS);
 		if (checkForAtlas) {
-			var atlasPath = getPath('images/$key/spritemap.$ext', library);
-			var multiplePath = getPath('images/$key/1.$ext', library);
-			if (atlasPath != null && Assets.exists(atlasPath)) return atlasPath.substr(0, atlasPath.length - 14);
-			if (multiplePath != null && Assets.exists(multiplePath)) return multiplePath.substr(0, multiplePath.length - 6);
+			final ogExt = Path.extension(defaultPath);
+			var atlasPath = getPath('images/$key/spritemap1', library, ext != null ? ext : Flags.IMAGE_EXTS);
+			var multiplePath = getPath('images/$key/1', library, ext != null ? ext : Flags.IMAGE_EXTS);
+			if (atlasPath != null && Assets.exists(atlasPath)) return atlasPath.substr(0, atlasPath.length - 15) + '.$ogExt';
+			if (multiplePath != null && Assets.exists(multiplePath)) return multiplePath.substr(0, multiplePath.length - 6) + '.$ogExt';
 		}
-		return getPath('images/$key.$ext', library);
+		return defaultPath;
 	}
 
 	public static inline function script(key:String, ?library:String, isAssetsPath:Bool = false) {
@@ -218,26 +234,26 @@ class Paths
 		return getPath('models/$key.awd');
 	}
 
-	inline static public function getSparrowAtlas(key:String, ?library:String, ?ext:String)
+	inline static public function getSparrowAtlas(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)
 		return FlxAtlasFrames.fromSparrow(image(key, library, ext), file('images/$key.xml', library));
 
-	inline static public function getAnimateAtlasAlt(key:String, ?settings:FlxAnimateSettings)
-		return FlxAnimateFrames.fromAnimate(key, null, null, null, false, settings);
+	inline static public function getAnimateAtlasAlt(key:String, ?settings:FlxAnimateSettings, ?unique:Bool)
+		return FlxAnimateFrames.fromAnimate(key, null, null, null, unique, settings);
 
-	inline static public function getSparrowAtlasAlt(key:String, ?ext:String)
-		return FlxAtlasFrames.fromSparrow('$key.${ext != null ? ext : Flags.IMAGE_EXT}', '$key.xml');
+	inline static public function getSparrowAtlasAlt(key:String, ?ext:OneOfTwo<String, Array<String>>)
+		return FlxAtlasFrames.fromSparrow('$key.${ext != null ? ext : Flags.IMAGE_EXTS[0]}', '$key.xml');
 
-	inline static public function getPackerAtlas(key:String, ?library:String, ?ext:String)
+	inline static public function getPackerAtlas(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)
 		return FlxAtlasFrames.fromSpriteSheetPacker(image(key, library, ext), file('images/$key.txt', library));
 
-	inline static public function getPackerAtlasAlt(key:String, ?ext:String)
-		return FlxAtlasFrames.fromSpriteSheetPacker('$key.${ext != null ? ext : Flags.IMAGE_EXT}', '$key.txt');
+	inline static public function getPackerAtlasAlt(key:String, ?ext:OneOfTwo<String, Array<String>>)
+		return FlxAtlasFrames.fromSpriteSheetPacker('$key.${ext != null ? ext : Flags.IMAGE_EXTS[0]}', '$key.txt');
 
-	inline static public function getAsepriteAtlas(key:String, ?library:String, ?ext:String)
+	inline static public function getAsepriteAtlas(key:String, ?library:String, ?ext:OneOfTwo<String, Array<String>>)
 		return FlxAtlasFrames.fromAseprite(image(key, library, ext), file('images/$key.json', library));
 
-	inline static public function getAsepriteAtlasAlt(key:String, ?ext:String)
-		return FlxAtlasFrames.fromAseprite('$key.${ext != null ? ext : Flags.IMAGE_EXT}', '$key.json');
+	inline static public function getAsepriteAtlasAlt(key:String, ?ext:OneOfTwo<String, Array<String>>)
+		return FlxAtlasFrames.fromAseprite('$key.${ext != null ? ext : Flags.IMAGE_EXTS[0]}', '$key.json');
 
 	static public function getAssetsRoot():String {
 		return if (ModsFolder.currentModFolder != null) '${ModsFolder.modsPath}${ModsFolder.currentModFolder}';
@@ -247,17 +263,96 @@ class Paths
 	/**
 	 * Gets frames at specified path.
 	 * @param key Path to the frames
+	 * @param assetsPath (Additional) Whether's the key already a path to an asset.
 	 * @param library (Additional) library to load the frames from.
 	 */
-	public static function getFrames(key:String, assetsPath:Bool = false, ?library:String, ?ext:String = null, ?animateSettings:FlxAnimateSettings) {
+	public static function getFrames(key:String, assetsPath:Bool = false, ?library:String, ?ext:OneOfTwo<String, Array<String>> = null, ?animateSettings:FlxAnimateSettings) {
 		if (tempFramesCache.exists(key)) {
 			var frames = tempFramesCache[key];
-			if (frames != null && frames.parent != null && frames.parent.bitmap != null && frames.parent.bitmap.readable)
-				return frames;
-			else
-				tempFramesCache.remove(key);
+			if (frames != null && frames.parent != null && frames.parent.bitmap != null) return frames;
+			else tempFramesCache.remove(key);
 		}
-		return tempFramesCache[key] = loadFrames(assetsPath ? key : Paths.image(key, library, true, ext), false, null, false, ext, animateSettings);
+		return tempFramesCache[key] = loadFrames(assetsPath ? key : Paths.image(key, library, true, ext), false, null, false, animateSettings);
+	}
+
+	/**
+	 * Gets frames from multiple specified image with supporting all atlas types.
+	 * @param sheets An array of paths to the images
+	 * @param assetsPath (Additional) Whether's the key already a path to an asset.
+	 * @param unique (Additional) Whenever the images should be unique in the cache.
+	 * @param key (Additional) Key for the returned frames in the cache, although the frames are still cached normally.
+	 *  If, left undefined, the key will the be joint sheets argument that is passed
+	 * @param skipMulti (Additional) Whenever the multi spritesheet check should be skipped.
+	 * @param ext (Additional) Extension(s) of the images.
+	 * @return FlxFramesCollection Frames
+	**/
+	public static function getMultiFrames(sheets:Array<String>, assetsPath:Bool = false, ?unique:Bool = false, ?key:String = null,
+			?skipMulti:Bool = false, ?ext:OneOfTwo<String, Array<String>> = null, ?animateSettings:FlxAnimateSettings):FlxFramesCollection
+	{
+		final cacheKey = key != null ? key : "combo/" + sheets.join(",");
+
+		var asset:FlxAtlasFrames = cast tempFramesCache.get(cacheKey);
+
+		if (asset != null && asset.parent != null && !asset.parent.isDestroyed) return asset;
+		else {
+			tempFramesCache.remove(cacheKey);
+			asset = null;
+		}
+
+		if (!unique) {
+			final graphic = FlxG.bitmap.get(cacheKey);
+			if (graphic != null && (asset = graphic.atlasFrames) != null) {
+				tempFramesCache.set(cacheKey, asset);
+				return asset;
+			}
+		}
+
+		final frameCollections:Array<FlxFramesCollection> = [];
+
+		for (key in sheets) {
+			final path = assetsPath ? key : image(key, null, true, ext);
+
+			var frames:FlxFramesCollection;
+			if (!unique && tempFramesCache.exists(key)) {
+				if ((frames = tempFramesCache.get(key)) != null && frames.parent != null && !frames.parent.isDestroyed) {
+					if ((frames is FlxAnimateFrames) && asset == null) asset = cast frames;
+					frameCollections.push(frames);
+					continue;
+				}
+				else
+					tempFramesCache.remove(key);
+			}
+
+			frames = loadFrames(path, unique, null, false, skipMulti, animateSettings);
+			if (frames == null) {
+				Logs.warn('There is no Bitmap asset for "$path". Skipping...');
+				continue;
+			}
+
+			if ((frames is FlxAnimateFrames) && asset == null) asset = cast frames;
+			frameCollections.push(frames);
+		}
+
+		if (frameCollections.length == 1 && (key == null || key == cacheKey))
+			return unique ? frameCollections[0] : tempFramesCache[cacheKey] = frameCollections[0];
+
+		if (asset == null) {
+			asset = new FlxAtlasFrames(FlxGraphic.fromRectangle(1, 1, 0, unique, cacheKey));
+		}
+		else {
+			@:privateAccess asset.parent.key = cacheKey;
+			asset.parent.unique = unique;
+			asset.parent.bitmap = new openfl.display.BitmapData(1, 1, true, 0);
+			asset.parent.addFrameCollection(asset);
+			FlxG.bitmap.addGraphic(asset.parent);
+		}
+
+		asset.parent.destroyOnNoUse = false;
+
+		for (frames in frameCollections) asset.addAtlas(cast frames); // wont compile in hashlink because of mismatch type
+
+		if (!unique) tempFramesCache.set(cacheKey, asset);
+		return asset;
 	}
 
 	/**
@@ -270,64 +365,65 @@ class Paths
 	**/
 	public static function framesExists(key:String, checkAtlas:Bool = false, checkMulti:Bool = true, assetsPath:Bool = false, ?library:String) {
 		var path = assetsPath ? key : Paths.image(key, library, true);
+
 		var noExt = Path.withoutExtension(path);
-		if(checkAtlas && Assets.exists('$noExt/Animation.json'))
+		var ext = Path.extension(path);
+
+		if (checkAtlas && Assets.exists('$noExt/Animation.json'))
 			return true;
-		if(checkMulti && Assets.exists('$noExt/1.png'))
+		if (checkMulti && Assets.exists('$noExt/1.$ext'))
 			return true;
-		if(Assets.exists('$noExt.xml'))
+		if (Assets.exists('$noExt.xml'))
 			return true;
-		if(Assets.exists('$noExt.txt'))
+		if (Assets.exists('$noExt.txt'))
 			return true;
-		if(Assets.exists('$noExt.json'))
+		if (Assets.exists('$noExt.json'))
 			return true;
 		return false;
 	}
-
+	
 	/**
+	 * Unintended for future normal usage, use getMultiFrames or loadMultiFrames instead.
+	 * 
 	 * Loads frames from a specific image path. Supports Sparrow Atlases, Packer Atlases, and multiple spritesheets.
 	 * @param path Path to the image
 	 * @param Unique Whenever the image should be unique in the cache
 	 * @param Key Key to the image in the cache
 	 * @param SkipAtlasCheck Whenever the atlas check should be skipped.
 	 * @param SkipMultiCheck Whenever the multi spritesheet check should be skipped.
-	 * @param Ext Extension of the image.
 	 * @return FlxFramesCollection Frames
 	 */
-	static function loadFrames(path:String, Unique:Bool = false, Key:String = null, SkipAtlasCheck:Bool = false, SkipMultiCheck:Bool = false, ?Ext:String = null, ?animateSettings:FlxAnimateSettings):FlxFramesCollection {
+	static function loadFrames(path:String, Unique:Bool = false, Key:String = null, SkipAtlasCheck:Bool = false, SkipMultiCheck:Bool = false,
+			Ext:String = null, ?animateSettings:FlxAnimateSettings):FlxFramesCollection
+	{
 		var noExt = Path.withoutExtension(path);
-		var ext = Ext != null ? Ext : Flags.IMAGE_EXT;
+		var ext = Ext != null ? Ext : Path.extension(path);
 
-		if (!SkipMultiCheck && Assets.exists('$noExt/1.${ext}')) {
-			// MULTIPLE SPRITESHEETS!!
-
-			var graphic = FlxG.bitmap.add("flixel/images/logo/default.png", false, '$noExt/mult');
-			var frames = MultiFramesCollection.findFrame(graphic);
-			if (frames != null)
-				return frames;
-
-			trace("no frames yet for multiple atlases!!");
-			var cur = 1;
-			var finalFrames = new MultiFramesCollection(graphic);
-			while(Assets.exists('$noExt/$cur.${ext}')) {
-				var spr = loadFrames('$noExt/$cur.${ext}', false, null, false, true);
-				finalFrames.addFrames(spr);
+		if (!SkipMultiCheck && Assets.exists('$noExt/1.$ext')) {
+			var cur:Int = 1;
+			final finalFrames = [];
+			while (Assets.exists('$noExt/$cur.$ext')) {
+				finalFrames.push('$noExt/$cur.$ext');
 				cur++;
 			}
-			return finalFrames;
-		} else if (Assets.exists('$noExt/Animation.json')) {
-			return Paths.getAnimateAtlasAlt(noExt, animateSettings);
-		} else if (Assets.exists('$noExt.xml')) {
-			return Paths.getSparrowAtlasAlt(noExt, ext);
-		} else if (Assets.exists('$noExt.txt')) {
-			return Paths.getPackerAtlasAlt(noExt, ext);
-		} else if (Assets.exists('$noExt.json')) {
-			return Paths.getAsepriteAtlasAlt(noExt, ext);
+			return getMultiFrames(finalFrames, true, Unique,
+				'$noExt/mult', true, ext, animateSettings);
+		} else if (!SkipAtlasCheck && Assets.exists('$noExt/Animation.json')) {
+			// ???
+			if (noExt.endsWith('/')) noExt = noExt.substr(0, noExt.length - 1);
+			return Paths.getAnimateAtlasAlt(noExt, animateSettings, Unique);
 		}
 
-		var graph:FlxGraphic = FlxG.bitmap.add(path, Unique, Key);
-		if (graph == null)
-			return null;
+		var graph:FlxGraphic = FlxG.bitmap.add('$noExt.$ext', Unique, Key);
+		if (graph == null) return null;
+
+		if (Assets.exists('$noExt.xml'))
+			return FlxAtlasFrames.fromSparrow(graph, '$noExt.xml');
+		else if (Assets.exists('$noExt.txt'))
+			return FlxAtlasFrames.fromSpriteSheetPacker(graph, '$noExt.txt');
+		else if (Assets.exists('$noExt.json'))
+			return FlxAtlasFrames.fromAseprite(graph, '$noExt.json');
+
 		return graph.imageFrame;
 	}
 

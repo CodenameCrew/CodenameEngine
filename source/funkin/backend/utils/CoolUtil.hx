@@ -35,6 +35,8 @@ import openfl.display.BitmapData;
 import openfl.geom.ColorTransform;
 import animate.FlxAnimateJson;
 import flixel.animation.FlxAnimationController;
+import animate.FlxAnimateFrames;
+import animate.FlxAnimate;
 
 using StringTools;
 
@@ -665,6 +667,8 @@ final class CoolUtil
 			case EIGHT:				"8";
 			case NINE:				"9";
 			case PERIOD:			".";
+			case COMMA:				",";
+			case SEMICOLON:			";";
 			default:				key.toString();
 		}
 	}
@@ -987,15 +991,13 @@ final class CoolUtil
 	 * Returns the screen position of an object, while taking the camera zoom into account.
 	 *
 	 * @param	object	Any `FlxObject`
-	 * @param   camera  The desired "screen" coordinate space. If `null`, `FlxG.camera` is used.
+	 * @param   camera  The desired "screen" coordinate space. If `null`, a default camera is used.
 	 * @param   result  Optional arg for the returning point
 	 * @return  The screen position of the object.
 	 */
 	public static function worldToScreenPosition(object:FlxObject, ?camera:FlxCamera, ?result:FlxPoint) {
-		if (result == null)
-			result = FlxPoint.get();
-		if (camera == null)
-			camera = FlxG.camera;
+		if (result == null) result = FlxPoint.get();
+		if (camera == null) camera = object.getDefaultCamera();
 
 		result.set(object.x, object.y);
 		result.x = (((result.x - camera.scroll.x * object.scrollFactor.x) * camera.zoom) - ((camera.width * 0.5) * (camera.zoom - camera.initialZoom)));
@@ -1288,6 +1290,33 @@ final class CoolUtil
 		return animsList;
 	}
 
+	public static function getAnimsListFromAnimate(animate:FlxAnimate):Array<String> {
+		if (animate == null) return [];
+
+		var animsList:Array<String> = [];
+
+		@:privateAccess var collections = cast (animate.frames, FlxAnimateFrames).addedCollections;
+		collections.push(cast animate.frames);
+		for(col in collections){
+			for(l in col.timeline.layers)
+				for(f in l.frames){
+					 if(f.name != "")
+						animsList.push(f.name);
+
+					 for(e in f.elements){
+						var element = e.toSymbolInstance();
+
+						if(element != null && element.symbolName != null)
+							animsList.push(element.symbolName);
+					 }
+				}
+		}
+
+		animsList = animsList.concat(getAnimsListFromFrames(animate.frames));
+
+		return animsList;
+	}
+
 	public static function getAnimsListFromAtlas(atlas:AnimationJson):Array<String> {
 		if (atlas == null) return [];
 
@@ -1301,7 +1330,10 @@ final class CoolUtil
 	}
 
 	public static function getAnimsListFromSprite(spr:FunkinSprite):Array<String> {
-		return getAnimsListFromFrames(spr.frames);
+		if(spr.frames is FlxAnimateFrames)
+			return getAnimsListFromAnimate(spr);
+		else
+			return getAnimsListFromFrames(spr.frames);
 	}
 
 	// TODO: check this for bugs
@@ -1460,21 +1492,18 @@ final class CoolUtil
 class PropertyInfo {
 	public var object:Dynamic;
 	public var field:OneOfTwo<String, Int>;
-	public var typeOfField:Type.ValueType;
+	public final typeOfField:Type.ValueType;
 	#if hscript_improved
-	public var isCustom:Bool = false;
-	public var custom:hscript.IHScriptCustomBehaviour;
+	public final isCustom:Bool;
+	public final custom:hscript.IHScriptCustomBehaviour;
 	#end
 
 	public function new(object:Dynamic, field:OneOfTwo<String, Int>) {
 		this.object = object;
 		this.field = field;
 		#if hscript_improved
-		if (object is hscript.IHScriptCustomBehaviour)
-		{
-			isCustom = true;
-			custom = cast object;
-		}
+		isCustom = object is hscript.IHScriptCustomBehaviour;
+		custom = isCustom ? cast object : null;
 		#end
 
 		typeOfField = Type.typeof(field);

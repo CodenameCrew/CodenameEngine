@@ -60,9 +60,11 @@ class CharterNote extends UISprite implements ICharterSelectable {
 		cursor = sustainSpr.cursor = CLICK;
 		moves = false;
 
-		// this would also call it on the hoverer and deleter and . i dont think i want that
-		// for unsuspecting users so it will be comented out but can still be edited after
-		// in a charter state script
+		/*
+			this would also call it on the hoverer and deleter and . i dont think i want that
+			for unsuspecting users so it will be comented out but can still be edited after
+			in a charter state script
+		*/
 		// callScriptOnNote('onCharterNoteCreation', this);
 	}
 
@@ -173,7 +175,7 @@ class CharterNote extends UISprite implements ICharterSelectable {
 		super.update(elapsed);
 
 		if(susLength != 0) {
-			var sprLength:Float = (40 * (susLength+tempSusLength)) + ((susLength+tempSusLength) != 0 ? (height/2) : 0);
+			var sprLength:Float = (40 * (susLength-1+tempSusLength)) + ((susLength+tempSusLength) != 0 ? (height/2) : 0);
 			sustainSpr.scale.set(10, __susInstaLerp ? sprLength : CoolUtil.fpsLerp(sustainSpr.scale.y, sprLength, 1/2));
 			sustainSpr.updateHitbox();
 			sustainSpr.follow(this, 15, 20);
@@ -186,6 +188,7 @@ class CharterNote extends UISprite implements ICharterSelectable {
 		}
 
 		if (__passed != (__passed = step < Conductor.curStepFloat + (Options.songOffsetAffectEditors ? (Conductor.songOffset / Conductor.stepCrochet) : 0))) {
+			callScriptOnNote('onCharterNotePassed', this);
 			if (__passed && FlxG.sound.music.playing) {
 				Charter.instance.playHitsound(strumLineID);
 				callScriptOnNote('onCharterNoteHit', this);
@@ -205,6 +208,7 @@ class CharterNote extends UISprite implements ICharterSelectable {
 			callScriptOnNote('onCharterNoteSelect', this);
 		}
 
+		alpha = susLength == 1 ? 0.6 : alpha;
 		__doAnim = true;
 	}
 

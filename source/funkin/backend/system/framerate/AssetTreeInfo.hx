@@ -16,8 +16,8 @@ class AssetTreeInfo extends FramerateCategory {
 		visible = Options.fpsCounterAssets;
 	}
 
-	public override function __enterFrame(t:Int) {
-		if (alpha <= 0.05) return;
+	public override function __enterFrame(t:Float) {
+		if (alpha <= 0.05 || !visible) return;
 
 		if ((lastUpdateTime += FlxG.rawElapsed) < 1)
 			return;

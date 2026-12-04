@@ -20,6 +20,7 @@ import flixel.graphics.frames.FlxFrame;
 import flixel.math.FlxAngle;
 import animate.internal.RenderTexture;
 import animate.FlxAnimateFrames;
+import funkin.backend.system.FakeCamera;
 
 enum abstract XMLAnimType(Int)
 {
@@ -120,7 +121,7 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 
 			if (casted != null) {
 				spr.skew.set(casted.skew.x, casted.skew.y);
-				spr.animOffsets = casted.animOffsets.copy();
+				for (i => p in casted.animOffsets) spr.addOffset(i, p.x, p.y);
 				spr.zoomFactor = casted.zoomFactor;
 				spr.angleFactor = casted.angleFactor;
 			}
@@ -147,7 +148,6 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 
 	public function loadSprite(path:String, Unique:Bool = false, Key:String = null)
 	{
-		var noExt = Path.withoutExtension(path);
 		frames = Paths.getFrames(path, true, null, null, animateSettings);
 		return this;
 	}
@@ -336,6 +336,8 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 
     override function prepareDrawMatrix(matrix:FlxMatrix, camera:FlxCamera):Void {
 		super.prepareDrawMatrix(matrix, camera);
+
+		if(camera is FakeCamera) camera = this.camera;
 
 		final ox = camera.width * 0.5, oy = camera.height * 0.5;
 		final sx = (camera.scaleX > 0.0 ? Math.max : Math.min)(0.0, (1.0 - zoomFactor) / camera.scaleX + zoomFactor);
