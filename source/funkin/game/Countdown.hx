@@ -100,10 +100,7 @@ class Countdown extends FlxTypedSpriteGroup<FlxSprite> {
 				var targetSize:Float = defaultSize + ((!isBeatingPreset) ? 0.0 : 0.15);
 
 				var spr = this.event.spritePath;
-
-				if (!Assets.exists(spr)) {
-					spr = Paths.image('$spr');
-				}
+				if (!Assets.exists(spr)) spr = Paths.image(spr);
 
 				sprite = new FunkinSprite().loadAnimatedGraphic(spr);
 				sprite.scale.set(targetSize, targetSize);
@@ -113,13 +110,10 @@ class Countdown extends FlxTypedSpriteGroup<FlxSprite> {
 				sprite.screenCenter();
 				add(sprite);
 
-				switch(this.animationPreset) {
-					case CLASSIC:
-						tween = makeTween(sprite, {alpha: 0}, FlxEase.cubeInOut);
-					case BEATING:
-						tween = makeTween(sprite, {alpha: 0, "scale.x": defaultSize, "scale.y": defaultSize}, FlxEase.expoOut);
-					default: // DEFAULT
-						tween = makeTween(sprite, {y: sprite.y + 100, alpha: 0}, FlxEase.cubeInOut);
+				tween = switch(this.animationPreset) {
+					case CLASSIC: makeTween(sprite, {alpha: 0}, FlxEase.cubeInOut);
+					case BEATING: makeTween(sprite, {alpha: 0, "scale.x": defaultSize, "scale.y": defaultSize}, FlxEase.expoOut);
+					default: 	  makeTween(sprite, {y: sprite.y + 100, alpha: 0}, FlxEase.cubeInOut);
 				}
 			}
 

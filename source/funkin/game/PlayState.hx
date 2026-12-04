@@ -1114,7 +1114,7 @@ class PlayState extends MusicBeatState
 			duration: (Conductor.crochet / 1000),
 			speed: 1.0
 		});
-		countdown.cameras = [camHUD];
+		countdown.scrollFactor.set();
 
 		add(countdown);
 

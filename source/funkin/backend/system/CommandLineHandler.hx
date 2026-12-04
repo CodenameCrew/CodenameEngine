@@ -10,17 +10,17 @@ final class CommandLineHandler {
 		final STRINGS:Array<String> = [
 			"--- Codename Engine Command Line Help ---",
 			"",
-			"-help                | Show this help",
+			"-help                					| Show this help",
 			#if MOD_SUPPORT
-			"-mod [mod name]      | Load a specific mod",
-			"-modfolder [path]    | Sets the mod folder path",
-			"-addonsfolder [path] | Sets the addons folder path",
+			"-mod [mod name]      					| Load a specific mod",
+			"-modfolder [path]    					| Sets the mod folder path",
+			"-addonsfolder [path] 					| Sets the addons folder path",
 			#end
 			"-song [song] [difficulty] [variation]  | Go to PlayState with that song",
 			"-chart [song] [difficulty] [variation] | Go to Charter with that song",
-			"-nocolor             | Disables colors in the terminal",
-			"-nogpubitmap         | Forces GPU only bitmaps off",
-			"-nocwdfix            | Turns off automatic working directory fix"
+			"-nocolor             					| Disables colors in the terminal",
+			"-nogpubitmap         					| Forces GPU only bitmaps off",
+			"-nocwdfix            					| Turns off automatic working directory fix"
 		];
 
 		for (s in STRINGS) {
