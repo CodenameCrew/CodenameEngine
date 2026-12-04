@@ -119,6 +119,7 @@ class ModchartModel extends FoxModel {
 		final offset = queue.object.offset;
 		final origin = queue.object.origin;
 		final frameOffset = queue.object.frameOffset;
+		final zDiv = 2 / FlxG.height; // without the 2, we'd end up with -0.5 to 0.5, which is workable but not preferable when it comes to world space.
 		var totalZ = 0.0;
 		for (vert in vertices) {
 			vert.x += queue.frame.offset.x - origin.x;
@@ -146,9 +147,9 @@ class ModchartModel extends FoxModel {
 
 			manager.editVertex(vert, queue);
 
-			finalVertices.push((vert.x - FlxG.width * 0.5) / FlxG.height);
-			finalVertices.push(0.5 - vert.y / FlxG.height); // distribute division and negate
-			finalVertices.push(vert.z / FlxG.width);
+			finalVertices.push((vert.x - FlxG.width * 0.5) * zDiv);
+			finalVertices.push(1 - vert.y * zDiv); // distribute division and negate
+			finalVertices.push(vert.z * zDiv);
 
 			finalColors.push(queue.color.redMultiplier);
 			finalColors.push(queue.color.greenMultiplier);

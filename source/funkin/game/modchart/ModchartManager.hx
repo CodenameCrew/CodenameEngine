@@ -1,13 +1,14 @@
 package funkin.game.modchart;
 
 import foxlite.FoxScene;
+import foxlite.FoxCamera;
 import flixel.math.FlxAngle;
 import flixel.math.FlxPoint;
 import openfl.geom.Vector3D;
 import funkin.game.modchart.drawing.QueuedDraw;
 import funkin.game.modchart.drawing.ModchartDrawing;
 
-// for now
+// DOCUMENTATION PENDING
 class ModchartManager extends FoxScene {
 	public static var references:Map<String, Class<BaseModifier>>;
 	public var storage:Array<Map<String, Float>> = [];
@@ -44,17 +45,9 @@ class ModchartManager extends FoxScene {
 
 	public function get(name:String, ?field:Int = -1) {
 		field = FlxMath.maxInt(field, 0);
+		var target = adjustName(name);
 
-		name = name.toLowerCase();
-		if (storage[field].exists(name)) {
-			return storage[field].get(name);
-		} else if (aliases.exists(name)) {
-			return get(aliases[name], field);
-		} else if (tryReference(name)) {
-			return get(name, field);
-		}
-
-		return 0;
+		return target == null ? 0 : storage[field].get(target);
 	}
 	public function setNow(name:String, value:Float, ?field:Int = -1) {
 		if (field < 0) {
@@ -63,18 +56,38 @@ class ModchartManager extends FoxScene {
 			return;
 		}
 
-		name = name.toLowerCase();
-		if (storage[field].exists(name)) {
-			storage[field].set(name, value);
+		var target = adjustName(name);
+		if (target != null) {
+			storage[field].set(target, value);
 			updateActive(field);
-		} else if (aliases.exists(name)) {
-			setNow(aliases[name], value, field);
-		} else if (tryReference(name)) {
-			setNow(name, value, field);
 		}
+	}
+	function setUnsafe(name:String, value:Float, field:Int) {
+		storage[field].set(name, value);
+		updateActive(field);
+	}
+
+	public function createCamera(fov:Float, ?autoAdd:Bool = true) {
+		var cam = new FoxCamera();
+		// literally looked into the vertex/matrix math in foxlite to figure this out
+		cam.z = 1 / Math.tan((fov * 0.5) * FlxAngle.TO_RAD);
+		cam.fov = fov;
+		if (autoAdd)
+			foxCameras.push(cam);
+		return cam;
 	}
 
 
+	public function adjustName(name:String) {
+		name = name.toLowerCase();
+		if (storage[0].exists(name))
+			return name;
+		else if (aliases.exists(name))
+			return aliases[name];
+		else if (tryReference(name))
+			return adjustName(name);
+		return null;
+	}
 	public function tryReference(ref:String) {
 		if (madeRef.exists(ref))
 			return false;
