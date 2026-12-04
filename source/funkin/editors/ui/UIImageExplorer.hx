@@ -224,11 +224,11 @@ class UIImageExplorer extends UIFileExplorer {
 			}
 
 			file = cast sys.io.File.getBytes(filePath = spritemapPath);
-			image = BitmapData.fromBytes(file).crop();
+			image = BitmapUtil.bitmapDataFromBytes(file).crop();
 
 		} else {
 			size = file.length;
-			image = BitmapData.fromBytes(file).crop();
+			image = BitmapUtil.bitmapDataFromBytes(file).crop();
 
 			imageFiles.set(Path.withoutDirectory(imagePath), file);
 		}

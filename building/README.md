@@ -39,7 +39,7 @@ The setup (`setup-windows.bat` in Windows, `setup-unix.sh` for both Mac and Linu
 - A C++ compiler. Depending on your platform, it could be any of the following:
   - For Windows, that's **Visual Studio Build Tools 2022** with the component *MSVC v143 C++ x64/x86 build tools* as well as a *Windows SDK*.
   - For Mac, you will need [`Xcode`](https://developer.apple.com/xcode/) as it provides the compiler.
-  - For Linux, that's `gcc` and `g++`. `libvlc` must also be installed for video playback functionality.
+  - For Linux, that's `gcc` and `g++`. `libvlc` must also be installed for video playback functionality, and `libwebp` for WebP image support.
 	- Do note that you'll need to install extra libraries to get Lime to compile. See [this](https://github.com/CodenameCrew/cne-lime/tree/develop/project#prerequisites) for what you'd need.
 	- The prerequisites listed extra libraries required for HashLink; ignore these as support for HashLink has been dropped.
 - The engine's libraries.

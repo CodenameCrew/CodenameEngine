@@ -7,6 +7,8 @@ import lime.utils.AssetLibrary;
 import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.graphics.frames.FlxFramesCollection;
+import flixel.math.FlxPoint;
+import flixel.math.FlxRect;
 import flixel.util.typeLimit.OneOfTwo;
 
 import animate.FlxAnimateFrames;
@@ -414,6 +416,13 @@ class Paths
 			return Paths.getAnimateAtlasAlt(noExt, animateSettings, Unique);
 		}
 
+		#if WEBP_SUPPORT
+		if (ext.toLowerCase() == "webp") {
+			final webpFrames = loadAnimatedWebP('$noExt.$ext', Unique, Key);
+			if (webpFrames != null) return webpFrames;
+		}
+		#end
+
 		var graph:FlxGraphic = FlxG.bitmap.add('$noExt.$ext', Unique, Key);
 		if (graph == null) return null;
 
@@ -426,6 +435,39 @@ class Paths
 
 		return graph.imageFrame;
 	}
+
+	#if WEBP_SUPPORT
+	static function loadAnimatedWebP(path:String, unique:Bool, ?key:String):Null<FlxAtlasFrames> {
+		final graphicKey = (key != null ? key : path) + ":webp-animation";
+		var graphic = unique ? null : FlxG.bitmap.get(graphicKey);
+		if (graphic != null) {
+			final cached = FlxAtlasFrames.findFrame(graphic);
+			if (cached != null) return cached;
+		}
+
+		final bytes:haxe.io.Bytes = Assets.getBytes(path);
+		if (bytes == null) return null;
+
+		final info = webp.WebP.getInfo(bytes);
+		if (info == null || !info.hasAnimation) return null;
+
+		final animation = webp.WebP.getAnimationFromBytes(bytes);
+		if (animation == null || animation.frames.length == 0) return null;
+
+		final columns = Math.ceil(Math.sqrt(animation.frames.length));
+		graphic = FlxG.bitmap.add(animation.createSpritesheet(columns), unique, graphicKey);
+		if (graphic == null) return null;
+
+		final frames = new FlxAtlasFrames(graphic);
+		final prefix = Path.withoutDirectory(Path.withoutExtension(path));
+		final width = animation.width, height = animation.height;
+		for (i => frame in animation.frames)
+			frames.addAtlasFrame(FlxRect.get((i % columns) * width, Std.int(i / columns) * height, width, height), FlxPoint.get(width, height), FlxPoint.get(),
+				prefix + Std.string(i).lpad("0", 4), 0, false, false, frame.duration / 1000);
+
+		return frames;
+	}
+	#end
 
 	public static function getFolderDirectories(key:String, addPath:Bool = false, source:AssetSource = BOTH):Array<String> {
 		if (!key.endsWith("/")) key += "/";

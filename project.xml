@@ -32,6 +32,8 @@
 
 		<!-- Compile with video support (hxvlc) -->
 		<define name="VIDEO_CUTSCENES" if="desktop || mobile"/>
+
+		<define name="WEBP_SUPPORT" if="desktop || mobile" unless="32bit"/>
 	</section>
 
 	<!-- Compile with tracy, use to catch memory leaks, generally, don't use this, inflates memory usages by 16gb~ -->
@@ -144,6 +146,7 @@
 
 	<haxelib name="hxvlc" if="VIDEO_CUTSCENES"/>
 	<haxelib name="hxdiscord_rpc" if="DISCORD_RPC"/>
+	<haxelib name="hxWebP" if="WEBP_SUPPORT"/>
 	<!--<haxelib name="away3d" if="THREE_D_SUPPORT"/>-->
 	<haxelib name="foxlite" if="THREE_D_SUPPORT"/>
 	<haxelib name="nape-haxe4" if="NAPE_ENABLED"/>
@@ -192,6 +195,7 @@
 	<haxedef name="VIDEO_CUTSCENES" if="VIDEO_CUTSCENES"/>
 	<haxedef name="UPDATE_CHECKING" if="UPDATE_CHECKING"/>
 	<haxedef name="DISCORD_RPC" if="DISCORD_RPC"/>
+	<haxedef name="WEBP_SUPPORT" if="WEBP_SUPPORT"/>
 	<haxedef name="SHOW_BUILD_ON_FPS" if="SHOW_BUILD_ON_FPS"/>
 	<haxedef name="SOFTCODED_CLASSES" if="SOFTCODED_CLASSES"/>
 	<haxedef name="USE_ADAPTED_ASSETS" if="USE_ADAPTED_ASSETS"/>
