@@ -33,12 +33,9 @@ jobs:
       - name: Installing/Updating libraries
         run: |
           haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime setup -alias -y -nocffi
-          haxelib run lime rebuild hxcpp
-          haxelib run lime rebuild tools
           arch -x86_64 haxelib run lime rebuild mac -nocolor -release
           arch -x86_64 haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
       - name: Tar files
@@ -100,12 +97,9 @@ jobs:
       - name: Installing/Updating libraries
         run: |
           haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime setup -alias -y -nocffi
-          haxelib run lime rebuild hxcpp
-          haxelib run lime rebuild tools
           haxelib run lime rebuild mac -nocolor -release
           haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
       - name: Tar files
@@ -147,7 +141,7 @@ jobs:
     name: Mac OS Universal Build
     permissions: write-all
     runs-on: macos-26
-    needs: 
+    needs:
       - intel_build
       - arm_build
     steps:
@@ -179,12 +173,16 @@ jobs:
           lipo -create "$INTEL/CodenameEngine" "$ARM/CodenameEngine" -output "$BIN/CodenameEngine"
           lipo -create "$INTEL/lime.ndll" "$ARM/lime.ndll" -output "$BIN/lime.ndll"
       - name: Tar files
-        run:  tar -zcvf CodenameEngine.tar.gz CodenameEngine.app
+        run: |
+          cp "CodenameEngine.app/Contents/Resources/IF IT CRASHES AT STARTUP.txt" .
+          tar -zcvf CodenameEngine.tar.gz CodenameEngine.app "IF IT CRASHES AT STARTUP.txt"
       - name: Uploading Universal Mac OS bundle (executable)
         uses: actions/upload-artifact@v7
         with:
           name: Codename Engine (Executable Only)
-          path: CodenameEngine.app/Contents/MacOS/CodenameEngine
+          path: |
+            CodenameEngine.app/Contents/MacOS/CodenameEngine
+            CodenameEngine.app/Contents/MacOS/lime.ndll
       - name: Uploading Universal Mac OS bundle (entire build)
         uses: actions/upload-artifact@v7
         with:
