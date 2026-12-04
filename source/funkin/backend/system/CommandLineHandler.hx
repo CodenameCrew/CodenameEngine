@@ -8,7 +8,7 @@ final class CommandLineHandler {
 		// Just put it all in a string array =)
 
 		final STRINGS:Array<String> = [
-			"--- Codename Engine Command Line Help ---",
+			"------------------------ Codename Engine Command Line help ------------------------",
 			"",
 			"-help                					| Show this help",
 			#if MOD_SUPPORT
