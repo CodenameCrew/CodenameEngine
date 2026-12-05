@@ -31,10 +31,11 @@ jobs:
       - name: Installing/Updating libraries
         run: |
           haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-lime-rebuild --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime build windows -debug
+          haxelib run lime rebuild windows -nocolor -debug
+          haxelib run lime build windows -nocffi -debug
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
