@@ -3,10 +3,13 @@
 	<if cond="update || all">
 		<print pretty="true">Preparing installation...</print>
 
+            <!-- Patched version of Haxe Library Manager -->
+            <git global="true" name="haxelib" url="https://github.com/FuroYT/haxelib" skipDeps="true"/>
+
 		<!-- Hxcpp & OpenFL & Lime (Required for Flixel) -->
 		<git name="hxcpp" url="https://github.com/CodenameCrew/cne-hxcpp"/>
-		<git name="openfl" url="https://github.com/CodenameCrew/cne-openfl" ref="cne" skipDeps="true"/>
-		<git name="lime" url="https://github.com/CodenameCrew/cne-lime" ref="cne" skipDeps="true"/>
+		<git name="openfl" url="https://github.com/CodenameCrew/cne-openfl" ref="cne"/>
+		<git name="lime" url="https://github.com/CodenameCrew/cne-lime" ref="cne"/>
 
 		<!-- Flixel -->
 		<git name="flixel" url="https://github.com/CodenameCrew/cne-flixel" ref="cne" skipDeps="true"/>
@@ -37,7 +40,6 @@
 
 		<!-- Build hxcpp -->
 		<cmd inLib="hxcpp" dir="tools/hxcpp" cmd="haxe compile.hxml" />
-		<cmd inLib="lime" cmd="haxelib run lime rebuild hxcpp"/>
 	</if>
 
 	<!-- Lime Building -->
