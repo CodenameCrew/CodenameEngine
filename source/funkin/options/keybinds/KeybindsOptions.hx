@@ -128,6 +128,10 @@ class KeybindsOptions extends MusicBeatSubstate {
 					name: "engine.fpsCounter",
 					control: 'FPS_COUNTER'
 				},
+				{
+					name: "engine.fullscreen",
+					control: "FULLSCREEN"
+				}
 			]
 		},
 		{

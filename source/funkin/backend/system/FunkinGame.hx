@@ -1,5 +1,7 @@
 package funkin.backend.system;
 
+import funkin.options.PlayerSettings;
+import flixel.input.keyboard.FlxKey;
 import flixel.FlxGame;
 import flixel.FlxG;
 import funkin.backend.system.modules.CrashHandler;
@@ -18,11 +20,8 @@ class FunkinGame extends FlxGame {
 
 		if (stage == null) return;
 
-		// In the future, make it so any keybinds are able to toggle fullscreen instead of just F11
-		stage.addEventListener(KeyboardEvent.KEY_DOWN, function(e:KeyboardEvent) {
-			if (e.keyCode == 122) {
-				FlxG.fullscreen = !FlxG.fullscreen;
-			}
+		stage.addEventListener(KeyboardEvent.KEY_DOWN, function(e:KeyboardEvent) if(PlayerSettings.solo.controls.FULLSCREEN) {
+			FlxG.fullscreen = !FlxG.fullscreen;
 		});
 	}
 	#end
