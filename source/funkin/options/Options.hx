@@ -181,7 +181,7 @@ class Options
 	public static var P1_VOLUME_DOWN:Array<FlxKey> = [MINUS];
 	public static var P1_VOLUME_MUTE:Array<FlxKey> = [ZERO];
 	public static var P1_FPS_COUNTER:Array<FlxKey> = [#if web THREE #else F3 #end]; // 3 on web or F3 on windows, linux and other things that runs code
-	public static var P1_FULLSCREEN:Array<FlxKey> = [F11];
+	#if desktop public static var P1_FULLSCREEN:Array<FlxKey> = [F11]; #end
 
 	// Debugs
 	public static var P1_DEV_ACCESS:Array<FlxKey> = [SEVEN];
@@ -216,7 +216,7 @@ class Options
 	public static var P2_VOLUME_DOWN:Array<FlxKey> = [NUMPADMINUS];
 	public static var P2_VOLUME_MUTE:Array<FlxKey> = [NUMPADZERO];
 	public static var P2_FPS_COUNTER:Array<FlxKey> = [];
-	public static var P2_FULLSCREEN:Array<FlxKey> = [];
+	#if desktop public static var P2_FULLSCREEN:Array<FlxKey> = []; #end
 
 	// Debugs
 	public static var P2_DEV_ACCESS:Array<FlxKey> = [];
@@ -251,7 +251,7 @@ class Options
 	public static var SOLO_VOLUME_DOWN(get, null):Array<FlxKey>;
 	public static var SOLO_VOLUME_MUTE(get, null):Array<FlxKey>;
 	public static var SOLO_FPS_COUNTER(get, null):Array<FlxKey>;
-	public static var SOLO_FULLSCREEN(get, null):Array<FlxKey>;
+	#if desktop public static var SOLO_FULLSCREEN(get, null):Array<FlxKey>; #end
 
 	// Debugs
 	public static var SOLO_DEV_ACCESS(get, null):Array<FlxKey>;
