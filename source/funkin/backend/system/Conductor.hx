@@ -356,10 +356,11 @@ final class Conductor
 	}
 
 	private static function __updateSongPos(elapsed:Float) {
-		if (FlxG.sound.music != null) { // CNE FlxSound is Interpolated.
-			final time = FlxG.sound.music.time;
+		final music = FlxG.sound.music;
+		if (music != null) { // CNE FlxSound is Interpolated.
+			final time = music.time;
 			lastSongPos = time - songOffset;
-			if (FlxG.sound.music.playing) songPosition = time;
+			if (music.playing) songPosition = time;
 		}
 	}
 
