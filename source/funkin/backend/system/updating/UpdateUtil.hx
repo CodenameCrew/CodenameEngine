@@ -89,7 +89,7 @@ class UpdateUtil {
 	}
 
 	public static function check(allowRC:Bool = false, force:Bool = false, ?callback:UpdateCheckResult -> Void):Void {
-		if (!__shouldCheck(force)) return;
+		if (!__shouldCheck(force)) return callback(lastUpdateCheck);
 		#if (target.threaded)
 		Thread.create(__checkForUpdates.bind(allowRC, force, callback));
 		#else

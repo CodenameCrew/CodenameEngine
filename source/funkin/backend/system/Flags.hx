@@ -74,8 +74,7 @@ class Flags {
 	
 	// -- Codename Engine's Release Asset File Names --
 	@:lazy public static var UPDATER_VERSION_TAG:String = 'v${Application.current.meta.get('version')}';
-	public static var UPDATER_FILE_NAME:String = "Codename.Engine";
-	public static var UPDATER_UPDATE_FILE_NAME:String = "update";
+	public static var UPDATER_FILE_NAME:String = "update";
 
 	@:lazy public static var PATHS_CASE_SENSITIVE_FIX:Null<Bool> = null;
 	@:lazy public static var PATHS_CACHE_LIFETIME:Null<Int> = null;

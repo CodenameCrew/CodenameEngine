@@ -18,9 +18,9 @@ import openfl.Lib;
 import funkin.backend.utils.ZipUtil.ZipProgress;
 
 class FileDownloaderURL extends URLLoader {
-	public var onStart:FlxTypedSignal<Event -> Void> = new FlxTypedSignal<Event -> Void>();
-	public var onComplete:FlxTypedSignal<ByteArray -> Void> = new FlxTypedSignal<ByteArray -> Void>();
+	public var onStart:FlxTypedSignal<DownloadProgress -> Void> = new FlxTypedSignal<DownloadProgress -> Void>();
 	public var onProgress:FlxTypedSignal<DownloadProgress -> Void> = new FlxTypedSignal<DownloadProgress -> Void>();
+	public var onComplete:FlxTypedSignal<ByteArray -> Void> = new FlxTypedSignal<ByteArray -> Void>();
 
 	public var progress:DownloadProgress = new DownloadProgress();
 
@@ -32,11 +32,11 @@ class FileDownloaderURL extends URLLoader {
 	
 		this.addEventListener(Event.OPEN, (e) -> {
 			this.progress.step = DOWNLOADING;
-			this.onStart.dispatch(e);
+			this.onStart.dispatch(this.progress);
 		});
 		this.addEventListener(ProgressEvent.PROGRESS, function(e) {
-			this.progress.bytesLoaded = e.bytesLoaded;
-			this.progress.bytesTotal = e.bytesTotal;
+			this.progress.bytesLoaded = Std.int(e.bytesLoaded);
+			this.progress.bytesTotal = Std.int(e.bytesTotal);
 			this.onProgress.dispatch(progress);
 		});
 		this.addEventListener(Event.COMPLETE, complete);
@@ -63,8 +63,8 @@ class FileDownloaderURL extends URLLoader {
 class DownloadProgress {
 	public var step:DownloadStep = PREPARING;
 
-	public var bytesLoaded:Float = 0;
-	public var bytesTotal:Float = 0;
+	public var bytesLoaded:Int = 0;
+	public var bytesTotal:Int = 1;
 
 	public var done:Bool = true;
 
@@ -73,7 +73,7 @@ class DownloadProgress {
 		this.step = PREPARING;
 
 		this.bytesLoaded = 0;
-		this.bytesTotal = 0;
+		this.bytesTotal = 1;
 
 		this.done = false;
 	}

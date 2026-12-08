@@ -10,6 +10,8 @@ import funkin.backend.utils.XMLUtil;
 import haxe.xml.Access;
 import openfl.Assets;
 
+import funkin.backend.system.macros.GitCommitMacro;
+
 using StringTools;
 
 @:allow(funkin.backend.assets.ModsFolder)
@@ -154,6 +156,7 @@ class TitleState extends MusicBeatState
 	function goToMainMenu(force = true) {
 		if (goingToMenu) return;
 		goingToMenu = true;
+		if (GitCommitMacro.hasUncommittedChanges) force = true;
 		#if UPDATE_CHECKING
 		if (!force && !Flags.DISABLE_AUTOUPDATER) {
 			funkin.backend.system.updating.UpdateUtil.check(Options.allowReleaseCandidates, false, (result) -> {
@@ -164,9 +167,7 @@ class TitleState extends MusicBeatState
 				else goToMainMenu(true);
 			});
 		}
-		else
-		#end
-		FlxG.switchState(new MainMenuState());
+		else #end FlxG.switchState(new MainMenuState());
 	}
 
 	public function createCoolText(textArray:Array<String>)
