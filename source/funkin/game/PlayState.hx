@@ -1106,41 +1106,17 @@ class PlayState extends MusicBeatState
 			introSprites[swagCounter],
 			0.6, true, null, null, null));
 
-		var sprite:FlxSprite = null;
-		var sound:FlxSound = null;
-		var tween:FlxTween = null;
+		var countdown:Countdown = new Countdown({
+			event: event,
+			enabled: true,
+			playSound: true,
+			animationPreset: DEFAULT,
+			duration: (Conductor.crochet / 1000),
+			speed: 1.0
+		});
+		countdown.scrollFactor.set();
 
-		if (!event.cancelled) {
-			if (event.spritePath != null) {
-				var spr = event.spritePath;
-				if (!Assets.exists(spr)) spr = Paths.image(spr);
-
-				sprite = new FunkinSprite().loadAnimatedGraphic(spr);
-				sprite.scrollFactor.set();
-				sprite.scale.set(event.scale, event.scale);
-				sprite.updateHitbox();
-				sprite.screenCenter();
-				sprite.antialiasing = event.antialiasing;
-				add(sprite);
-				tween = FlxTween.tween(sprite, {y: sprite.y + 100, alpha: 0}, Conductor.crochet / 1000, {
-					ease: FlxEase.cubeInOut,
-					onComplete: function(twn:FlxTween)
-					{
-						sprite.destroy();
-						remove(sprite, true);
-					}
-				});
-			}
-			if (event.soundPath != null) {
-				var sfx = event.soundPath;
-				if (!Assets.exists(sfx)) sfx = Paths.sound(sfx);
-				sound = FlxG.sound.play(sfx, event.volume);
-			}
-		}
-		event.sprite = sprite;
-		event.sound = sound;
-		event.spriteTween = tween;
-		event.cancelled = false;
+		add(countdown);
 
 		gameAndCharsEvent("onPostCountdown", event);
 	}
@@ -1663,28 +1639,29 @@ class PlayState extends MusicBeatState
 	 * Returns the camera position of the specified strumline.
 	 * @param strumLine The strumline to get the camera position of.
 	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
-	 * @param ignoreInvisible Whenever invisible characters should be ignored.
-	 * @param ignoreInactive Whether inactive characters should be ignored.
+	 * @param skipInvisible Whenever invisible characters should be ignored.
+	 * @param skipInactive Whether inactive characters should be ignored.
 	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
 	**/
-	public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive:Bool = true, ?out:CamPosData = null):CamPosData {
-		return getCharactersCamPos(strumLines.members[strumLine].characters, pos, ignoreInvisible, ignoreInactive, out);
+	public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?skipInvisible:Bool = true, ?skipInactive:Bool = true, ?out:CamPosData = null):CamPosData {
+		return getCharactersCamPos(strumLines.members[strumLine].characters, pos, skipInvisible, skipInactive, out);
 	}
 
 	/**
 	 * Returns the camera position of the specified characters.
 	 * @param chars The characters to get the camera position of.
 	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
-	 * @param ignoreInvisible Whenever invisible characters should be ignored.
-	 * @param ignoreInactive Whether inactive characters should be ignored.
+	 * @param skipInvisible Whenever invisible characters should be ignored.
+	 * @param skipInactive Whether inactive characters should be ignored.
 	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
 	**/
-	public dynamic function getCharactersCamPos(chars:Array<Character>, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive:Bool = true, ?out:CamPosData = null):CamPosData {
+	public dynamic function getCharactersCamPos(chars:Array<Character>, ?pos:FlxPoint = null, ?skipInvisible:Bool = true, ?skipInactive:Bool = true, ?out:CamPosData = null):CamPosData {
 		if (pos == null) pos = FlxPoint.get();
 		var amount:Int = 0;
 		final cpos = FlxPoint.get();
 		for(c in chars) {
-			if (c == null || (ignoreInvisible && (c.alpha <= 0 || !c.visible || !c.exists)) || (ignoreInactive && !c.active)) continue;
+			if (c == null || (!skipInvisible && (c.alpha <= 0 || !c.visible || !c.exists)) || (!skipInactive && !c.active)) continue;
+
 			c.__getCameraPositionInto(cpos);
 			pos.x += cpos.x;
 			pos.y += cpos.y;

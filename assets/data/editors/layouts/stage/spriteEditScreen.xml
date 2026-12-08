@@ -141,7 +141,7 @@
 			</code>
 		</buttonlist>
 
-		<text text="${translate('tipCustomProperties')}" x="col(2) - 60" y="self.winHeight - 50" size="15" />
+		<text text="${translate('tipCustomProperties')}" x="col(1)" y="self.winHeight - 50" size="15" alignment="right" />
 	</section>
 
 
