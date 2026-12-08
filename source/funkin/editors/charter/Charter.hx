@@ -2476,12 +2476,12 @@ class Charter extends UIState {
 			},
 			{
 				label: translate("note.selectAllSustain"),
-				keybind: [FlxKey.CONTROL, FlxKey.SHIFT, FlxKey.E],
+				keybind: [CONTROL, SHIFT, E],
 				onSelect: _note_selectallsustain
 			},
 			{
 				label: translate("note.selectAllNonSustain"),
-				keybind: [FlxKey.CONTROL, FlxKey.SHIFT, FlxKey.Q],
+				keybind: [CONTROL, SHIFT, Q],
 				onSelect: _note_selectallnonsustain
 			},
 			{
