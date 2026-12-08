@@ -54,7 +54,7 @@ class UpdateUtil {
 
 	//
 	@:dox(hide) private static function __checkForUpdates(allowRC:Bool = false, force:Bool = false, ?callback:UpdateCheckResult -> Void):Void {
-		function finish() {
+		inline function finish() {
 			if (callback != null) callback(lastUpdateCheck);
 			#if (target.threaded) mutex.release(); #end
 		}
