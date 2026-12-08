@@ -3,7 +3,7 @@ package funkin.backend.system.updating;
 import flixel.addons.transition.FlxTransitionableState;
 import flixel.math.FlxPoint;
 import funkin.backend.FunkinText;
-import funkin.backend.system.updating.UpdateUtil.UpdateCheckCallback;
+import funkin.backend.system.updating.UpdateUtil.UpdateCheckResult;
 import funkin.backend.utils.MarkdownUtil;
 import funkin.menus.MainMenuState;
 
@@ -14,7 +14,7 @@ class UpdateAvailableScreen extends MusicBeatState {
 	public var title:Alphabet;
 	public var versionDifferenceLabel:FunkinText;
 	public var changeLogText:FunkinText;
-	public var check:UpdateCheckCallback;
+	public var check:UpdateCheckResult;
 
 	public var optionsBG:FlxSprite;
 	public var installButton:FunkinText;
@@ -22,13 +22,10 @@ class UpdateAvailableScreen extends MusicBeatState {
 
 	public var installSelected:Bool = true;
 
-	public function new(check:UpdateCheckCallback) {
+	public function new(check:UpdateCheckResult) {
 		super();
 
 		this.check = check;
-		if (Date.now().getTime() - check.date.getTime() > 15000) {
-			if ((check = UpdateUtil.checkForUpdates(true)).newUpdate) this.check = check;
-		}
 	}
 
 	public override function create() {
@@ -51,7 +48,7 @@ class UpdateAvailableScreen extends MusicBeatState {
 		title.screenCenter(X);
 		title.scrollFactor.set();
 
-		versionDifferenceLabel = new FunkinText(0, title.y + title.height + 10, FlxG.width, '${check.currentVersionTag} < ${check.newVersionTag}', 28, false);
+		versionDifferenceLabel = new FunkinText(0, title.y + title.height + 10, FlxG.width, '${Flags.UPDATER_VERSION_TAG} < ${check.versionTag}', 28, false);
 		versionDifferenceLabel.color = 0xFFFFFFFF;
 		versionDifferenceLabel.alignment = CENTER;
 		versionDifferenceLabel.scrollFactor.set();
@@ -65,7 +62,7 @@ class UpdateAvailableScreen extends MusicBeatState {
 
 		changeLogText = new FunkinText(0, versionCheckBG.y + versionCheckBG.height + 10, FlxG.width, "", 20, true);
 		changeLogText.borderColor = 0xFF000000;
-		MarkdownUtil.applyMarkdownText(changeLogText, check.updates.last().body);
+		MarkdownUtil.applyMarkdownText(changeLogText, check.releases[0].body);
 
 		installButton = new FunkinText(0, FlxG.height - 25, Std.int(FlxG.width / 2), "PLACEHOLDER", 32);
 		skipButton = new FunkinText(Std.int(FlxG.width / 2), FlxG.height - 25, Std.int(FlxG.width / 2), "PLACEHOLDER", 32);

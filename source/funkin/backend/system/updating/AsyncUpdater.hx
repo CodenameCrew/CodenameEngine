@@ -1,161 +1,119 @@
 package funkin.backend.system.updating;
 
+import funkin.backend.system.net.FileDownloaderURL;
+
+import funkin.backend.system.github.GitHubAsset;
 import funkin.backend.system.github.GitHubRelease;
 import funkin.backend.utils.ZipUtil;
-import haxe.io.Path;
+
 import openfl.Lib;
 import openfl.events.Event;
 import openfl.events.ProgressEvent;
 import openfl.net.URLLoader;
 import openfl.net.URLRequest;
 import openfl.utils.ByteArray;
+
 import sys.FileSystem;
 import sys.io.File;
 import sys.io.FileOutput;
 
+import haxe.io.Path;
+
+
 class AsyncUpdater {
-	// NON ASYNC STUFF
-	#if REGION
-	public function new(releases:Array<GitHubRelease>) {
-		this.releases = releases;
-	}
-
-	public function execute() {
-		Main.execAsync(installUpdates);
-	}
-	#end
-
-	public static var executableName:String = UpdateUtil.getNameOfExecutable();
-	public static var executableGitHubName:String = UpdateUtil.getNameOfUpdateExecutable();
-
-	public var releases:Array<GitHubRelease>;
-	public var progress:UpdaterProgress = new UpdaterProgress();
-	public var path:String;
-	public var downloadStream:URLLoader;
-	public var executableReplaced:Bool = false;
-
-	public var lastTime:Float = 0;
-	public var oldBytesLoaded:Float = 0;
-
-	public function installUpdates() {
-		prepareInstallationEnvironment();
-		downloadFiles();
-	}
-
-	public function installFiles(files:Array<String>) {
-		progress.step = INSTALLING;
-		progress.files = files.length+1;
-		for(k=>e in files) {
-			var path = '$path$e';
-			progress.curFile = k+1;
-			progress.curFileName = e;
-			trace('extracting file ${path}');
-			var reader = ZipUtil.openZip(path);
-
-			progress.curZipProgress = new ZipProgress();
-			ZipUtil.uncompressZip(reader, './', null, progress.curZipProgress);
-			// FileSystem.deleteFile(path);
-		}
-		if (executableReplaced = FileSystem.exists('$path$executableName')) {
-			progress.curFile = files.length;
-			progress.curFileName = executableName;
-
-			var progPath = Sys.programPath();
-			var bakFile = '${Path.withoutExtension(progPath)}.bak';
-			if (FileSystem.exists(bakFile))
-				FileSystem.deleteFile(bakFile);
-			FileSystem.rename(progPath, bakFile);
-			FileSystem.rename('$path$executableName', progPath);
-		}
-	}
-
-	public function downloadFiles() {
-		var files:Array<String> = [];
-		var fileNames:Array<String> = [];
-		var exePath:String = "";
-		for(r in releases) {
-			for(e in r.assets) {
-				if (e.name.toLowerCase() == "update-assets.zip") {
-					files.push(e.browser_download_url);
-					fileNames.push('${Path.withoutExtension(e.name)}-${r.tag_name}.${Path.extension(e.name)}');
-				} else if (e.name.toLowerCase() == executableGitHubName) {
-					exePath = e.browser_download_url;
-				}
+	public function new(release:GitHubRelease, ?file_names:Array<UpdaterExport>) {
+		this.release = release;
+		this.files_to_download = file_names ?? [{
+				assetName: '${Flags.UPDATER_UPDATE_FILE_NAME}-assets',
+				destPath: "./"
+			}, {
+				assetName: executableName,
+				destPath: "./"
 			}
-		}
-		progress.curFile = -1;
-		progress.curFileName = null;
-		progress.files = files.length;
-		progress.step = DOWNLOADING_ASSETS;
-		trace('starting assets download');
-		doFile(files.copy(), fileNames.copy(), function() {
-			progress.curFile = -1;
-			progress.curFileName = null;
-			progress.files = 1;
-			progress.step = DOWNLOADING_EXECUTABLE;
-			trace('starting exe download');
-			doFile([exePath], [executableName], function() {
-				trace('done, starting installation');
-				installFiles(fileNames);
-				progress.done = true;
-			});
-		});
-	}
-
-	public function doFile(files:Array<String>, fileNames:Array<String>, onFinish:Void->Void) {
-		var f = files.shift();
-		if (f == null) {
-			onFinish();
-			return;
-		}
-		var fn = fileNames.shift();
-		trace('downloading $f ($fn)');
-		progress.curFile++;
-		progress.curFileName = fn;
-		progress.bytesLoaded = 0;
-		progress.bytesTotal = 1;
-		downloadStream = new URLLoader();
-		downloadStream.dataFormat = BINARY;
-
-		downloadStream.addEventListener(ProgressEvent.PROGRESS, function(e) {
-			progress.bytesLoaded = e.bytesLoaded;
-			progress.bytesTotal = e.bytesTotal;
-
-			var curTime = Lib.getTimer();
-
-			progress.downloadSpeed = (e.bytesLoaded - oldBytesLoaded) / ((curTime - lastTime) / 1000);
-
-			lastTime = curTime;
-			oldBytesLoaded = e.bytesLoaded;
-		});
-		downloadStream.addEventListener(Event.COMPLETE, function(e) {
-			var fileOutput:FileOutput = File.write('$path$fn', true);
-
-			var data:ByteArray = new ByteArray();
-			downloadStream.data.readBytes(data, 0, downloadStream.data.length - downloadStream.data.position);
-			fileOutput.writeBytes(data, 0, data.length);
-			fileOutput.flush();
-
-			fileOutput.close();
-			doFile(files, fileNames, onFinish);
-		});
-
-		oldBytesLoaded = 0;
-		lastTime = Lib.getTimer();
-		downloadStream.load(new URLRequest(f));
-	}
-
-	public function prepareInstallationEnvironment() {
-		progress.step = PREPARING;
-
-		#if windows
-		path = '${Sys.getEnv("TEMP")}\\Codename Engine\\Updater\\';
-		#else
-		path = '.temp/';
-		#end
+		];
 
 		FileSystem.createDirectory(path);
 	}
+	
+	public static var executableName(get, never):String;
+	public static function get_executableName():String  {
+		var target:String = #if windows "Windows" #end
+							#if mac "Mac" #end
+							#if linux "Linux" #end;
+		return '${Flags.UPDATER_FILE_NAME}-$target';
+	}
+
+	// unused ig
+	public static var executableGitHubName(get, never):String;
+	public static function get_executableGitHubName():String {
+		var target:String = #if windows "windows.exe" #end
+							#if mac "mac" #end
+							#if linux "linux" #end;
+		return '${Flags.UPDATER_UPDATE_FILE_NAME}-$target';
+	}
+
+	public var files_to_download:Array<UpdaterExport>;
+	public var release:GitHubRelease;
+	public var assets(get, never):Array<GitHubAsset>;
+	public function get_assets():Array<GitHubAsset> { return release.assets; }
+
+	public var progress:UpdaterProgress = new UpdaterProgress();
+	private var path:String = #if windows '${Sys.getEnv("TEMP")}\\Codename Engine\\Updater\\'; #else '.temp/updater/'; #end
+	public var executableReplaced:Bool = false;
+
+	// public var lastTime:Float = 0;
+	// public var oldBytesLoaded:Float = 0;
+
+	public function execute() {
+		var names:Array<String> = [for (i in files_to_download) i.assetName];
+		var download_assets:Array<GitHubAsset> = assets.filter((e) -> return names.contains(Path.withoutExtension(e.name)));
+		
+		var completed:Int = 0;
+		for (asset in download_assets) {
+			var url = asset.browser_download_url;
+			var download:FileDownloaderURL = new FileDownloaderURL();
+			// download.onStart.add(() -> trace('start'));
+			// download.onProgress.add((prog) -> { });
+			download.onComplete.add((data:ByteArray) -> {
+				var fileOutput:FileOutput = File.write('$path${asset.name}', true);
+				fileOutput.writeBytes(data, 0, data.length);
+				fileOutput.flush();
+				fileOutput.close();
+
+				completed++;
+				if (completed >= download_assets.length) extract();
+			});
+			download.start(url);
+		}
+	}
+
+	public function extract() {
+		for (data in files_to_download) {
+			unZip('$path${data.assetName}.zip', '${path}test/');
+		}
+	}
+
+	public function unZip(path:String, destFolder:String = "./") {
+		var reader = ZipUtil.openZip(path);
+		var zip = ZipUtil.uncompressZipAsync(reader, destFolder);
+
+		// FileSystem.deleteFile(path);
+		// if (executableReplaced = FileSystem.exists('$path$executableName')) {
+		// 	progress.curFile = files.length;
+		// 	progress.curFileName = executableName;
+
+		// 	var progPath = Sys.programPath();
+		// 	var bakFile = '${Path.withoutExtension(progPath)}.bak';
+		// 	if (FileSystem.exists(bakFile)) FileSystem.deleteFile(bakFile);
+		// 	FileSystem.rename(progPath, bakFile);
+		// 	FileSystem.rename('$path$executableName', progPath);
+		// }
+	}
+}
+
+typedef UpdaterExport = {
+	var assetName:String;
+	var destPath:String;
 }
 
 class UpdaterProgress {

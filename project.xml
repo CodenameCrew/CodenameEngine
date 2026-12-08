@@ -22,7 +22,8 @@
 	<define name="DARK_MODE_WINDOW"/>
 
 	<!-- Should it checks for updates? -->
-	<define name="UPDATE_CHECKING" if="desktop" unless="hl || debug || COMPILE_EXPERIMENTAL || TEST_BUILD"/>
+	<!-- <define name="UPDATE_CHECKING" if="desktop" unless="hl || debug || TEST_BUILD"/> -->
+	<define name="UPDATE_CHECKING" if="desktop" unless="hl"/>
 
 	<section if="cpp">
 		<!-- Compile With Discord Rich Presence -->

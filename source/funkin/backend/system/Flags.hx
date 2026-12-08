@@ -64,9 +64,18 @@ class Flags {
 
 	@:lazy public static var VERSION_MESSAGE:String = 'Codename Engine v$VERSION';
 
-	public static var REPO_NAME:String = "CodenameEngine";
 	public static var REPO_OWNER:String = "CodenameCrew";
-	public static var REPO_URL:String = 'https://github.com/$REPO_OWNER/$REPO_NAME';
+	public static var REPO_NAME:String = "CodenameEngine";
+	public static var REPO_URL(get, never):String;
+	public static function get_REPO_URL():String { return 'https://github.com/$REPO_OWNER/$REPO_NAME'; }
+
+	public static var UPDATER_REPO_OWNER:String = "CodenameCrew";
+	public static var UPDATER_REPO_NAME:String = "CodenameEngine";
+	
+	// -- Codename Engine's Release Asset File Names --
+	@:lazy public static var UPDATER_VERSION_TAG:String = 'v${Application.current.meta.get('version')}';
+	public static var UPDATER_FILE_NAME:String = "Codename.Engine";
+	public static var UPDATER_UPDATE_FILE_NAME:String = "update";
 
 	@:lazy public static var PATHS_CASE_SENSITIVE_FIX:Null<Bool> = null;
 	@:lazy public static var PATHS_CACHE_LIFETIME:Null<Int> = null;
