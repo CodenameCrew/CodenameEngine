@@ -45,8 +45,11 @@ class UpdateUtil {
 	}
 
 	private static inline function __shouldCheck(force:Bool = false):Bool {
+		#if COMPILE_EXPERIMENTAL return false;
+		#else
 		if (!Options.allowUpdates) return false;
 		return force || (Date.now().getTime() - lastUpdateCheck.date.getTime() > CHECK_UPDATES_EVERY);
+		#end
 	}
 
 	//

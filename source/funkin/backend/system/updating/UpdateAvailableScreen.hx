@@ -48,7 +48,7 @@ class UpdateAvailableScreen extends MusicBeatState {
 		title.screenCenter(X);
 		title.scrollFactor.set();
 
-		versionDifferenceLabel = new FunkinText(0, title.y + title.height + 10, FlxG.width, '${Flags.UPDATER_VERSION_TAG} < ${check.versionTag}', 28, false);
+		versionDifferenceLabel = new FunkinText(0, title.y + title.height + 10, FlxG.width, '${Flags.UPDATER_VERSION_TAG} -> ${check.versionTag}', 28, false);
 		versionDifferenceLabel.color = 0xFFFFFFFF;
 		versionDifferenceLabel.alignment = CENTER;
 		versionDifferenceLabel.scrollFactor.set();
