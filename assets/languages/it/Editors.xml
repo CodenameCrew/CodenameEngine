@@ -263,6 +263,8 @@
 					<str id="addSustainLength">Estendi nota</str>
 					<str id="subtractSustainLength">Accorcia nota</str>
 					<str id="selectAll">Seleziona tutto</str>
+					<str id="selectAllSustain"></str>
+					<str id="selectAllNonSustain"></str>
 					<str id="selectMeasure">Seleziona misura</str>
 					<str id="selectStrumline">Seleziona Strumline</str>
 					<str id="noteTypesList">Lista dei Tipi di Note</str>
