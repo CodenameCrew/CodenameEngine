@@ -8,6 +8,7 @@ import funkin.editors.extra.PropertyButton;
 import funkin.editors.stage.elements.StageElementButton;
 import funkin.editors.ui.UIDropDown;
 import haxe.xml.Access;
+import hscript.utils.UnsafeReflect;
 import hscript.*;
 import hscript.Expr.Error;
 import hscript.Interp;
@@ -325,7 +326,7 @@ class UISoftcodedWindow extends UISubstateWindow {
 
 		var func = interp.variables.get(name);
 		if (func != null && Reflect.isFunction(func))
-			return Reflect.callMethod(null, func, args);
+			return UnsafeReflect.callMethodSafe(null, func, args);
 
 		return null;
 	}
