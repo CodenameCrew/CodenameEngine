@@ -1,5 +1,6 @@
 package funkin.game.modchart.drawing;
 
+import flixel.math.FlxAngle;
 import funkin.backend.system.Conductor;
 
 /*
@@ -14,11 +15,14 @@ class ModchartDrawing {
 	public var safeDrawing:Bool = true; // eh, why not
 	public var parent:ModchartManager;
 
-	// there may be extra queues in the array, this is to reduce allocations.
-	// Update! this may just become like a singleton, ModchartModel's taking a lot of care of the rendering work.
-	public var queues:Array<QueuedDraw> = [];
-	public var queueCount:Int = 0;
+	public var queue:QueuedDraw = new QueuedDraw();
 	public var models:Array<ModchartModel> = [];
+	
+	public var holdSubdivisions:Int = 16;
+	public var upperHoldAngle:Float = 0;
+	public var lowerHoldAngle:Float = 0;
+	public var upperHoldQueue:QueuedDraw = new QueuedDraw(); // i could maybe just use queue, but just in case
+	public var lowerHoldQueue:QueuedDraw = new QueuedDraw();
 
 	public var strumLines:FlxTypedGroup<StrumLine>;
 	var __fieldsVisible:Bool = true;
@@ -49,9 +53,6 @@ class ModchartDrawing {
 		parent.curField = index;
 		parent.curLane = strum.ID;
 
-		if (queueCount >= queues.length)
-			queues[queueCount] = new QueuedDraw();
-		var queue = queues[queueCount];//++];
 		queue.reset(0, parent.curLane, index, strumLines.members[index], strum);
 		queue.speed = strum.getScrollSpeed();
 		queue.strum = strum;
@@ -62,8 +63,9 @@ class ModchartDrawing {
 			if (mod.active[index])
 				mod.edit(queue);
 		}
-		pushToModel(queue);
+		getModel(queue).buildFromQueue(queue);
 	}
+
 	function drawNote(note:Note, index:Int) {
 		final strum = note.__strum;
 		if (strum == null)
@@ -80,13 +82,25 @@ class ModchartDrawing {
 			strum.updateNotePos(note);
 		}
 
-		if (queueCount >= queues.length)
-			queues[queueCount] = new QueuedDraw();
-		var queue = queues[queueCount];//++];
-		var speed = strum.getScrollSpeed(note);
-		queue.reset((note.strumTime - Conductor.songPosition) * 0.45 * speed, parent.curLane, index, strumLines.members[index], note);
+		/*
+		currently sustain rendering
+		- causes a sunray effect
+		- merges sustains? i think `reuseQueue` is having issues
+		- may or may not respect `clipRect`
+		don't believe me? uncomment and compile.
+		*/
+		// if (note.isSustainNote)
+		// 	drawSustain(note, strum, strum.getScrollSpeed(note), index);
+		// else 
+			drawTap(note, strum, strum.getScrollSpeed(note), index);
+
+		note.setPosition(ogNoteX, ogNoteY);
+		note.strumRelativePos = wasRelative;
+	}
+	function drawTap(tap:Note, strum:Strum, speed:Float, index:Int) {
+		queue.reset((tap.strumTime - Conductor.songPosition) * 0.45 * speed, parent.curLane, index, strumLines.members[index], tap);
 		queue.speed = speed;
-		queue.note = note;
+		queue.note = tap;
 		if (parent.downscroll)
 			queue.yMult *= -1;
 
@@ -94,26 +108,84 @@ class ModchartDrawing {
 			if (mod.active[index])
 				mod.edit(queue);
 		}
-		queue.position.z += note.isSustainNote ? 1 : 2;
-		pushToModel(queue);
+		queue.position.z += 2;
+		getModel(queue).buildFromQueue(queue);
+	}
+	function drawSustain(sustain:Note, strum:Strum, speed:Float, index:Int) {
+		var dist = (sustain.strumTime - Conductor.songPosition) * 0.45 * speed + sustain.height * 0.5; // add height here so we can subtract height to distance and call the setter
+		var clipHeight = sustain.clipRect == null ? 0.0 : sustain.clipRect.height * sustain.scale.y;
+		var div = 1 / holdSubdivisions;
 
-		note.setPosition(ogNoteX, ogNoteY);
-		note.strumRelativePos = wasRelative;
+		// hopefully these inlines make things less messy.....
+		inline function makePoint(queue:QueuedDraw, subIndex:Int, calculateAngle:Bool, lastX:Float, lastY:Float, pixOffset:Float) {
+			var heightOff = sustain.height * div * subIndex + pixOffset;
+			queue.reset(dist, parent.curLane, subIndex, strumLines.members[index], sustain);
+			queue.offsetOriginalDistance(heightOff - sustain.height * 0.5);
+			queue.speed = speed;
+			queue.note = sustain;
+			if (parent.downscroll)
+				queue.yMult *= -1;
+			queue.position.z -= 1;
+
+			if (!calculateAngle)
+				return 0.0;
+
+			return Math.atan2(queue.position.y - lastY, queue.position.x - lastX) * FlxAngle.TO_DEG;
+		}
+		inline function swapQueues() {
+			var ogLower = lowerHoldQueue;
+			lowerHoldQueue = upperHoldQueue;
+			upperHoldQueue = ogLower;
+			upperHoldAngle = lowerHoldAngle;
+		}
+		inline function inBetweenHoldAngle()
+			return FlxMath.lerp(CoolUtil.getClosestAngle(lowerHoldAngle, upperHoldAngle), lowerHoldAngle, 0.5);
+		
+		var reuseQueue = sustain.prevNote != null && sustain.prevNote.isSustainNote && sustain.prevNote.exists;
+		var startIndexFloat = holdSubdivisions - holdSubdivisions * (sustain.height - clipHeight) / sustain.height;
+		var startIndex = Math.floor(startIndexFloat);
+		if (reuseQueue) {
+			swapQueues();
+			upperHoldQueue.object = sustain;
+			upperHoldQueue.note = sustain;
+			@:privateAccess upperHoldQueue.frame = sustain._frame;
+		} else
+			makePoint(upperHoldQueue, startIndex, false, 0, 0, clipHeight * holdSubdivisions * (startIndexFloat - startIndex));
+		lowerHoldAngle = makePoint(lowerHoldQueue, startIndex + 1, true, upperHoldQueue.position.x, upperHoldQueue.position.y, 0);
+
+		var model = getModel(upperHoldQueue);
+		model.lineFromQueue(
+			upperHoldQueue,
+			upperHoldQueue.frame.frame.y,
+			reuseQueue ? inBetweenHoldAngle() : lowerHoldAngle,
+			false
+		);
+
+		for (i in startIndex...holdSubdivisions) {
+			model.lineFromQueue(
+				lowerHoldQueue,
+				sustain.frame.frame.y + (sustain.frame.frame.height * div * (i + 1)),
+				inBetweenHoldAngle(),
+				true
+			);
+			swapQueues();
+			
+			if (i != holdSubdivisions - 1 || sustain.nextSustain != null)
+				lowerHoldAngle = makePoint(lowerHoldQueue, i + 2, true, upperHoldQueue.position.x, upperHoldQueue.position.y, 0);
+		}
 	}
 
-	function pushToModel(queue:QueuedDraw) {
+	function getModel(queue:QueuedDraw) {
 		var emptyModel = null;
 		var tex = ModchartModel.getTex(queue);
 		for (model in models) {
-			if (model.elemCount <= 0) {
+			if (model.vertexCount <= 0) {
 				emptyModel ??= model;
 				continue;
 			}
 
-			if (model.curTex == tex) {
-				model.buildFromQueue(queue);
-				return;
-			}
+			if (model.curTex == tex)
+				return model;
 		}
 
 		if (emptyModel == null) {
@@ -121,7 +193,7 @@ class ModchartDrawing {
 			models.push(emptyModel);
 			parent.add(emptyModel);
 		}
-		emptyModel.buildFromQueue(queue);
+		return emptyModel;
 	}
 
 	function tryPreperations() {

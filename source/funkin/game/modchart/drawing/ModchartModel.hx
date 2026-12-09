@@ -21,17 +21,17 @@ import flixel.math.FlxAngle;
 @:structInit
 private class ZAndIndex {
 	public var z:Float;
-	public var index:Int;
+	public var startIdx:Int;
 
 	public static function apply(from:Array<ZAndIndex>, to:Int, z:Float, idx:Int) {
 		if (to >= from.length) {
-			var newObj:ZAndIndex = {z: z, index: idx};
+			var newObj:ZAndIndex = {z: z, startIdx: idx};
 			from.push(newObj);
 			return newObj;
 		}
 		var obj:ZAndIndex = from[to];
 		obj.z = z;
-		obj.index = idx;
+		obj.startIdx = idx;
 		return obj;
 	}
 }
@@ -41,6 +41,7 @@ TODO:
 - Utilize `curField` to allow for StrumLine transformations and proxies
   - Begin using instance rendering
 - Utilize `curShader` to allow for custom processing
+- Check if rotated frames get rotated or if they become finicky
 */
 @:access(foxlite.FoxShader)
 class ModchartModel extends FoxModel {
@@ -60,6 +61,7 @@ class ModchartModel extends FoxModel {
 	// this is REALLY BAD for transparent objects, hence we have to z-sort like all the other modchart backends before this.
 	var zAndIndex:Array<ZAndIndex> = [];
 
+	public var vertexCount:Int = 0;
 	var finalVertices:Array<Float> = [];
 	var finalUvs:Array<Float> = [];
 	var finalNormals:Array<Float> = [];
@@ -92,7 +94,7 @@ class ModchartModel extends FoxModel {
 	}
 
 	public function buildFromQueue(queue:QueuedDraw) {
-		if (elemCount == 0) {
+		if (vertexCount == 0) {
 			curTex = getTex(queue);
 			if (modMesh.material.textures.exists("bitmap"))
 				modMesh.material.textures.get("bitmap").take(curTex);
@@ -161,6 +163,7 @@ class ModchartModel extends FoxModel {
 			finalStealth.push(CoolUtil.bound(queue.stealth * 2, 0, 1));
 
 			totalZ += vert.z;
+			++vertexCount;
 		}
 
 		final widDiv = 1 / queue.frame.parent.width;
@@ -178,8 +181,69 @@ class ModchartModel extends FoxModel {
 			finalNormals.push(i % 3 == 2 ? 1 : 0);
 
 		// divided by 4 => multiplied by 0.25. RECIPROCALS BAYBEEEEEEEEEEEEE
-		ZAndIndex.apply(zAndIndex, elemCount, totalZ * 0.25, elemCount);
+		ZAndIndex.apply(zAndIndex, elemCount, totalZ * 0.25, vertexCount - 4);
 		++elemCount;
+	}
+
+	public function lineFromQueue(queue:QueuedDraw, rotation:Float, uvY:Float, newQuad:Bool) {
+		if (vertexCount == 0) {
+			curTex = getTex(queue);
+			if (modMesh.material.textures.exists("bitmap"))
+				modMesh.material.textures.get("bitmap").take(curTex);
+			else
+				modMesh.material.textures.set("bitmap", FoxTexture.wrap(curTex));
+		}
+
+		final frame = queue.frame.frame;
+		final wid = queue.frame.angle != 0 ? frame.height : frame.width;
+		final hei = queue.frame.angle != 0 ? frame.width : frame.height;
+
+		vertices[0].setTo(queue.object.width * -0.5, 0, 0);
+		vertices[1].setTo(wid - queue.object.width * 0.5, 0, 0);
+
+		final zDiv = 2 / FlxG.height; // without the 2, we'd end up with -0.5 to 0.5, which is workable but not preferable when it comes to world space.
+		var totalZ = 0.0;
+		for (vert in vertices) {
+			vert.x *= queue.scale.x;
+			ModchartManager.rotateVec(vert, queue.rotation.x, queue.rotation.y, queue.rotation.z + rotation);
+			vert.addToOutput(queue.position, vert);
+			manager.editVertex(vert, queue);
+
+			finalVertices.push((vert.x - FlxG.width * 0.5) * zDiv);
+			finalVertices.push(1 - vert.y * zDiv); // distribute division and negate
+			finalVertices.push(vert.z * zDiv);
+
+			finalColors.push(queue.color.redMultiplier);
+			finalColors.push(queue.color.greenMultiplier);
+			finalColors.push(queue.color.blueMultiplier);
+			finalColors.push(queue.color.alphaMultiplier * CoolUtil.bound(2 - queue.stealth * 2, 0, 1));
+			finalStealth.push(queue.stealthColor.x);
+			finalStealth.push(queue.stealthColor.y);
+			finalStealth.push(queue.stealthColor.z);
+			finalStealth.push(CoolUtil.bound(queue.stealth * 2, 0, 1));
+
+			totalZ += vert.z;
+			++vertexCount;
+		}
+
+		final widDiv = 1 / queue.frame.parent.width;
+		final heiDiv = 1 / queue.frame.parent.height;
+		finalUvs.push(frame.x * widDiv); // TL
+		finalUvs.push(uvY * heiDiv);
+		finalUvs.push((frame.x + frame.width) * widDiv); // TR
+		finalUvs.push(uvY * heiDiv);
+
+		for (i in 0...6)
+			finalNormals.push(i % 3 == 2 ? 1 : 0);
+
+		if (newQuad) {
+			// the multiplication is to undo zDiv since "pixel" z is used for the total
+			totalZ += finalVertices[finalVertices.length - 7] * FlxG.height * 0.5;
+			totalZ += finalVertices[finalVertices.length - 10] * FlxG.height * 0.5;
+
+			ZAndIndex.apply(zAndIndex, elemCount, totalZ * 0.25, vertexCount - 4);
+			++elemCount;
+		}
 	}
 
 	override function renderMesh(mesh:FoxMesh, shader:FoxShader) {
@@ -205,6 +269,7 @@ class ModchartModel extends FoxModel {
 		for (arr in arrays)
 			arr.resize(0);
 		elemCount = 0;
+		vertexCount = 0;
 	}
 	override function draw(cam:FoxCamera) {
 		if (elemCount <= 0)
@@ -231,7 +296,7 @@ class ModchartModel extends FoxModel {
 		zAndIndex.resize(elemCount);
 		zAndIndex.sort(sortZ);
 		for (i in 0...zAndIndex.length) {
-			var idx = zAndIndex[i].index * 4; // get the * out of the way
+			var idx = zAndIndex[i].startIdx;
 			indexArray[i * 6] = idx;
 			indexArray[i * 6 + 1] = idx + 1;
 			indexArray[i * 6 + 2] = idx + 2;
@@ -256,9 +321,9 @@ class ModchartModel extends FoxModel {
 	function checkBufferArr(idx:Int, count:Int, array:Array<Float>) {
 		var buffer = modMesh.buffers[idx];
 		if (buffer == null)
-			modMesh.buffers[idx] = buffer = new FoxVertexBuffer(elemCount, count);
+			modMesh.buffers[idx] = buffer = new FoxVertexBuffer(vertexCount, count);
 		buffer.usage = modMesh.bufferUsage;
-		buffer.count = elemCount;
+		buffer.count = vertexCount;
 
 		modMesh.setBuffer(idx, array);
 	}

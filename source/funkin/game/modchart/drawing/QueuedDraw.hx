@@ -75,6 +75,38 @@ class QueuedDraw {
 		@:bypassAccessor yMult = 1;
 		speed = 1;
 	}
+	public function copyFrom(queue:QueuedDraw) {
+		position.copyFrom(queue.position);
+		scale.copyFrom(queue.scale);
+		rotation.copyFrom(queue.rotation);
+		color.copyColorTransform(queue.color);
+		antialiasing = queue.antialiasing;
+
+		stealthColor.copyFrom(queue.stealthColor);
+		stealth = queue.stealth;
+
+		fieldIndex = queue.fieldIndex;
+		field = queue.field;
+		arrowSize = queue.arrowSize;
+		fieldCenter.copyFrom(queue.fieldCenter);
+
+		@:bypassAccessor distance = queue.distance;
+		originalDistance = queue.originalDistance;
+		lane = queue.lane;
+
+		object = queue.object;
+		note = queue.note;
+		strum = queue.strum;
+		frame = queue.frame;
+
+		time = queue.time;
+		beat = queue.beat;
+
+		directionCos = queue.directionCos;
+		directionSin = queue.directionSin;
+		@:bypassAccessor yMult = queue.yMult;
+		speed = queue.speed;
+	}
 
 	public inline function isSustain()
 		return note != null && note.isSustainNote;
@@ -84,6 +116,12 @@ class QueuedDraw {
 		return note != null;
 	public inline function isForStrum()
 		return strum != null;
+
+	@:allow(funkin.game.modchart.drawing.ModchartDrawing)
+	function offsetOriginalDistance(by:Float) {
+		originalDistance += by;
+		distance += by;
+	}
 
 	function set_distance(to:Float) {
 		final diff = to - distance;
