@@ -2432,7 +2432,7 @@ class PlayState extends MusicBeatState
 		var ext = Path.extension(file).toLowerCase();
 		if (Script.scriptExtensions.contains(ext)) {
 			var script = Script.create(file);
-			if (script is DummyScript) return;
+			if (!Flags.DISPATCH_DUMMY_SCRIPT && script is DummyScript) return;
 			scripts.add(script);
 		}
 	}
