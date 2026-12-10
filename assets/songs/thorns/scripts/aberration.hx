@@ -1,7 +1,7 @@
-var aberration:CustomShader = null;
+var aberration:FunkinShader = null;
 function create() {
 	if(!Options.gameplayShaders) return;
-	aberration = new CustomShader('chromaticAberration');
+	aberration = FunkinShader.fromFile('chromaticAberration');
 	setGeneralIntensity(Options.week6PixelPerfect ? 0.0005 : 0.005);
 	camGame.addShader(aberration);
 }

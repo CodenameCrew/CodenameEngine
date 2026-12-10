@@ -1,11 +1,11 @@
-var idk:CustomShader = null;
+var idk:FunkinShader = null;
 function create() {
 	if(!Options.gameplayShaders) {
 		disableScript();
 		return;
 	}
 
-	idk = new CustomShader('coloredVignette');
+	idk = FunkinShader.fromFile('coloredVignette');
 	idk.color = [1, 0, 0];
 	camGame.addShader(idk);
 }

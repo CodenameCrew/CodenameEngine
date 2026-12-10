@@ -134,7 +134,7 @@ public function makeCameraPixely(cam) {
 
 	cam.zoom /= Math.min(FlxG.scaleMode.scale.x, FlxG.scaleMode.scale.y) * daPixelZoom;
 
-	var shad = new CustomShader('pixelZoomShader');
+	var shad = FunkinShader.fromFile('pixelZoomShader');
 	cam.addShader(shad);
 
 	pixellyCameras.push(cam);

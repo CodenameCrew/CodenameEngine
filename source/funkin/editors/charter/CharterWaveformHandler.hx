@@ -2,7 +2,7 @@ package funkin.editors.charter;
 
 import flixel.sound.FlxSound;
 import flixel.util.FlxColor;
-import funkin.backend.shaders.CustomShader;
+import funkin.backend.shaders.FunkinShader;
 import funkin.backend.system.Conductor;
 import openfl.display.BitmapData;
 import openfl.display.ShaderInput;
@@ -18,7 +18,7 @@ class CharterWaveformHandler extends FlxBasic {
 	}
 
 	public var waveDatas:Map<String, BitmapData> = [];
-	public var waveShaders:Map<String, CustomShader> = [];
+	public var waveShaders:Map<String, FunkinShader> = [];
 
 	public var sounds:Map<String, FlxSound> = [];
 	public var analyzers:Map<String, AudioAnalyzer> = [];
@@ -63,12 +63,12 @@ class CharterWaveformHandler extends FlxBasic {
 		return waveData;
 	}
 
-	public function generateShader(name:String, sound:FlxSound):CustomShader {
+	public function generateShader(name:String, sound:FlxSound):FunkinShader {
 		if (!waveDatas.exists(name)) generateData(name, sound);
 
 		var waveData:BitmapData = waveDatas.get(name);
 
-		var waveShader:CustomShader = new CustomShader(Options.charterRainbowWaveforms ? "engine/editorWaveformsRainbow" : "engine/editorWaveforms");
+		var waveShader:FunkinShader = FunkinShader.fromFile(Options.charterRainbowWaveforms ? "engine/editorWaveformsRainbow" : "engine/editorWaveforms");
 		waveShader.data.waveformSize.value = [waveData.width, waveData.height];
 		var waveformInput:ShaderInput<BitmapData> = cast waveShader.data.waveformTexture;
 		waveformInput.input = waveData;
