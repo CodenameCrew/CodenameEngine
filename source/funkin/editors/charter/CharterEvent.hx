@@ -61,7 +61,6 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 		colorTransform.setMultipliers(color.redFloat, color.greenFloat, color.blueFloat, alpha);
 		colorTransform.setOffsets(0, 0, 0, 0);
 		selectedColorTransform(colorTransform);
-		useColorTransform = true;
 
 		for (sprite in icons) @:privateAccess {
 			sprite.colorTransform.__identity();
