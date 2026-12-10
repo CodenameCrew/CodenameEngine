@@ -45,9 +45,9 @@ class UISubstateWindow extends MusicBeatSubstate {
 
 		for(c in FlxG.cameras.list) {
 			// Prevent adding a shader if it already has one
-			@:privateAccess if(c._filters != null) {
+			@:privateAccess if(c.filters != null) { // seen in 2 places btw
 				var shouldSkip = false;
-				for(filter in c._filters) {
+				for(filter in c.filters) {
 					if(filter is ShaderFilter) {
 						var filter:ShaderFilter = cast filter;
 						if(filter.shader is FunkinShader) {

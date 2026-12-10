@@ -452,7 +452,7 @@ class CharacterEditor extends UIState {
 				draggingOffset.set(0, 0); draggingCharacter = false;
 				character.extraOffset = draggingOffset;
 			} else {
-				draggingOffset.x += FlxG.mouse.deltaScreenX; draggingOffset.y += FlxG.mouse.deltaScreenY;
+				draggingOffset.x += FlxG.mouse.deltaViewX; draggingOffset.y += FlxG.mouse.deltaViewY;
 				character.extraOffset = draggingOffset;
 			}
 		} else {

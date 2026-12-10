@@ -957,7 +957,7 @@ final class CoolUtil
 	public static inline function setMusic(frontEnd:SoundFrontEnd, music:FlxSound) {
 		if (frontEnd.music == music) return;
 
-		if (frontEnd.music != null) @:privateAccess frontEnd.destroySound(frontEnd.music);
+		if (frontEnd.music != null) @:privateAccess frontEnd.music.destroy();
 		frontEnd.list.remove(music);
 		frontEnd.defaultMusicGroup.add(frontEnd.music = music);
 	}
