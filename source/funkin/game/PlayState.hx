@@ -1837,7 +1837,9 @@ class PlayState extends MusicBeatState
 					var stagePos = stage.getCharPos(newChar, !event.params[7] ? strumLines.members[event.params[0]].data.position : null, !event.params[7]);
 					if (__chosenChar != null) {
 						__chosenChar.revive();
-						if (stagePos != null) stagePos.revertCharacter(__chosenChar);
+						if (stagePos != null) {
+							stagePos.resetCharacter(__chosenChar);
+						}
 					}
 					if (stagePos != null) stagePos.prepareCharacter(newChar, event.params[1]);
 					if(event.params[6]) newChar.shader = oldChar.shader;

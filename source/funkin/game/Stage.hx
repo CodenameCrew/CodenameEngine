@@ -521,6 +521,18 @@ class StageCharPos extends FlxObject {
 		}
 		oldInfo = null;
 	}
+
+	public function resetCharacter(char:Character) {
+		char.scrollFactor.set(1, 1);
+		if (!Std.isOfType(FlxG.state, CharacterEditor)) {
+			char.scale.x = char.defaultScale;
+			char.scale.y = char.defaultScale;
+		}
+		char.cameraOffset -= FlxPoint.weak(camxoffset, camyoffset);
+		char.skew.set();
+		char.angle = 0;
+		char.alpha = char.zoomFactor = 1;
+	}
 }
 typedef StageCharPosInfo = {
 	var x:Float;
