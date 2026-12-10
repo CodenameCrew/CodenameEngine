@@ -809,8 +809,8 @@ class PlayState extends MusicBeatState
 		for(content in Paths.getFolderContent('images/game/score/', true, BOTH))
 			graphicCache.cache(Paths.getPath(content));
 
-		for (i in 1...4) {
-			FlxSoundData.fromAssetKey(Paths.sound('missnote' + Std.string(i)), false);
+		for (i in Flags.DEFAULT_MISS_SOUNDS) {
+			FlxSoundData.fromAssetKey(Paths.sound(i), false);
 		}
 		#end
 
