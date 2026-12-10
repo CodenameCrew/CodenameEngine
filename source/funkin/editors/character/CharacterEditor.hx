@@ -398,13 +398,13 @@ class CharacterEditor extends UIState {
 			}
 
 			if (FlxG.mouse.justReleasedRight) {
-				var mousePos = FlxG.mouse.getScreenPosition(uiCamera);
+				var mousePos = FlxG.mouse.getViewPosition(uiCamera);
 				closeCurrentContextMenu();
 				openContextMenu(topMenu[2].childs, null, mousePos.x, mousePos.y);
 			}
 
 			if (FlxG.mouse.pressed && !FlxG.mouse.justPressed) {
-				_nextScroll.set(_nextScroll.x - FlxG.mouse.deltaScreenX, _nextScroll.y - FlxG.mouse.deltaScreenY);
+				_nextScroll.set(_nextScroll.x - FlxG.mouse.deltaViewX, _nextScroll.y - FlxG.mouse.deltaViewY);
 				cameraHoverDummy.cursor = HAND;
 			} else
 				cameraHoverDummy.cursor = ARROW;
