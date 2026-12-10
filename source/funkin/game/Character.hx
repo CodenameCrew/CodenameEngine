@@ -48,8 +48,13 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 	public var icon:String = null;
 	public var iconColor:Null<FlxColor> = null;
 	public var gameOverCharacter:String = Character.FALLBACK_DEAD_CHARACTER;
-	public var defaultAimFPS:Float = 24;
+	public var defaultAnimFPS:Float = 24;
+	public var defaultScale:Float = 1;
 
+	// compatibility, idk who mispelled it at first
+	public var defaultAimFPS(get, set):Float;
+	public function get_defaultAimFPS():Float return defaultAnimFPS;
+	public function set_defaultAimFPS(v:Float):Float return defaultAnimFPS = v;
 
 	/*
 		Whether to use the center or the top-left of the character as the camera origin point.
@@ -389,7 +394,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 		if (xml.x.exists("x")) globalOffset.x = Std.parseFloat(xml.x.get("x"));
 		if (xml.x.exists("y")) globalOffset.y = Std.parseFloat(xml.x.get("y"));
 		if (xml.x.exists("gameOverChar")) gameOverCharacter = xml.x.get("gameOverChar");
-		if (xml.x.exists("defFps")) defaultAimFPS = Std.parseFloat(xml.x.get("defFps"));
+		if (xml.x.exists("defFps")) defaultAnimFPS = Std.parseFloat(xml.x.get("defFps"));
 		if (xml.x.exists("camx")) cameraOffset.x = Std.parseFloat(xml.x.get("camx"));
 		if (xml.x.exists("camy")) cameraOffset.y = Std.parseFloat(xml.x.get("camy"));
 		if (xml.x.exists("holdTime")) holdTime = Std.parseFloat(xml.x.get("holdTime")).getDefaultFloat(4);
@@ -397,8 +402,8 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 		if (xml.x.exists("icon")) icon = xml.x.get("icon");
 		if (xml.x.exists("color")) iconColor = FlxColor.fromString(xml.x.get("color"));
 		if (xml.x.exists("scale")) {
-			var scale:Float = Std.parseFloat(xml.x.get("scale")).getDefaultFloat(1);
-			this.scale.set(scale, scale);
+			defaultScale = Std.parseFloat(xml.x.get("scale")).getDefaultFloat(1);
+			this.scale.set(defaultScale, defaultScale);
 			updateHitbox();
 		}
 		if (xml.x.exists("antialiasing")) antialiasing = (xml.x.get("antialiasing") == "true");
@@ -433,9 +438,9 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 		for(node in xml.elements) {
 			switch(node.name) {
 				case "anim":	
-					if (defaultAimFPS != 24){
+					if (defaultAnimFPS != 24){
 						if (!node.x.exists("fps")) {
-							node.x.set('fps', Std.string(defaultAimFPS));
+							node.x.set('fps', Std.string(defaultAnimFPS));
 						} 
 					}
 
@@ -495,7 +500,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 
 		if (gameOverCharacter != Character.FALLBACK_DEAD_CHARACTER) xml.set("gameOverChar", gameOverCharacter);
 		if (iconColor != null) xml.set("color", iconColor.toWebString());
-		if (defaultAimFPS != 24) xml.set("defFps", Std.string(defaultAimFPS));
+		if (defaultAnimFPS != 24) xml.set("defFps", Std.string(defaultAnimFPS));
 
 		if (sprite != curCharacter && sprite != null) xml.set("sprite", sprite);
 		if (scale.x != 1) xml.set("scale", Std.string(FlxMath.roundDecimal(scale.x, 4)));
@@ -526,7 +531,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 			animXml.set("name", anim.name);
 			animXml.set("anim", anim.anim);
 			if (anim.loop) animXml.set("loop", Std.string(anim.loop));
-			if (FlxMath.roundDecimal(anim.fps, 2) != defaultAimFPS) animXml.set("fps", Std.string(FlxMath.roundDecimal(anim.fps, 2)));
+			if (FlxMath.roundDecimal(anim.fps, 2) != defaultAnimFPS) animXml.set("fps", Std.string(FlxMath.roundDecimal(anim.fps, 2)));
 
 			var offset:FlxPoint = getAnimOffset(anim.name);
 			if (FlxMath.roundDecimal(offset.x, 2) != 0) animXml.set("x", Std.string(FlxMath.roundDecimal(offset.x, 2)));
@@ -618,6 +623,11 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 			} catch (e) {
 				Logs.trace('Error while loading character ${character}: ${e}', ERROR);
 
+				if(character == FALLBACK_CHARACTER){
+					xml = new Access(Xml.parse('<character/>').firstElement());
+					break;
+				}
+
 				character = FALLBACK_CHARACTER;
 				if (char != null)
 					char.curCharacter = character;
@@ -667,13 +677,12 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 	}
 
 	public static function cacheCharacter(character:String){
-		var dummySprite = new FunkinSprite();
-		dummySprite.name = character;
+		var tempFrames = XMLUtil.getSpriteSheetsFromXML(getXMLFromCharName(character), character, 'characters/');
+		if(tempFrames != null) cachedFrames.set(character, tempFrames);
+	}
 
-		var tempFrames = XMLUtil.appendSpriteSheetsFromXML(dummySprite, getXMLFromCharName(character), 'characters/');
-		if(tempFrames != null)
-			cachedFrames.set(character, tempFrames);
-
-		dummySprite.destroy();
+	public static function clearCache(){
+		// for (frame in cachedFrames) frame.destroy(); TODO: Look into why it crashes
+		cachedFrames.clear();
 	}
 }
