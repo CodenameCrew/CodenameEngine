@@ -34,7 +34,7 @@ jobs:
           git config --system core.longpaths true
           git config --global core.longpaths true
 
-          haxelib --global update haxelib
+          haxelib --always --quiet --global --skip-dependencies update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck || Write-Output "Main setup exited with non-zero status; checking/repairing lime..."
 
           $limeBaseDir = ".haxelib/lime"
