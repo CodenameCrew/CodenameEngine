@@ -1,0 +1,42 @@
+I want you to help me build a clean, lightweight, and stable Android port of Friday Night Funkin' - Codename Engine targeting modern Android (Android 13 / 14 / 15+ on arm64-v8a), designed to serve as a solid base for later porting heavy mods such as Pibby Corrupted.
+
+Follow these core requirements strictly without adding unnecessary bloat or external third-party mobile libraries:
+
+1. Project.xml & Modern Android Build Configuration:
+   - Target `arm64` (`arm64-v8a`) architecture.
+   - Set `target-sdk-version="35"` and `minimum-sdk-version="24"`.
+   - Keep the package name easily customizable (e.g., `com.codename.androidport`).
+   - Use proper XML entities (`&lt;` and `&gt;`) inside `Project.xml` conditional attributes so XML parsing never fails.
+
+2. External App-Specific Storage (`Android/data/<package_name>/files/`):
+   - Configure the engine to read and write external `mods` and `assets` folders inside the app's external files directory:
+     `/storage/emulated/0/Android/data/<package_name>/files/`
+     (using `lime.system.System.userDirectory` / Android `Context.getExternalFilesDir(null)`, which works cleanly on Android 13+ without requiring `MANAGE_EXTERNAL_STORAGE` while remaining accessible to users via file managers or ADB).
+   - Create a `StorageUtil.hx` helper class initialized early at startup (`Main.hx` or initial state) that:
+     * Checks if the `mods` and `assets` folders exist inside the external package path and creates them automatically if missing (along with a default `modsList.txt` if used).
+     * Preserves reading embedded APK assets via `openfl.utils.Assets` while safely resolving external `mods` and `assets` paths (`Paths.hx` and Codename's mod/asset loading system) without `sys.FileSystem` crashes on Android.
+
+3. Touch Controls: Hitbox Modes, Extra Buttons, Custom Pad & Direct Menu Touch:
+   - Create a clean, modular mobile controls system under `source/mobile/` using standard HaxeFlixel (`FlxSpriteGroup`, `FlxG.touches`, and `FlxG.mouse` / pointer hits).
+   - Support these gameplay input modes in `PlayState.hx` under `#if mobile`:
+     * `Hitbox`: 4 directional touch zones (`LEFT`, `DOWN`, `UP`, `RIGHT`) with multi-touch support.
+     * `Hitbox Extra Single`: 4 directional zones + 1 extra button mapped to `SPACE` by default (for mod mechanics, dodges, or special actions), plus optional secondary action support if needed.
+     * `Hitbox Extra Two`: 4 directional zones + 2 extra buttons (`EXTRA_1` and `EXTRA_2`, configurable so one or both can trigger `SPACE` or custom HScript/mod variables/signals).
+     * `Custom Pad`: a customizable pad layout (`CustomPad.hx`) where button positions/visibility can be loaded or adjusted cleanly without breaking gameplay.
+     * Include a clean `PAUSE` button in the top corner.
+   - Direct Menu Touch & Optional Menu Buttons:
+     * Enable direct screen tap/touch interaction on menu items (for example, tapping directly on `Story Mode`, `Freeplay`, `Options`, or `Mods` in `MainMenuState.hx` selects or enters the option directly without requiring a separate button press).
+     * Also support optional/lightweight menu buttons (`A` to confirm, `B` to back, plus directional arrows when needed) under `#if mobile` so users who prefer tapping on-screen items directly or using buttons both have a smooth experience.
+   - Support generating button graphics procedurally (`BitmapData` / `FlxSprite.makeGraphic`) as a zero-dependency default, while also supporting optional custom button textures if provided.
+   - Wrap all mobile-specific code inside `#if mobile` so desktop builds remain completely unaffected.
+
+4. GLSL -> OpenGL ES Shader Compatibility & HScript Stability:
+   - Add safe shader preprocessing in Codename's shader/runtime classes so that on `#if mobile`:
+     * `#ifdef GL_ES\nprecision mediump float;\n#endif` is automatically injected at the top of Fragment Shaders if not already present.
+     * Shader compilation/initialization is wrapped in `try / catch` blocks so an incompatible desktop shader (common in heavy mods like Pibby Corrupted) logs a warning via `trace()` instead of crashing the app on mobile GPUs (Mali / Adreno).
+   - Ensure HScript execution (`ScriptPack` / `FunkinHScript` / scripted states/songs) handles missing/unsupported desktop-only APIs safely where appropriate without breaking mod scripts.
+
+5. Required Output & Workflow:
+   - First, outline the exact list of files in Codename Engine that need to be created or modified.
+   - Then provide complete, ready-to-use code for each file in order (do NOT truncate code with `// ... rest of code`) with exact file paths matching the Codename Engine directory layout (`source/funkin/...`, `source/mobile/...`, `Project.xml`).
+   - If you need to see the exact contents of any original file from my repository (`Project.xml`, `source/funkin/backend/Paths.hx`, `source/funkin/backend/Mods.hx` or mod loader, `source/Main.hx`, `source/funkin/menus/MainMenuState.hx`, `source/funkin/game/PlayState.hx`, or shader classes) before editing it, ask me for those files first instead of guessing Codename Engine internal paths or APIs.
