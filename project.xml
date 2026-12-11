@@ -237,8 +237,10 @@
 	<!--<haxedef name="HXCPP_CLANG"/>-->
 	<!--<haxedef name="HXCPP_MSVC"/>-->
 	<haxedef name="HXCPP_GC_BLOCK_16K"/>
-	<!-- It can speed up memory allocation. -->
-	<haxedef name="HXCPP_GC_NURSERY"/>
+	<!-- It should be good to use now (maybe? I've tested quite a few scenarios, and it should be fine.). -->
+	<haxedef name="HXCPP_GC_GENERATIONAL"/>
+	<!-- Requires the hxcpp fork that exports __hxcpp_gc_yieldpoint -->
+	<haxedef name="HXCPP_GC_YIELDPOINT" if="cpp"/>
 	<!-- This seems to causes more harm, but to be fair, its mostly because of text rendering -->
 	<!-- This is really important to fix honestly, try to get cairo text rendering not memory leak in the future -->
 	<!--<haxedef name="HXCPP_GC_DYNAMIC_SIZE"/>-->
