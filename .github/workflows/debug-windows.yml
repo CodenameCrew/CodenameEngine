@@ -35,7 +35,7 @@ jobs:
           git config --global core.longpaths true
 
           haxelib --always --quiet --global --skip-dependencies update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck || Write-Output "Main setup exited with non-zero status; checking/repairing lime..."
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-vscheck --no-gitcheck || Write-Output "Main setup exited with non-zero status; checking/repairing lime..."
 
           $limeBaseDir = ".haxelib/lime"
           $limeGitDir = Join-Path $limeBaseDir "git"
