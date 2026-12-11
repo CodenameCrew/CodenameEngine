@@ -252,6 +252,8 @@
 					<str id="addSustainLength">Przedłuż Nutę</str>
 					<str id="subtractSustainLength">Skróć Nutę</str>
 					<str id="selectAll">Wybierz wszystkie</str>
+					<str id="selectAllSustain"></str>
+					<str id="selectAllNonSustain"></str>
 					<str id="selectMeasure">Wybierz metrum</str>
 					<str id="editNoteTypesList">Edytuj Listę Typów Nut</str>
 				</group>

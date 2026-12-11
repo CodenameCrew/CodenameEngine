@@ -241,6 +241,8 @@
 					<str id="addSustainLength">Alargar nota</str>
 					<str id="subtractSustainLength">Acortar nota</str>
 					<str id="selectAll">Seleccionar todo</str>
+					<str id="selectAllSustain"></str>
+					<str id="selectAllNonSustain"></str>
 					<str id="selectMeasure">Seleccionar compás</str>
 					<str id="editNoteTypesList">Editar Lista de Tipos de Nota</str>
 				</group>

@@ -258,6 +258,8 @@
 					<str id="addSustainLength">Alargar Nota</str>
 					<str id="subtractSustainLength">Encurtar Nota</str>
 					<str id="selectAll">Selecionar tudo</str>
+					<str id="selectAllSustain"></str>
+					<str id="selectAllNonSustain"></str>
 					<str id="selectMeasure">Selecionar medida</str>
 					<str id="editNoteTypesList">Editar Lista de Tipos de Nota</str>
 				</group>
