@@ -33,7 +33,7 @@ jobs:
       - name: Installing/Updating libraries
         shell: pwsh
         run: |
-          git config --system core.longpaths true
+git config --system core.longpaths true
           git config --global core.longpaths true
 
           haxelib --always --quiet --global --skip-dependencies update haxelib
