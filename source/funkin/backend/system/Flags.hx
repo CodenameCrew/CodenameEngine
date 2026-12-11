@@ -159,11 +159,12 @@ class Flags {
 	public static var LATE_HIT_WINDOW_RANGE:Float = 1.0;
 	public static var SHITS_BREAK_COMBO:Bool = true;
 	public static var USE_LEGACY_TIMING:Null<Bool> = null;
-
+	
 	public static var DEFAULT_NOTE_MS_LIMIT:Float = 1500;
 	public static var DEFAULT_NOTE_SCALE:Float = 0.7;
 	public static var DEFAULT_MODCHART_HOLD_SUBDIVISIONS:Int = 4;
 
+	public static var FIXED_SUSTAIN_LENGTH:Bool = true; // whether the length from sustains should account for any bpm changes or not
 	public static var SUSTAINS_AS_ONE_NOTE:Null<Bool> = null;
 
 	public static var USE_LEGACY_CENTER_CAM:Null<Bool> = null;
