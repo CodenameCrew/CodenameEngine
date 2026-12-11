@@ -31,11 +31,68 @@ jobs:
       #       .haxelib/
       #       export/release/windows/obj/
       - name: Installing/Updating libraries
+        shell: pwsh
         run: |
+          git config --system core.longpaths true
+          git config --global core.longpaths true
+
           haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck || Write-Output "Main setup exited with non-zero status; checking/repairing lime..."
+
+          $limeBaseDir = ".haxelib/lime"
+          $limeGitDir = Join-Path $limeBaseDir "git"
+          $limeJson = Join-Path $limeGitDir "haxelib.json"
+          $limeCurrentFile = Join-Path $limeBaseDir ".current"
+
+          $jsonValid = $false
+          if (Test-Path $limeJson) {
+            try {
+              $null = Get-Content $limeJson -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+              $jsonValid = $true
+            } catch {
+              Write-Output "Invalid lime haxelib.json detected: $($_.Exception.Message)"
+            }
+          }
+
+          if (-not $jsonValid) {
+            Write-Output "Cloning lime directly via git from CodenameCrew/cne-lime (branch: cne)..."
+            if (Test-Path $limeBaseDir) {
+              Remove-Item $limeBaseDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            New-Item -ItemType Directory -Path $limeGitDir -Force | Out-Null
+            git clone --branch cne --single-branch --recursive https://github.com/CodenameCrew/cne-lime $limeGitDir
+            if ($LASTEXITCODE -ne 0) {
+              Write-Output "Recursive clone hit a checkout error; completing submodule updates with longpaths enabled..."
+              git -C $limeGitDir submodule update --init --recursive || Write-Output "Some submodule test files may have hit path limits."
+              $hbDir = Join-Path $limeGitDir "project/lib/harfbuzz"
+              if (Test-Path (Join-Path $hbDir ".git")) {
+                git -C $hbDir checkout -f -- . ':!test'
+              }
+              git -C $limeGitDir submodule foreach --recursive "git checkout -f || true"
+            }
+          }
+
+          New-Item -ItemType Directory -Path $limeBaseDir -Force | Out-Null
+          Set-Content -Path $limeCurrentFile -Value "git" -NoNewline
+          Write-Output "Set .haxelib/lime/.current to 'git'."
+
+          if (-not (Test-Path $limeJson)) {
+            throw "lime haxelib.json still missing at $limeJson"
+          }
+          $null = Get-Content $limeJson -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+
+          $ndll64 = Join-Path $limeGitDir "ndll/Windows64/lime.ndll"
+          $ndll32 = Join-Path $limeGitDir "ndll/Windows/lime.ndll"
+          if ((-not (Test-Path $ndll64)) -and (-not (Test-Path $ndll32))) {
+            Write-Output "lime.ndll not found; building lime native binaries for Windows64..."
+            haxelib run lime rebuild windows -64
+            if ($LASTEXITCODE -ne 0) {
+              throw "Failed to build lime.ndll for Windows64."
+            }
+          }
       - name: Building the game
         run: |
+          haxelib list
           haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -DHXCPP_OPTIMIZE_LINK
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
