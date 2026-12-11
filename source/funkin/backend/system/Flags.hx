@@ -257,6 +257,8 @@ class Flags {
 	public static var DISABLE_LANGUAGES:Bool = false;
 	public static var DISABLE_AUTOUPDATER:Bool = false;
 
+	public static var DISPATCH_DUMMY_SCRIPT:Bool = false;
+
 	@:also(funkin.backend.MusicBeatTransition.script)
 	public static var DEFAULT_TRANSITION_SCRIPT:String = "";
 	@:also(funkin.menus.PauseSubState.script)
