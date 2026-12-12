@@ -4,7 +4,7 @@ import flixel.math.FlxRect;
 import flixel.sound.FlxSound;
 import flixel.ui.FlxBar;
 import funkin.backend.FunkinText;
-import funkin.backend.shaders.CustomShader;
+import funkin.backend.shaders.FunkinShader;
 import funkin.backend.system.updating.UpdateUtil.UpdateCheckCallback;
 import funkin.menus.TitleState;
 
@@ -22,7 +22,7 @@ class UpdateScreen extends MusicBeatState {
 	public var generalProgress:FunkinText;
 	public var partProgress:FunkinText;
 
-	public var rainbowShader:CustomShader;
+	public var rainbowShader:FunkinShader;
 
 	public function new(check:UpdateCheckCallback) {
 		super(false);
@@ -60,7 +60,7 @@ class UpdateScreen extends MusicBeatState {
 
 		updater.execute();
 
-		FlxG.camera.addShader(rainbowShader = new CustomShader("engine/updaterShader"));
+		FlxG.camera.addShader(rainbowShader = FunkinShader.fromFile("engine/updaterShader"));
 
 		DiscordUtil.call("onMenuLoaded", ["Update Screen"]);
 	}

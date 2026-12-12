@@ -6,7 +6,7 @@ import flixel.group.FlxSpriteGroup;
 import flixel.sound.FlxSound;
 import flixel.sound.FlxSoundData;
 import funkin.backend.chart.ChartData.ChartStrumLine;
-import funkin.backend.shaders.CustomShader;
+import funkin.backend.shaders.FunkinShader;
 import funkin.editors.ui.UITopMenu.UITopMenuButton;
 import funkin.game.Character;
 import funkin.game.HealthIcon;
@@ -55,7 +55,7 @@ class CharterStrumline extends UISprite {
 		}
 		return selectedWaveform = value;
 	}
-	public var waveformShader:CustomShader;
+	public var waveformShader:FunkinShader;
 
 	public function new(strumLine:ChartStrumLine) {
 		super();

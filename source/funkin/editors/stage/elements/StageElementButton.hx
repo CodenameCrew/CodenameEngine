@@ -137,7 +137,6 @@ class StageElementButton extends UIButton {
 		super.updateColorTransform();
 
 		if(selected) {
-			useColorTransform = true;
 			colorTransform.setOffsets(70, 70, 70, 0);
 		} else {
 			colorTransform.setOffsets(0, 0, 0, 0);

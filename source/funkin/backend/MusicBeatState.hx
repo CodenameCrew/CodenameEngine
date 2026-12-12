@@ -3,6 +3,7 @@ package funkin.backend;
 import flixel.FlxBasic;
 import flixel.FlxState;
 import flixel.FlxSubState;
+import flixel.util.typeLimit.NextState;
 import funkin.backend.scripting.DummyScript;
 import funkin.backend.scripting.Script;
 import funkin.backend.scripting.ScriptPack;
@@ -191,7 +192,10 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		}
 	}
 
-	public function startTransition(?newState:FlxState, skipSubStates:Bool = false):Bool {
+	public function startTransition(?newState:FlxState, skipSubStates:Bool = false, ?finishCallback:Void->Void):Bool {
+		final transition = new MusicBeatTransition(newState, finishCallback != null);
+		transition.onOutroComplete = finishCallback;
+
 		if (!skipSubStates) {
 			var curCheckingSub:FlxSubState = subState;
 			var found:FlxSubState = null;  // always gets the last one  - Nex
@@ -207,12 +211,12 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 			}
 
 			if (found != null) {
-				found.openSubState(new MusicBeatTransition(newState));
+				found.openSubState(transition);
 				return true;  // "Started from a substate?"
 			}
 		}
 
-		openSubState(new MusicBeatTransition(newState));
+		openSubState(transition);
 		return false;
 	}
 
@@ -336,19 +340,52 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		event("postDraw", e);
 	}
 
-	public override function switchTo(nextState:FlxState) {
-		var e = event("onStateSwitch", EventManager.get(StateEvent).recycle(nextState));
-		if (e.cancelled)
-			return false;
+	public override function startOutro(onOutroComplete:Void -> Void):Void {
+		final game = FlxG.game;
 
-		if(Flags.DISABLE_TRANSITIONS)
-			return true;
+		// hacky way to get the next state before switching
+		// We run it now to cache the pending state, then reset it, so the actual switch
+		// doesn't happen until the super cool transition has happened.
+		onOutroComplete(); // i suppose this is alright
+		final pending = @:privateAccess game._nextState;
+		@:privateAccess game._nextState = null;
+		
+		final instance = pending != null ? pending.createInstance() : null;
+		
+		final e = event("onStateSwitch", EventManager.get(StateEvent).recycle(instance));
+		if (e.cancelled) return;
 
-		if (skipTransOut || (subState is MusicBeatTransition && cast(subState, MusicBeatTransition).newState != null))
-			return true;
-		startTransition(e.substate);
+		// we're gonna reuse the instance given to scripts
+		final target = e.substate != null ? e.substate : instance;
+
+		if(instance != null && target != instance) instance.destroy();
+
+		final callback = () ->{
+			onOutroComplete();
+			if(pending == null) return;
+
+			final construct = pending.getConstructor();
+
+			var __firstTime = true;
+			final next:NextState = () -> {
+				if (__firstTime)
+				{
+					__firstTime = false;
+					return target;
+				}
+				return construct();
+			}
+			@:privateAccess game._nextState = next;
+		};
+
+		if (Flags.DISABLE_TRANSITIONS || skipTransOut || (subState is MusicBeatTransition && cast(subState, MusicBeatTransition).outro))
+		{
+			callback();
+			return;
+		}
+
+		startTransition(target, false, callback);
 		persistentUpdate = false;
-		return false;
 	}
 
 	public override function onFocus() {

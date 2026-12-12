@@ -398,13 +398,13 @@ class CharacterEditor extends UIState {
 			}
 
 			if (FlxG.mouse.justReleasedRight) {
-				var mousePos = FlxG.mouse.getScreenPosition(uiCamera);
+				var mousePos = FlxG.mouse.getViewPosition(uiCamera);
 				closeCurrentContextMenu();
 				openContextMenu(topMenu[2].childs, null, mousePos.x, mousePos.y);
 			}
 
 			if (FlxG.mouse.pressed && !FlxG.mouse.justPressed) {
-				_nextScroll.set(_nextScroll.x - FlxG.mouse.deltaScreenX, _nextScroll.y - FlxG.mouse.deltaScreenY);
+				_nextScroll.set(_nextScroll.x - FlxG.mouse.deltaViewX, _nextScroll.y - FlxG.mouse.deltaViewY);
 				cameraHoverDummy.cursor = HAND;
 			} else
 				cameraHoverDummy.cursor = ARROW;
@@ -452,7 +452,7 @@ class CharacterEditor extends UIState {
 				draggingOffset.set(0, 0); draggingCharacter = false;
 				character.extraOffset = draggingOffset;
 			} else {
-				draggingOffset.x += FlxG.mouse.deltaScreenX; draggingOffset.y += FlxG.mouse.deltaScreenY;
+				draggingOffset.x += FlxG.mouse.deltaViewX; draggingOffset.y += FlxG.mouse.deltaViewY;
 				character.extraOffset = draggingOffset;
 			}
 		} else {

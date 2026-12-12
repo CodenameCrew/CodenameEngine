@@ -1198,7 +1198,7 @@ class Charter extends UIState {
 						undos.addToUndo(CDeleteSelection(deletedNotes.copy()));
 					}
 					else if (noteDeleteAnims.garbageIcon.alpha <= .5) {
-						var mousePos = FlxG.mouse.getScreenPosition(uiCamera);
+						var mousePos = FlxG.mouse.getViewPosition(uiCamera);
 						closeCurrentContextMenu();
 						openContextMenu(topMenu[1].childs, null, mousePos.x, mousePos.y);
 					}
