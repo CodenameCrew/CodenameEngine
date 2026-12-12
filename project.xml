@@ -121,8 +121,7 @@
 
 	<window hardware="true" color-depth="32" transparent="true" fps="0" orientation="landscape"/>
 	<window unless="desktop" width="0" height="0" vsync="true" fullscreen="true"/>
-	<window if="desktop" type="opengl" width="1280" height="720" fullscreen="false" resizable="true" vsync="false"/>
-	<window if="desktop" allowHighDPI="true"/>
+	<window if="desktop" type="opengl" width="1280" height="720" fullscreen="false" resizable="true" vsync="false" allowHighDPI="true"/>
 	<window if="mobile" resizable="false"/>
 	<window if="html5 || switch" resizable="true"/>
 
@@ -196,9 +195,6 @@
 	<haxedef name="SOFTCODED_CLASSES" if="SOFTCODED_CLASSES"/>
 	<haxedef name="USE_ADAPTED_ASSETS" if="USE_ADAPTED_ASSETS"/>
 
-	<!-- Backward Compatibilities -->
-	<haxedef name="FLX_HEALTH"/>
-
 	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN"/>
 	<haxedef name="FLX_NO_DEBUG" unless="debug"/>
 
@@ -222,13 +218,17 @@
 
 	<haxeflag name="--macro" value="funkin.backend.system.macros.BuildInfo.printBuildInfo()"/>
 
+	<!-- Backward Compatibilities -->
+	<haxedef name="FLX_HEALTH"/>
+
 	<!-- EXPERMENTAL FEATURES -->
 	<haxedef name="EXPERIMENTAL_FLXGRAPHIC_DESTROY_FIX"/>
-	<haxedef name="openfl_dpi_aware"/>
+	<haxedef name="IMGUI_ENABLED" if="lime-imgui"/>
+
+	<haxedef name="openfl_dpi_aware" if="desktop"/>
 	<haxedef name="openfl_pool_events"/>
 	<haxedef name="openfl-enable-handle-error"/>
 	<haxedef name="lime_disable_assets_version"/>
-	<haxedef name="IMGUI_ENABLED" if="lime-imgui"/>
 
 	<haxedef name="HXCPP_M32" if="32bit"/>
 	<haxedef name="HXCPP_DEBUG_LINK" if="debug"/>

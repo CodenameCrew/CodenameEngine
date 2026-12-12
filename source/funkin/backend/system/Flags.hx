@@ -74,6 +74,7 @@ class Flags {
 
 	public static var GAME_WIDTH:Int = 1280;
 	public static var GAME_HEIGHT:Int = 720;
+	public static var GAME_TRANSPARENT:Bool = false;
 
 	/**
 	 * Preferred file extensions for the game's audio files.
@@ -386,6 +387,8 @@ class Flags {
 
 		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
 		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;
+
+		FlxG.stage.color = GAME_TRANSPARENT ? null : 0;
 
 		if (SOUND_EXT == null) SOUND_EXT = SOUND_EXTS[0]; else SOUND_EXTS = [SOUND_EXT];
 		if (VIDEO_EXT == null) VIDEO_EXT = VIDEO_EXTS[0]; else VIDEO_EXTS = [VIDEO_EXT];
