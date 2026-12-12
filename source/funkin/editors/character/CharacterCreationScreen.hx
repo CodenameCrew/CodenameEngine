@@ -49,7 +49,7 @@ class CharacterCreationScreen extends UISubstateWindow {
 		imageList = new UIImageList(10, 190, null, () -> {checkRequired();});
 		var listTxt = addLabelOn(imageList, "");
 		listTxt.applyMarkup(
-			"Character Image Files $* At Least One Required$",
+			translate('charImgName'),
 			[new FlxTextFormatMarkerPair(new FlxTextFormat(0xFFAD1212), "$")]
 		);
 		listTxt.x += 30;

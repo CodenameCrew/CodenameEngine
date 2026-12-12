@@ -74,6 +74,7 @@ class Flags {
 
 	public static var GAME_WIDTH:Int = 1280;
 	public static var GAME_HEIGHT:Int = 720;
+	public static var GAME_TRANSPARENT:Bool = false;
 
 	/**
 	 * Preferred file extensions for the game's audio files.
@@ -174,6 +175,14 @@ class Flags {
 	@:also(funkin.game.Character.FALLBACK_DEAD_CHARACTER)
 	public static var DEFAULT_GAMEOVER_CHARACTER:String = "bf-dead";
 
+	/**
+	* If disabled, all characters in the "Character Change" event
+	* are made as soon as the event is called. Otherwise, a cache
+	* system lods them as soon asyou enter gameplay, solving issues
+	* with character scripts.
+	*/
+	public static var CHARACTER_CHANGE_FULL_CACHE:Bool = true;
+
 	public static var DEFAULT_CAM_ZOOM_INTERVAL:Int = 1;
 	public static var DEFAULT_CAM_ZOOM_OFFSET:Float = 0;
 	//public static var DEFAULT_CAM_ZOOM_EVERY:BeatType = MEASURE;
@@ -248,6 +257,8 @@ class Flags {
 	public static var DISABLE_TRANSITIONS:Bool = false;
 	public static var DISABLE_LANGUAGES:Bool = false;
 	public static var DISABLE_AUTOUPDATER:Bool = false;
+
+	public static var DISPATCH_DUMMY_SCRIPT:Bool = false;
 
 	@:also(funkin.backend.MusicBeatTransition.script)
 	public static var DEFAULT_TRANSITION_SCRIPT:String = "";
@@ -376,6 +387,8 @@ class Flags {
 
 		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
 		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;
+
+		FlxG.stage.color = GAME_TRANSPARENT ? null : 0;
 
 		if (SOUND_EXT == null) SOUND_EXT = SOUND_EXTS[0]; else SOUND_EXTS = [SOUND_EXT];
 		if (VIDEO_EXT == null) VIDEO_EXT = VIDEO_EXTS[0]; else VIDEO_EXTS = [VIDEO_EXT];

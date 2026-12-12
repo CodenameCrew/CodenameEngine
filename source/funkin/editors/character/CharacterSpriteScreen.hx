@@ -41,13 +41,13 @@ class CharacterSpriteScreen extends UISubstateWindow {
 			translate('charImageFile'),
 			[new FlxTextFormatMarkerPair(new FlxTextFormat(0xFFAD1212), "$")]);
 		imageList.bHeight += 100;
-	
+
 		ogImageSaveDatas = imageList.getSaveDatas();
 
 		saveButton = new UIButton(windowSpr.x + windowSpr.bWidth - 20, windowSpr.y + windowSpr.bHeight - 20, TU.translate("editor.saveClose"), function() {
 			addToUndo(); // should be async?? -lunar
 			var saveDatas:Array<ImageSaveData> = imageList.getSaveDatas();
-			
+
 			for(data in saveDatas)
 				UIImageExplorer.saveFilesGlobal(data, '${Paths.getAssetsRoot()}/images/characters');
 

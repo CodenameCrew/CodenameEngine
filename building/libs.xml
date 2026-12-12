@@ -14,13 +14,13 @@
 
 		<!-- CNE Core Libraries -->
 		<git name="flixel-animate" url="https://github.com/CodenameCrew/cne-flixel-animate" ref="experimental" skipDeps="true"/>
-		<git name="hscript-improved" url="https://github.com/CodenameCrew/hscript-improved" ref="codename-dev"/>
+		<git name="hscript-improved" url="https://github.com/CodenameCrew/hscript-improved" ref="336f826b7"/><!--ref="codename-dev"-->
 		<lib name="hxWebSockets"/>
 
 		<!-- Other Libraries -->
 		<git name="hxdiscord_rpc" url="https://github.com/CodenameCrew/cne-hxdiscord_rpc" ref="old" skipDeps="true"/>
 		<git name="hxvlc" url="https://github.com/CodenameCrew/cne-hxvlc" skipDeps="true"/>
-		<git name="foxlite" url="https://github.com/dwdvIl/foxlite" skipDeps="true"/>
+		<git name="foxlite" url="https://github.com/CodenameCrew/cne-foxlite" skipDeps="true"/>
 		<lib name="hxcpp-debug-server"/>
 		<lib name="markdown"/>
 		<lib name="nape-haxe4"/>
@@ -28,7 +28,6 @@
 		<!-- For building lime -->
 		<lib global="true" name="hxp"/> <lib name="hxp"/>
 		<lib global="true" name="format"/> <lib name="format"/>
-		<lib global="true" name="svg"/> <lib name="svg"/>
 	</if>
 
 	<!-- Hxcpp Building -->
@@ -41,12 +40,14 @@
 	</if>
 
 	<!-- Lime Building -->
-	<if cond="build-lime">
+	<if cond="build-lime || all">
 		<print pretty="true">Rebuilding Lime...</print>
 
 		<!-- Build lime -->
 		<cmd inLib="lime" dir="tools" cmd="haxe tools.hxml"/>
-		<cmd inLib="lime" cmd="haxelib run lime rebuild $PLATFORM -nocolor -nocffi -release"/>
+		<cmd inLib="lime" dir="tools" cmd="haxe run.hxml"/>
+		<unless cond="no-lime-rebuild">
+			<cmd inLib="lime" cmd="haxelib run lime rebuild $PLATFORM -nocolor -release"/>
+		</unless>
 	</if>
-
 </libraries>

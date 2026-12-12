@@ -203,7 +203,7 @@ class CharterEventScreenNew extends MusicBeatSubstate {
 				}
 			}
 		} else {
-			eventName.text = "No event";
+			eventName.text = TU.translate("charterEventScreen.noEvent");
 			curEvent = -1;
 
 			bWidth = eventName.x + eventName.width+16;
