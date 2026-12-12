@@ -80,7 +80,7 @@ class UISliceSprite extends UISprite {
 		leftWidth = Std.int(MathUtil.maxSmart(topleft.frame.width, middleleft.frame.width, bottomleft.frame.width));
 		rightWidth = Std.int(MathUtil.maxSmart(topright.frame.width, middleright.frame.width, bottomright.frame.width));
 		topHeight = Std.int(MathUtil.maxSmart(topleft.frame.height, top.frame.height, topright.frame.height));
-		bottomHeight = Std.int(MathUtil.maxSmart(topleft.frame.height, top.frame.height, topright.frame.height));
+		bottomHeight = Std.int(MathUtil.maxSmart(bottomleft.frame.height, bottom.frame.height, bottomright.frame.height));
 	}
 
 	@:pure private static inline function getFixedSize(value:Float, total:Float):Float {

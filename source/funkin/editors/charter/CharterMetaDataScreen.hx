@@ -16,6 +16,7 @@ class CharterMetaDataScreen extends UISubstateWindow {
 	public var bpmStepper:UINumericStepper;
 	public var beatsPerMeasureStepper:UINumericStepper;
 	public var denominatorStepper:UINumericStepper;
+	public var volumeStepper:UINumericStepper;
 	public var customPropertiesButtonList:UIButtonList<PropertyButton>;
 
 	public var displayNameTextBox:UITextBox;
@@ -69,10 +70,14 @@ class CharterMetaDataScreen extends UISubstateWindow {
 		denominatorStepper = new UINumericStepper(beatsPerMeasureStepper.x + 30 + 24, beatsPerMeasureStepper.y, Math.floor(16 / metadata.stepsPerBeat), 1, 0, 1, null, 54);
 		add(denominatorStepper);
 
-		needsVoicesCheckbox = new UICheckbox(beatsPerMeasureStepper.x + 100, beatsPerMeasureStepper.y + 6, translate("needsVoices"), metadata.needsVoices);
+		volumeStepper = new UINumericStepper(title.x, songNameTextBox.y + songNameTextBox.height + 60, metadata.volume != null ? metadata.volume * 100 : 100, 10, 1, 0, 1000, 90);
+		add(volumeStepper);
+		addLabelOn(volumeStepper, translate("volume"));
+
+		needsVoicesCheckbox = new UICheckbox(volumeStepper.x + 60 + 26, volumeStepper.y + 6, translate("needsVoices"), metadata.needsVoices);
 		add(needsVoicesCheckbox);
 
-		add(title = new UIText(songNameTextBox.x, songNameTextBox.y + 10 + 46, 0, translate("menusData"), 28));
+		add(title = new UIText(title.x, volumeStepper.y + volumeStepper.height + 40, 0, translate("menusData"), 28));
 
 		displayNameTextBox = new UITextBox(title.x, title.y + title.height + 36, metadata.displayName);
 		add(displayNameTextBox);
@@ -158,6 +163,7 @@ class CharterMetaDataScreen extends UISubstateWindow {
 		meta.needsVoices = needsVoicesCheckbox.checked;
 		meta.beatsPerMeasure = Std.int(beatsPerMeasureStepper.value);
 		meta.stepsPerBeat = Std.int(16 / denominatorStepper.value);
+		meta.volume = volumeStepper.value / 100;
 		meta.displayName = displayNameTextBox.label.text;
 		meta.icon = iconTextBox.label.text;
 		meta.color = colorWheel.curColor;
@@ -168,5 +174,10 @@ class CharterMetaDataScreen extends UISubstateWindow {
 
 		Charter.instance.updateBPMEvents();
 		Charter.instance.vocals.muted = !needsVoicesCheckbox.checked;
+
+		if (FlxG.sound.music?.data != null) FlxG.sound.music.data.volume = meta.volume;
+		if (Charter.instance.vocals.data != null) Charter.instance.vocals.data.volume = meta.volume;
+		for (strumLine in Charter.instance.strumLines.members) if (strumLine.vocals.data != null) strumLine.vocals.data.volume = meta.volume;
+		for (shader in Charter.waveformHandler.waveShaders) shader.data.volume.value[0] = meta.volume;
 	}
 }

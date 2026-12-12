@@ -26,6 +26,7 @@ enum Control
 	//CHEAT;
 	SWITCHMOD;
 	FPS_COUNTER;
+	FULLSCREEN;
 
 	// Debugs
 	DEV_ACCESS;
@@ -167,6 +168,11 @@ class Controls extends FlxActionSet
 	@:justPressed("fps-counter") public var FPS_COUNTER(get, set): Bool;
 	@:pressed("fps-counter") public var FPS_COUNTER_HOLD(get, set): Bool;
 	@:justReleased("fps-counter") public var FPS_COUNTER_R(get, set): Bool;
+
+	@:gamepad([])
+	@:justPressed("fullscreen") public var FULLSCREEN(get, set): Bool;
+	@:pressed("fullscreen") public var FULLSCREEN_HOLD(get, set): Bool;
+	@:justReleased("fullscreen") public var FULLSCREEN_R(get, set): Bool;
 
 	@:devModeOnly
 	@:gamepad([])
