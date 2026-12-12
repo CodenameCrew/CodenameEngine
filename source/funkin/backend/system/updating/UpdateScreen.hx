@@ -5,16 +5,24 @@ import flixel.sound.FlxSound;
 import flixel.ui.FlxBar;
 import funkin.backend.FunkinText;
 import funkin.backend.shaders.CustomShader;
-import funkin.backend.system.updating.UpdateUtil.UpdateCheckCallback;
+import funkin.backend.system.updating.UpdateUtil.UpdateCheckResult;
 import funkin.menus.TitleState;
 
+import funkin.backend.system.net.FileDownloaderURL.DownloadProgress;
+
+import funkin.backend.system.updating.AsyncUpdater.UpdateStep;
+
 class UpdateScreen extends MusicBeatState {
+	public static var STEPS:Int = 3;
+
 	public var updater:AsyncUpdater;
 
 	public var progressBar:FlxBar;
 	public var bf:FlxSprite;
 
-	public var done:Bool = false;
+	public var done(get, never):Bool;
+	public function get_done():Bool { return (updater != null) && updater.updateStep == UpdateStep.COMPLETE; }
+
 	public var elapsedTime:Float = 0;
 	public var lerpSpeed:Float = 0;
 	public var overSound:FlxSound;
@@ -24,9 +32,18 @@ class UpdateScreen extends MusicBeatState {
 
 	public var rainbowShader:CustomShader;
 
-	public function new(check:UpdateCheckCallback) {
+	public function new(check:UpdateCheckResult) {
 		super(false);
-		updater = new AsyncUpdater(check.updates);
+		updater = new AsyncUpdater(check.releases[0]);
+	}
+
+	private var progs:Array<DownloadProgress> = [];
+	private var totalBytes:Int = 1;
+	private var bytesLoaded(get, never):Int;
+	private function get_bytesLoaded():Int {
+		var value:Int = 0;
+		for (prog in progs) value += prog.bytesLoaded;
+		return value;
 	}
 
 	public override function create() {
@@ -34,7 +51,7 @@ class UpdateScreen extends MusicBeatState {
 
 		progressBar = new FlxBar(0, FlxG.height - 75, LEFT_TO_RIGHT, FlxG.width, 75);
 		progressBar.createGradientBar([0xFF000000], [0xFF000000, 0xFF111111, 0xFF222222, 0xFF444444, 0xFF888888, -1], 1, 90);
-		progressBar.setRange(0, 4);
+		progressBar.setRange(0, STEPS);
 		add(progressBar);
 
 		bf = new FlxSprite();
@@ -58,6 +75,11 @@ class UpdateScreen extends MusicBeatState {
 
 		overSound = FlxG.sound.load(Paths.sound(Flags.DEFAULT_GAMEOVEREND_SOUND));
 
+		for (loader in updater.downloaders) {
+			loader.onStart.addOnce((prog) -> progs.push(prog));
+			loader.onProgress.addOnce((prog) -> totalBytes += prog.bytesTotal);
+		}
+
 		updater.execute();
 
 		FlxG.camera.addShader(rainbowShader = new CustomShader("engine/updaterShader"));
@@ -66,6 +88,7 @@ class UpdateScreen extends MusicBeatState {
 	}
 
 
+	private var bfRect:FlxRect = FlxRect.get();
 	public override function update(elapsed:Float) {
 		super.update(elapsed);
 
@@ -75,64 +98,60 @@ class UpdateScreen extends MusicBeatState {
 
 		progressBar.y = FlxG.height - (65 + (Math.sin(elapsedTime * Math.PI / 2) * 10));
 
-		if (done) return;
+		if (done) return complete();
 
-		var prog = updater.progress;
-		lerpSpeed = lerp(lerpSpeed, prog.downloadSpeed, 0.0625);
-		switch(prog.step) {
-			case PREPARING:
-				progressBar.value = 0;
-				generalProgress.text = TU.translate("updateScreen.general-1") + " (1/4)";
-				partProgress.text = TU.translate("updateScreen.part-1");
-			case DOWNLOADING_ASSETS:
-				progressBar.value = 1 + ((prog.curFile-1+(prog.bytesLoaded/prog.bytesTotal)) / prog.files);
-				generalProgress.text = TU.translate("updateScreen.general-2") + " (2/4)";
-				partProgress.text = TU.translate("updateScreen.part-2", [prog.curFileName]) + '\n(${prog.curFile+1}/${prog.files} | ${CoolUtil.getSizeString(prog.bytesLoaded)} / ${CoolUtil.getSizeString(prog.bytesTotal)} | ${CoolUtil.getSizeString(lerpSpeed)}/s)';
-			case DOWNLOADING_EXECUTABLE:
-				progressBar.value = 2 + (prog.bytesLoaded/prog.bytesTotal);
-				generalProgress.text = TU.translate("updateScreen.general-3") + " (3/4)";
-				partProgress.text = TU.translate("updateScreen.part-3", [prog.curFileName]) + '\n(${CoolUtil.getSizeString(prog.bytesLoaded)} / ${CoolUtil.getSizeString(prog.bytesTotal)} | ${CoolUtil.getSizeString(lerpSpeed)}/s)';
-			case INSTALLING:
-				progressBar.value = 3 + ((prog.curFile-1+(prog.curZipProgress.curFile/prog.curZipProgress.fileCount))/prog.files);
-				generalProgress.text = TU.translate("updateScreen.general-4") + " (4/4)";
-				partProgress.text = TU.translate("updateScreen.part-4", [prog.curFileName]) + '\n(${prog.curFile}/${prog.files})';
+		updater.update(elapsed);
+
+		var updateInt:Int = cast updater.updateStep;
+		progressBar.value = updateInt;
+		generalProgress.text = TU.translate('updateScreen.general-${updateInt+1}');
+		partProgress.text = TU.translate('updateScreen.part-${updateInt+1}');
+		switch(updater.updateStep) {
+			case UpdateStep.DOWNLOADING:
+				progressBar.value += (bytesLoaded / totalBytes);
+			case UpdateStep.EXTRACTING:
+				var allPercent:Float = 0;
+				for (zip in updater.zipProgress) allPercent += zip.percentage;
+				progressBar.value += (allPercent / updater.zipProgress.length);
+			default: //
 		}
-		var rect = new FlxRect(0, (1 - (progressBar.value / 4)) * bf.frameHeight, bf.frameWidth, 0);
-		rect.height = bf.frameHeight - rect.y;
+		generalProgress.text += ' (${updater.updateStep}/$STEPS)';
 
-		bf.clipRect = rect;
-		bf.alpha = (progressBar.value / 4) * FlxG.random.float(0.70, 0.80);
-		if (done = prog.done) {
-			// update is done, play bf's anim
-			FlxG.sound.music.stop();
-			overSound.play();
+		bfRect.set(0, (1 - (progressBar.value / STEPS)) * bf.frameHeight, bf.frameWidth, 0);
+		bfRect.height = bf.frameHeight - bfRect.y;
 
-			remove(generalProgress);
-			remove(partProgress);
-			generalProgress = FlxDestroyUtil.destroy(generalProgress);
-			partProgress = FlxDestroyUtil.destroy(partProgress);
+		bf.clipRect = bfRect;
+		bf.alpha = (progressBar.value / STEPS);
+	}
 
-			bf.animation.curAnim.frameRate = 24;
-			bf.animation.play("loading-anim", true, false, 1);
-			bf.alpha = 1;
+	private function complete() {
+		// update is done, play bf's anim
+		FlxG.sound.music.stop();
+		overSound.play();
 
-			FlxG.camera.fade(0xFF000000, overSound.length / 1000, false, function() {
-				if (updater.executableReplaced) {
-					#if windows
-					// the executable has been replaced, restart the game entirely
-					Sys.command('start /B ${AsyncUpdater.executableName}');
-					#else
-					// We have to make the new executable allowed to execute
-					// before we can execute it!
-					Sys.command('chmod +x ./${AsyncUpdater.executableName} && ./${AsyncUpdater.executableName}');
-					#end
-					openfl.system.System.exit(0);
-				} else {
-					// assets update, switch back to TitleState.
-					FlxG.switchState(new TitleState());
-				}
-			});
-			bf.clipRect = null;
-		}
+		generalProgress.visible = partProgress.visible = false;
+
+		bf.animation.curAnim.frameRate = 24;
+		bf.animation.play("loading-anim", true, false, 1);
+		bf.alpha = 1;
+
+		FlxG.camera.fade(0xFF000000, overSound.length / 1000, false, function() {
+			if (updater.executableReplaced) {
+				var name:String = Sys.programPath().split("\\").pop();
+				#if windows
+				// the executable has been replaced, restart the game entirely
+				Sys.command('start /B $name');
+				#else
+				// We have to make the new executable allowed to execute
+				// before we can execute it!
+				Sys.command('chmod +x ./$name && ./$name');
+				#end
+				openfl.system.System.exit(0);
+			} else {
+				// assets update, switch back to TitleState.
+				FlxG.switchState(new TitleState());
+			}
+		});
+		bf.clipRect = null;
 	}
 }

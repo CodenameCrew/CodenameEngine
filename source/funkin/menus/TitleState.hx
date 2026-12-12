@@ -10,6 +10,8 @@ import funkin.backend.utils.XMLUtil;
 import haxe.xml.Access;
 import openfl.Assets;
 
+import funkin.backend.system.macros.GitCommitMacro;
+
 using StringTools;
 
 @:allow(funkin.backend.assets.ModsFolder)
@@ -130,10 +132,7 @@ class TitleState extends MusicBeatState
 			goToMainMenu(false);
 		}
 
-		if (pressedEnter && !transitioning && skippedIntro)
-		{
-			pressEnter();
-		}
+		if (pressedEnter && !transitioning && skippedIntro) pressEnter();
 
 		if (pressedEnter && !skippedIntro)
 			skipIntro();
@@ -153,21 +152,22 @@ class TitleState extends MusicBeatState
 		new FlxTimer().start(2, (_) -> goToMainMenu(false));
 	}
 
+	private var goingToMenu:Bool = false;
 	function goToMainMenu(force = true) {
+		if (goingToMenu) return;
+		goingToMenu = true;
+		if (GitCommitMacro.hasUncommittedChanges) force = true;
 		#if UPDATE_CHECKING
 		if (!force && !Flags.DISABLE_AUTOUPDATER) {
-			funkin.backend.system.updating.UpdateUtil.waitForUpdates(false, (report) -> {
+			funkin.backend.system.updating.UpdateUtil.check(Options.allowReleaseCandidates, false, (result) -> {
 				hasCheckedUpdates = true;
 				if (FlxG.state != this) return;
 
-				if (!report.newUpdate) goToMainMenu(true);
-				else FlxG.switchState(new funkin.backend.system.updating.UpdateAvailableScreen(report));
-			}, true);
+				if (result.needsUpdate) FlxG.switchState(new funkin.backend.system.updating.UpdateAvailableScreen(result));
+				else goToMainMenu(true);
+			});
 		}
-		else
-		#end {
-			FlxG.switchState(new MainMenuState());
-		}
+		else #end FlxG.switchState(new MainMenuState());
 	}
 
 	public function createCoolText(textArray:Array<String>)

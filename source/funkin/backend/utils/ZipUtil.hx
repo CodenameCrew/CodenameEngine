@@ -21,9 +21,6 @@ import sys.thread.Thread;
 
 using StringTools;
 
-// import ZipUtils; ZipUtils.uncompressZip(ZipUtils.openZip("E:\\Desktop\\test\\termination lua.ycemod"), "E:\\Desktop\\test\\uncompressed\\");
-// import ZipUtils; var e = ZipUtils.createZipFile("file.ycemod"); ZipUtils.writeFolderToZip(e, "./mods/Friday Night Funkin'/", "Friday Night Funkin'/"); e.flush(); e.close();
-
 final class ZipUtil {
 	public static var bannedNames:Array<String> = [".git", ".gitignore", ".github", ".vscode", ".gitattributes", "readme.txt"];
 
@@ -75,16 +72,15 @@ final class ZipUtil {
 		return prog;
 	}
 
-	#if (!macro && sys)
 	public static function uncompressZipAsync(zip:Reader, destFolder:String, ?prog:ZipProgress, ?prefix:String):ZipProgress {
-		if (prog == null)
-			prog = new ZipProgress();
-		Thread.create(function() {
-			uncompressZip(zip, destFolder, prefix, prog);
-		});
+		#if (!macro && sys)
+		if (prog == null) prog = new ZipProgress();
+		Thread.create(uncompressZip.bind(zip, destFolder, prefix, prog));
 		return prog;
+		#else
+		uncompressZip(zip, destFolder, prefix, prog);
+		#end
 	}
-	#end
 
 	/**
 	 * [Description] Returns a `zip.Reader` instance from path.
@@ -194,11 +190,13 @@ final class ZipUtil {
 	}
 
 	public static function writeFolderToZipAsync(zip:ZipWriter, path:String, ?prefix:String):ZipProgress {
+		#if (!macro && sys)
 		var zipProg = new ZipProgress();
-		Thread.create(function() {
-			writeFolderToZip(zip, path, prefix, zipProg);
-		});
+		Thread.create(writeFolderToZip.bind(zip, path, prefix, zipProg));
 		return zipProg;
+		#else
+		writeFolderToZip(zip, path, prefix, zipProg)
+		#end
 	}
 
 	/**
