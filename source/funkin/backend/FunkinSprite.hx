@@ -157,14 +157,18 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 			moves = true;
 	}
 
-	private var countedBeat = 0;
 	public function beatHit(curBeat:Int)
 	{
 		if(!animEnabled) return;
-		if (lastAnimContext != LOCK && beatAnims.length > 0 && (curBeat + beatOffset) % beatInterval == 0)
+
+		final length = beatAnims.length;
+		final diff = (curBeat + beatOffset);
+
+		if (lastAnimContext != LOCK && length > 0 && diff % beatInterval == 0)
 		{
-			// TODO: find a solution without countedBeat
-			var anim = beatAnims[FlxMath.wrap(countedBeat++, 0, beatAnims.length - 1)];
+			final coolBeatIndex = Std.int(diff / beatInterval); // does inlining local variables even do anything performance-wise?
+			final anim = beatAnims[FlxMath.wrap(coolBeatIndex, 0, length-1)];
+
 			if (anim.name != null && anim.name != "null" && anim.name != "none")
 				playAnim(anim.name, anim.forced);
 		}
