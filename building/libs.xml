@@ -14,7 +14,7 @@
 
 		<!-- CNE Core Libraries -->
 		<git name="flixel-animate" url="https://github.com/CodenameCrew/cne-flixel-animate" ref="experimental" skipDeps="true"/>
-		<git name="hscript-improved" url="https://github.com/CodenameCrew/hscript-improved" ref="codename-dev"/>
+		<git name="hscript-improved" url="https://github.com/CodenameCrew/hscript-improved" ref="336f826b7"/><!--ref="codename-dev"-->
 		<lib name="hxWebSockets"/>
 
 		<!-- Other Libraries -->
@@ -28,7 +28,6 @@
 		<!-- For building lime -->
 		<lib global="true" name="hxp"/> <lib name="hxp"/>
 		<lib global="true" name="format"/> <lib name="format"/>
-		<lib global="true" name="svg"/> <lib name="svg"/>
 	</if>
 
 	<!-- Hxcpp Building -->
@@ -46,8 +45,9 @@
 
 		<!-- Build lime -->
 		<cmd inLib="lime" dir="tools" cmd="haxe tools.hxml"/>
+		<cmd inLib="lime" dir="tools" cmd="haxe run.hxml"/>
 		<unless cond="no-lime-rebuild">
-			<cmd inLib="lime" cmd="haxelib run lime rebuild $PLATFORM -nocolor -nocffi -release"/>
+			<cmd inLib="lime" cmd="haxelib run lime rebuild $PLATFORM -nocolor -release"/>
 		</unless>
 	</if>
 </libraries>

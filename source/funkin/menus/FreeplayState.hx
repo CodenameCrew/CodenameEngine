@@ -299,6 +299,7 @@ class FreeplayState extends MusicBeatState
 		if (!disableAutoPlay && !songInstPlaying && (autoplayElapsed > timeUntilAutoplay)) {
 			if (curPlayingInst != (curPlayingInst = Paths.inst(curSong.name, curDifficulties[curDifficulty], curSong.instSuffix))) {
 				var data = FlxSoundData.fromAssetKey(curPlayingInst, true);
+				if (data != null) data.volume = curSong.volume;
 
 				if (Options.streamedMusic || disableAsyncLoading) {
 					if (data != null && autoplayShouldPlay) {

@@ -119,6 +119,7 @@
 			<str id="color">Colore</str>
 			<str id="difficulties">Difficoltà</str>
 			<str id="customValues">Valori Personalizzati (Avanzato)</str>
+			<str id="volume">Volume</str>
 			<str id="needsVoices">Bisogno Voci</str>
 
 			<str id="opponentMode">Modalità Avvers</str>

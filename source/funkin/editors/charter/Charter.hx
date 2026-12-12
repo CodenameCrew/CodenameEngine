@@ -636,12 +636,14 @@ class Charter extends UIState {
 
 		var data = FlxSoundData.fromAssetKey(Paths.inst(__song, __diff, PlayState.SONG.meta.instSuffix), false);
 		if (data.isStreamable) data.buffer.load();
+		data.volume = PlayState.SONG.meta.volume;
 
 		FlxG.sound.setMusic(FlxG.sound.load(data));
 
 		if (Assets.exists(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix))) {
 			data = FlxSoundData.fromAssetKey(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix), false);
 			if (data.isStreamable) data.buffer.load();
+			data.volume = PlayState.SONG.meta.volume;
 
 			vocals = FlxG.sound.load(data);
 		}
@@ -1471,8 +1473,9 @@ class Charter extends UIState {
 	public override function update(elapsed:Float) {
 		if (Options.charterRainbowWaveforms) {
 			__timer += elapsed/8;
-			for (shader in waveformHandler.waveShaders)
-				shader.data.time.value = [__timer];
+			for (shader in waveformHandler.waveShaders) {
+				shader.data.time.value[0] = __timer;
+			}
 		}
 
 		updateNoteLogic(elapsed);
