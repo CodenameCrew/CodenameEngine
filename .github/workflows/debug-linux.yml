@@ -38,9 +38,6 @@ jobs:
       - name: Installing LibVLC
         run: |
           sudo apt-get install libvlc-dev libvlccore-dev
-      - name: Installing LibWebP
-        run: |
-          sudo apt-get install libwebp-dev
       - name: Installing/Updating libraries
         run: |
           haxelib --global update haxelib

@@ -102,7 +102,7 @@ class ZipFolderLibrary extends AssetLibrary implements IModsAssetLibrary {
 	}
 	public override function getImage(id:String):Image {
 		__parseAsset(id);
-		return BitmapUtil.imageFromBytes(unzip(assets[_parsedAsset]));
+		return Image.fromBytes(unzip(assets[_parsedAsset]));
 	}
 
 	public override function getPath(id:String):String {

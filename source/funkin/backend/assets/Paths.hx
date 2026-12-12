@@ -17,6 +17,16 @@ import animate.FlxAnimateFrames.FlxAnimateSpritemapCollection;
 import funkin.backend.assets.ModsFolder;
 import funkin.backend.scripting.Script;
 
+#if lime_cffi
+import haxe.Int64;
+import lime.graphics.AnimationDecoder;
+import lime.graphics.AnimationDecoderFrame;
+import lime.graphics.AnimationDecoderType;
+import lime.graphics.Image;
+import lime.math.Vector2;
+import openfl.display.BitmapData;
+#end
+
 using StringTools;
 
 class Paths
@@ -416,7 +426,7 @@ class Paths
 			return Paths.getAnimateAtlasAlt(noExt, animateSettings, Unique);
 		}
 
-		#if WEBP_SUPPORT
+		#if lime_cffi
 		if (ext.toLowerCase() == "webp") {
 			final webpFrames = loadAnimatedWebP('$noExt.$ext', Unique, Key);
 			if (webpFrames != null) return webpFrames;
@@ -436,7 +446,11 @@ class Paths
 		return graph.imageFrame;
 	}
 
-	#if WEBP_SUPPORT
+	#if lime_cffi
+	static function isAnimatedWebP(bytes:haxe.io.Bytes):Bool {
+		return bytes != null && bytes.length > 20 && bytes.getString(0, 4) == "RIFF" && bytes.getString(8, 4) == "WEBP" && bytes.getString(12, 4) == "VP8X" && (bytes.get(20) & 0x02) != 0;
+	}
+
 	static function loadAnimatedWebP(path:String, unique:Bool, ?key:String):Null<FlxAtlasFrames> {
 		final graphicKey = (key != null ? key : path) + ":webp-animation";
 		var graphic = unique ? null : FlxG.bitmap.get(graphicKey);
@@ -446,24 +460,36 @@ class Paths
 		}
 
 		final bytes:haxe.io.Bytes = Assets.getBytes(path);
-		if (bytes == null) return null;
+		if (!isAnimatedWebP(bytes)) return null;
 
-		final info = webp.WebP.getInfo(bytes);
-		if (info == null || !info.hasAnimation) return null;
+		final decoder = AnimationDecoder.fromBytes(bytes, AnimationDecoderType.WEBP);
+		if (decoder == null) return null;
 
-		final animation = webp.WebP.getAnimationFromBytes(bytes);
-		if (animation == null || animation.frames.length == 0) return null;
+		final images:Array<Image> = [];
+		final durations:Array<Float> = [];
+		var decoded:AnimationDecoderFrame;
+		while ((decoded = decoder.getFrame()) != null) {
+			images.push(new Image(decoded.buffer));
+			durations.push(Int64.toInt(decoded.duration) / 1000);
+		}
+		if (images.length == 0) return null;
 
-		final columns = Math.ceil(Math.sqrt(animation.frames.length));
-		graphic = FlxG.bitmap.add(animation.createSpritesheet(columns), unique, graphicKey);
+		final width = images[0].width, height = images[0].height;
+		final columns = Math.ceil(Math.sqrt(images.length));
+		final sheet = new Image(null, 0, 0, columns * width, Math.ceil(images.length / columns) * height);
+		final point = new Vector2();
+		for (i => image in images) {
+			point.setTo((i % columns) * width, Std.int(i / columns) * height);
+			sheet.copyPixels(image, image.rect, point);
+		}
+
+		graphic = FlxG.bitmap.add(BitmapData.fromImage(sheet), unique, graphicKey);
 		if (graphic == null) return null;
 
 		final frames = new FlxAtlasFrames(graphic);
 		final prefix = Path.withoutDirectory(Path.withoutExtension(path));
-		final width = animation.width, height = animation.height;
-		for (i => frame in animation.frames)
-			frames.addAtlasFrame(FlxRect.get((i % columns) * width, Std.int(i / columns) * height, width, height), FlxPoint.get(width, height), FlxPoint.get(),
-				prefix + Std.string(i).lpad("0", 4), 0, false, false, frame.duration / 1000);
+		for (i in 0...images.length) frames.addAtlasFrame(FlxRect.get((i % columns) * width, Std.int(i / columns) * height, width, height), FlxPoint.get(width, height), FlxPoint.get(), prefix + Std.string(i).lpad("0", 4), 0, false, false, durations[i]);
+		// there is a better way god please tell me there should be
 
 		return frames;
 	}

@@ -12,7 +12,6 @@ let
       openal
       alsa-lib
       libvlc
-      libwebp
       libpulseaudio
       libGL
     ]
