@@ -14,7 +14,7 @@
 
 		<!-- CNE Core Libraries -->
 		<git name="flixel-animate" url="https://github.com/CodenameCrew/cne-flixel-animate" ref="experimental" skipDeps="true"/>
-		<git name="hscript-improved" url="https://github.com/CodenameCrew/hscript-improved" ref="codename-dev"/>
+		<git name="hscript-improved" url="https://github.com/CodenameCrew/hscript-improved" ref="336f826b7"/><!--ref="codename-dev"-->
 		<lib name="hxWebSockets"/>
 
 		<!-- Other Libraries -->
