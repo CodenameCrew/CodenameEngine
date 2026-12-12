@@ -203,9 +203,11 @@ class ModchartModel extends FoxModel {
 
 		final zDiv = 2 / FlxG.height; // without the 2, we'd end up with -0.5 to 0.5, which is workable but not preferable when it comes to world space.
 		var totalZ = 0.0;
-		for (vert in vertices) {
+		for (i in 0...2) {
+			final vert = vertices[i];
+
 			vert.x *= queue.scale.x;
-			ModchartManager.rotateVec(vert, queue.rotation.x, queue.rotation.y, queue.rotation.z + rotation);
+			//ModchartManager.rotateVec(vert, queue.rotation.x, queue.rotation.y, queue.rotation.z + rotation);
 			vert.addToOutput(queue.position, vert);
 			manager.editVertex(vert, queue);
 

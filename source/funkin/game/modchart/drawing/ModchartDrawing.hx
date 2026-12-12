@@ -18,7 +18,8 @@ class ModchartDrawing {
 	public var queue:QueuedDraw = new QueuedDraw();
 	public var models:Array<ModchartModel> = [];
 	
-	public var holdSubdivisions:Int = 16;
+	// set to 1 for testing rn
+	public var holdSubdivisions:Int = 1;
 	public var upperHoldAngle:Float = 0;
 	public var lowerHoldAngle:Float = 0;
 	public var upperHoldQueue:QueuedDraw = new QueuedDraw(); // i could maybe just use queue, but just in case
@@ -66,7 +67,10 @@ class ModchartDrawing {
 		getModel(queue).buildFromQueue(queue);
 	}
 
-	function drawNote(note:Note, index:Int) {
+	function drawNote(note:Note, index:Int, ignoreHolds:Bool) {
+		if (note.isSustainNote && ignoreHolds)
+			return;
+
 		final strum = note.__strum;
 		if (strum == null)
 			return; // dont bother
@@ -84,15 +88,22 @@ class ModchartDrawing {
 
 		/*
 		currently sustain rendering
-		- causes a sunray effect
-		- merges sustains? i think `reuseQueue` is having issues
-		- may or may not respect `clipRect`
-		don't believe me? uncomment and compile.
+		- does not space correctly
+		- does not apply rotation (on purpose, i need to adjust calculateAngle's result)
+		- does not respect `clipRect`
 		*/
-		// if (note.isSustainNote)
-		// 	drawSustain(note, strum, strum.getScrollSpeed(note), index);
-		// else 
+		if (note.isSustainNote)
+			drawSustain(note, strum, strum.getScrollSpeed(note), index);
+		else {
 			drawTap(note, strum, strum.getScrollSpeed(note), index);
+			
+			// if there were two sustains, the lines would ping pong to each other due to reuseQueue
+			var sustain = note.nextNote;
+			while (sustain != null && sustain.isSustainNote) {
+				drawNote(sustain, index, false);
+				sustain = sustain.nextSustain;
+			}
+		}
 
 		note.setPosition(ogNoteX, ogNoteY);
 		note.strumRelativePos = wasRelative;
@@ -118,19 +129,24 @@ class ModchartDrawing {
 
 		// hopefully these inlines make things less messy.....
 		inline function makePoint(queue:QueuedDraw, subIndex:Int, calculateAngle:Bool, lastX:Float, lastY:Float, pixOffset:Float) {
-			var heightOff = sustain.height * div * subIndex + pixOffset;
+			var heightOff = (sustain.height + sustain.gapFix) * div * subIndex + pixOffset;
 			queue.reset(dist, parent.curLane, subIndex, strumLines.members[index], sustain);
 			queue.offsetOriginalDistance(heightOff - sustain.height * 0.5);
 			queue.speed = speed;
 			queue.note = sustain;
 			if (parent.downscroll)
 				queue.yMult *= -1;
+
+			for (mod in parent.allMods) {
+				if (mod.active[index])
+					mod.edit(queue);
+			}
 			queue.position.z -= 1;
 
 			if (!calculateAngle)
 				return 0.0;
 
-			return Math.atan2(queue.position.y - lastY, queue.position.x - lastX) * FlxAngle.TO_DEG;
+			return 0.0;//Math.atan2(queue.position.y - lastY, queue.position.x - lastX) * FlxAngle.TO_DEG;
 		}
 		inline function swapQueues() {
 			var ogLower = lowerHoldQueue;
@@ -150,28 +166,30 @@ class ModchartDrawing {
 			upperHoldQueue.note = sustain;
 			@:privateAccess upperHoldQueue.frame = sustain._frame;
 		} else
-			makePoint(upperHoldQueue, startIndex, false, 0, 0, clipHeight * holdSubdivisions * (startIndexFloat - startIndex));
+			upperHoldAngle = makePoint(upperHoldQueue, startIndex, false, 0, 0, clipHeight * holdSubdivisions * (startIndexFloat - startIndex));
 		lowerHoldAngle = makePoint(lowerHoldQueue, startIndex + 1, true, upperHoldQueue.position.x, upperHoldQueue.position.y, 0);
 
 		var model = getModel(upperHoldQueue);
-		model.lineFromQueue(
-			upperHoldQueue,
-			upperHoldQueue.frame.frame.y,
-			reuseQueue ? inBetweenHoldAngle() : lowerHoldAngle,
-			false
-		);
+		if (startIndex < holdSubdivisions) {
+			model.lineFromQueue(
+				upperHoldQueue,
+				upperHoldQueue.frame.frame.y,
+				reuseQueue ? inBetweenHoldAngle() : lowerHoldAngle,
+				false
+			);
+		}
 
 		for (i in startIndex...holdSubdivisions) {
+			swapQueues();
+			if (i != holdSubdivisions - 1 || sustain.nextSustain != null)
+				lowerHoldAngle = makePoint(lowerHoldQueue, i + 2, true, upperHoldQueue.position.x, upperHoldQueue.position.y, 0);
+
 			model.lineFromQueue(
-				lowerHoldQueue,
+				upperHoldQueue,
 				sustain.frame.frame.y + (sustain.frame.frame.height * div * (i + 1)),
 				inBetweenHoldAngle(),
 				true
 			);
-			swapQueues();
-			
-			if (i != holdSubdivisions - 1 || sustain.nextSustain != null)
-				lowerHoldAngle = makePoint(lowerHoldQueue, i + 2, true, upperHoldQueue.position.x, upperHoldQueue.position.y, 0);
 		}
 	}
 
@@ -217,7 +235,7 @@ class ModchartDrawing {
 			field.resetStrumPositions();
 			for (strum in field.members)
 				drawStrum(strum, i);
-			field.notes.forEachAlive(drawNote.bind(_, i));
+			field.notes.forEachAlive(drawNote.bind(_, i, true));
 
 			FlxCamera._defaultCameras = oldDefaultCams;
 		}
