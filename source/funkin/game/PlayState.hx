@@ -1207,10 +1207,14 @@ class PlayState extends MusicBeatState
 		curSongID = curSong.replace(" ", "-");
 
 		FlxG.sound.setMusic(inst = FlxG.sound.load(Paths.inst(SONG.meta.name, difficulty, SONG.meta.instSuffix)));
+		if (inst.data != null) inst.data.volume = SONG.meta.volume;
 
 		var vocalsPath = Paths.voices(SONG.meta.name, difficulty, SONG.meta.vocalsSuffix);
 		if (SONG.meta.needsVoices && Assets.exists(vocalsPath))
+		{
 			vocals = FlxG.sound.load(Options.streamedVocals ? vocalsPath : FlxSoundData.fromAssetKey(vocalsPath, false));
+			if (vocals.data != null) vocals.data.volume = SONG.meta.volume;
+		}
 		else
 		{
 			vocals = FlxG.sound.list.recycle(FlxSound);
