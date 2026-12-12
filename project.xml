@@ -23,7 +23,7 @@
 
 	<!-- Should it checks for updates? -->
 	<!-- <define name="UPDATE_CHECKING" if="desktop" unless="hl || debug || TEST_BUILD"/> -->
-	<define name="UPDATE_CHECKING" if="desktop" unless="hl"/>
+	<define name="UPDATE_CHECKING" if="desktop" unless="hl || debug"/>
 
 	<section if="cpp">
 		<!-- Compile With Discord Rich Presence -->
