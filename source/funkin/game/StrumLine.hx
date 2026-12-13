@@ -148,44 +148,59 @@ class StrumLine extends FlxTypedGroup<Strum> {
 	public function generate(strumLine:ChartStrumLine, ?startTime:Float) {
 		// TODO: implement double generate call support if needed
 
-		var total = 0;
+		var total = 0, idxChange = 0, stepCrochet = Conductor.stepCrochet;
 		if (strumLine.notes != null) for(note in strumLine.notes) {
-			if (startTime != null && startTime > note.time)
+			var time = note.time.getDefault(0);
+			if (startTime != null && startTime > time)
 				continue;
 
 			total++;
 
-			if (note.sLen > Conductor.stepCrochet * 0.75) {
-				var len:Float = note.sLen;
+			if (!Flags.LEGACY_SUSTAIN_LENGTH) stepCrochet = 15000 / Conductor.getTimeWithIndexInBPM(time, idxChange = Conductor.getTimeInChangeIndex(time));
+
+			if (note.sLen > stepCrochet * 0.75) {
+				var len:Float = note.sLen, curLen:Float;
 				while(len > 10) {
 					total++;
-					len -= Math.min(len, Conductor.stepCrochet);
+
+					len -= (curLen = Math.min(len, stepCrochet));
+
+					if (!Flags.LEGACY_SUSTAIN_LENGTH) {
+						time += curLen;
+						stepCrochet = 15000 / Conductor.getTimeWithIndexInBPM(time, idxChange = Conductor.getTimeInChangeIndex(time));
+					}
 				}
 			}
 		}
 
 		notes.preallocate(total);
 
-		var il = 0;
-
-		var prev:Note = null;
+		var prev:Note = null, il = 0;
+		idxChange = 0;
 
 		if (strumLine.notes != null) for(note in strumLine.notes) {
-			if (startTime != null && startTime > note.time)
+			var time = note.time.getDefault(0);
+			if (startTime != null && startTime > time)
 				continue;
 
 			notes.members[total-(il++)-1] = prev = new Note(this, note, false, prev);
 
-			if (note.sLen > Conductor.stepCrochet * 0.75) {
-				var len:Float = note.sLen;
-				var curLen:Float = 0;
+			if (!Flags.LEGACY_SUSTAIN_LENGTH) stepCrochet = 15000 / Conductor.getTimeWithIndexInBPM(time, idxChange = Conductor.getTimeInChangeIndex(time));
+
+			if (note.sLen > stepCrochet * 0.75) {
+				var len:Float = note.sLen, curLen:Float;
 				while(len > 10) {
-					curLen = Math.min(len, Conductor.stepCrochet);
+					curLen = Math.min(len, stepCrochet);
 					notes.members[total-(il++)-1] = prev = new Note(this, note, true, curLen, note.sLen - len, prev);
 					len -= curLen;
 
 					if (prev != null && prev.sustainParent != null)
 						prev.sustainParent.tailCount++;
+
+					if (!Flags.LEGACY_SUSTAIN_LENGTH) {
+						time += curLen;
+						stepCrochet = 15000 / Conductor.getTimeWithIndexInBPM(time, idxChange = Conductor.getTimeInChangeIndex(time));
+					}
 				}
 			}
 		}
@@ -373,7 +388,15 @@ class StrumLine extends FlxTypedGroup<Strum> {
 
 			notes.forEachAlive(__inputProcessPressed);
 		}
-
+		else {
+			for (c in characters) {
+				if (c.lastAnimContext == SING && c.__lockAnimThisFrame) {
+					c.__lockAnimThisFrame = false;
+					c.tryDance();
+				}
+			}
+		}
+		
 		for (i => s in members) s.updatePlayerInput(__pressed[i], __justPressed[i], __justReleased[i]);
 
 		if (PlayState.instance != null) PlayState.instance.gameAndCharsEvent("onPostInputUpdate", event);
