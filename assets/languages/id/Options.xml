@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<language>
+	<str id="optionsMenu.desc-missing">Tidak ada Deskripsi</str>
+
+	<group name="OptionsMenu">
+		<str id="optionsMenu.advanced">Lanjutan</str>
+		<str id="optionsMenu.header.title">Menu Setelan</str>
+		<str id="optionsMenu.header.desc">Pilih kategori untuk melanjutkan.</str>
+
+		<str id="optionsTree.controls-name">Kontrol</str>
+		<str id="optionsTree.controls-desc">Ganti Kontrol untuk Pemain 1 dan Pemain 2!</str>
+
+		<str id="optionsTree.gameplay-name">Permainan</str>
+		<str id="optionsTree.gameplay-desc">Ganti setelan Permainan seperti Gulir bawah, Kecepatan Gulir, Kenakalan...</str>
+		<str id="optionsTree.gameplay.advanced-desc">Ubah setelan lebih lanjut seperti Audio Streaming...</str>
+
+		<str id="optionsTree.appearance-name">Penampilan</str>
+		<str id="optionsTree.appearance-desc">Ganti setelan Penampilan seperti Kilatan Menu...</str>
+		<str id="optionsTree.appearance.advanced-desc">Ubah setelan lebih lanjut seperti Sprite VRAM-Only, Antialiasing, Shader</str>
+
+		<str id="optionsTree.language-name">Bahasa</str>
+		<str id="optionsTree.language-desc">Ganti Bahasa yang digunakan di engine.</str>
+
+		<str id="optionsTree.miscellaneous-name">Lainnya</str>
+		<str id="optionsTree.miscellaneous-desc">Gunakan menu ini untuk mengatur ulang penyimpanan data atau setelan engine.</str>
+
+		<str id="optionsTree.debug-name">Opsi Debug</str>
+		<str id="optionsTree.debug-desc">Opsi Debug untuk Mode Developer.</str>
+	</group>
+
+	<group name="KeybindOptions" prefix="KeybindsOptions.">
+		<str id="left">Kiri</str>
+		<str id="down">Bawah</str>
+		<str id="up">Atas</str>
+		<str id="right">Kanan</str>
+
+		<str id="category.notes">Not</str>
+
+		<str id="category.ui">UI</str>
+		<group name="ui" prefix="ui.">
+			<str id="accept">Terima</str>
+			<str id="back">Kembali</str>
+			<str id="reset">Atur Ulang</str>
+			<str id="pause">Jeda</str>
+			<str id="changeMode">Ganti Mode</str>
+		</group>
+
+		<str id="category.engine">Engine</str>
+		<group name="engine" prefix="engine.">
+			<str id="switchMod">Ganti Mod</str>
+		</group>
+
+		<str id="category.volume">Volume</str>
+		<str id="volume.up">Naik</str>
+		<str id="volume.down">Turun</str>
+		<str id="volume.mute">Bisu</str>
+
+		<str id="category.developer">Developer</str>
+		<group name="developer" prefix="developer.">
+			<str id="devMenus">Menu Developer</str>
+			<str id="openConsole">Buka Konsol</str>
+			<str id="reloadState">Muat Ulang Halaman</str>
+		</group>
+	</group>
+
+	<group name="AppearanceOptions" prefix="AppearanceOptions.">
+		<str id="framerate-name">Kecepatan Frame</str>
+		<str id="framerate-desc">Cukup jelas kan?</str>
+
+		<str id="flashingMenu-name">Kilatan Menu</str>
+		<str id="flashingMenu-desc">Jika tidak dicentang, kilatan menu di menu utama akan dimatikan, dan kilatan lainnya akan lebih lambat.</str>
+
+		<str id="colorHealthBar-name">Health bar berwarna</str>
+		<str id="colorHealthBar-desc">Jika tidak dicentang, permainan akan menggunakan warna health bar orisinal merah/hijau dari fnf pekan 6.</str>
+
+		<str id="week6PixelPerfect-name">Efek Piksel Sempurna</str>
+		<str id="week6PixelPerfect-desc">Jika dicentang, Pekan 6 atau latar piksel lain akan mempunyai efek piksel sempurna jika diaktifkan, menderet semua piksel di layar.</str>
+
+		<group name="AppearanceOptionsAdvanced" prefix="Advanced.">
+			<str id="quality-name">Kualitas</str>
+			<str id="quality-desc">Mode kualitas untuk dipilih, "RENDAH" = Mematikan semua efek visual berat sebisa mungkin untuk memperlancar permainan, "TINGGI" = Menghidupkan semua efek visual, dengan daya kinerja, "KUSTOM" = Izinkan opsi kustom yang tersedia di Lanjutan.</str>
+			<str id="quality-low">RENDAH</str>
+			<str id="quality-high">TINGGI</str>
+			<str id="quality-custom">KUSTOM</str>
+
+			<str id="antialiasing-name">Antialiasing</str>
+			<str id="antialiasing-desc">Jika tidak dicentang, akan mematikan antialiasing di semua sprite. Dapat meningkatkan performa dengan konsekuensi sprite terlihat lebih tajam dan berpiksel.</str>
+
+			<str id="lowMemoryMode-name">Mode Memori Rendah</str>
+			<str id="lowMemoryMode-desc">Jika dicentang, akan mematikan elemen latar belakang tertentu untuk mengurangi penggunaan memori.</str>
+
+			<str id="gameplayShaders-name">Shader Permainan</str>
+			<str id="gameplayShaders-desc">Jika tidak dicentang, shader permainan (efek visual seperti aberasi kromatik dari Thorns) tidak akan dimuat; mungkin ini berguna untuk perangkat spesifikasi rendah.</str>
+
+			<str id="gpuOnlyBitmaps-name">Sprite VRAM-Only</str>
+			<str id="gpuOnlyBitmaps-desc">Jika dicentang, akan hanya menyimpan bitmap di GPU, membebaskan BANYAK penyimpanan (PERCOBAAN). mematikan ini akan mengonsumsi banyak pemyimpanan, terlebih di sprite besar. Jika kamu tidak yakin, biarkan hidup.</str>
+		</group>
+	</group>
+
+	<group name="GameplayOptions" prefix="GameplayOptions.">
+		<str id="downscroll-name">Gulir ke bawah</str>
+		<str id="downscroll-desc">Jika dicentang, not akan turun dari atas kebawah daripada bawah ke atas, seolah sedang jatuh.</str>
+
+		<str id="ghostTapping-name">Tekan Hantu</str>
+		<str id="ghostTapping-desc">Jika tidak dicentang, mencoba menekan strum yang tidak memiliki not yang dapat ditekan akan menyebabkan kesalahan.</str>
+
+		<str id="naughtyness-name">Kenakalan</str>
+		<str id="naughtyness-desc">Jika tidak dicentang, akan mensensor pekan 7 dan lainnya.</str>
+
+		<str id="camZoomOnBeat-name">Kamera Ketukan Beat</str>
+		<str id="camZoomOnBeat-desc">Jika tidak dicentang, akan menghentikan perbesaran kamera setiap 4 beat.</str>
+
+		<str id="autoPause-name">Jeda Otomatis</str>
+		<str id="autoPause-desc">Jika dicentang, mengganti jendela akan menjeda permainan.</str>
+
+		<str id="volumeMusic-name">Volume Musik</str>
+		<str id="volumeMusic-desc">Hanya mengubah volume musik saja, bukan semuanya.</str>
+
+		<str id="volumeSFX-name">Volume Efek Suara</str>
+		<str id="volumeSFX-desc">Hanya mengubah volume efek suara saja, bukan semuanya.</str>
+
+		<str id="songOffset-name">Offset Lagu</str>
+		<str id="songOffset-desc">Mengubah offset awal lagu.</str>
+
+		<group name="GameplayOptionsAdvanced" prefix="Advanced.">
+			<str id="windowSize-name">Ukuran Jendela</str>
+			<str id="windowSize-desc">...</str>
+
+			<str id="streamedMusic-name">Musik Streaming</str>
+			<str id="streamedMusic-desc">Jika dicentang, hanya musik yang memiliki suara stream, DAN membebaskan BANYAK penyimpanan dengan kelemahan berupa penggunaan CPU yang lebih tinggi jika lebih banyak audio yang diputar secara bersamaan (PERCOBAAN). Mematikan ini akan memakai banyak penyimpanan, terlebih di lagu yang panjang. Jika kamu tidak yakin, biarkan hidup.</str>
+
+			<str id="streamedVocals-name">Vokal Streaming</str>
+			<str id="streamedVocals-desc">Jika dicentang, vokal akan juga distream jika dicentang, akan berdampak pada performa jika lagu tersebut banyak menggunakan vokal. (PERCOBAAN). Jika kamu tidak yakin, biarkan mati.</str>
+		</group>
+	</group>
+
+	<group name="LanguageOptions" prefix="LanguageOptions.">
+		<str id="language-name">Bahasa</str>
+		<str id="language-desc">Bahasa oleh {0} (Versi: {1})</str>
+	</group>
+
+	<group name="MiscOptions" prefix="MiscOptions.">
+		<str id="forceCrash-name">Paksa Crash</str>
+		<str id="forceCrash-desc">Pilih opsi ini untuk memaksakan crash.</str>
+
+		<str id="betaUpdates-name">Pembaruan Malam Hari</str>
+		<str id="betaUpdates-desc">Jika dicentang, juga akan menyertakan build harian (pada dasarnya pembaruan commit repositori engine, menggunakan build Actions) dalam pemeriksaan pembaruan.</str>
+
+		<str id="checkForUpdates-name">Cek untuk Pembaruan</str>
+		<str id="checkForUpdates-desc">Pilih opsi ini untuk memeriksa pembaruan engine.</str>
+		<str id="checkForUpdates-noUpdateFound">Pembaruan tidak tersedia.</str>
+
+		<str id="devMode-name">Mode Developer</str>
+		<str id="devMode-desc">Jika dicentang, kamu akan dapat mengakses fitur developer seperti keybind, editor, opsi developer, memuat ulang halaman, konsol, dan lainnya.</str>
+
+		<str id="allowConfigWarning-name">Tampilkan Peringatan Modpack</str>
+		<str id="allowConfigWarning-desc">Jika dicentang, jendela popup akan muncul di awal permainan jika ada peringatan tentang modpack tersebut, seperti konfik yang menghilang, versi tidak kompatibel dan lainnya</str>
+
+		<str id="resetSaveData-name">Atur Ulang Penyimpanan Data</str>
+		<str id="resetSaveData-desc">Pilih opsi ini untuk mengatur ulang penyimpanan data. Ini akan menghilangkan semua skor tertinggimu.</str>
+	</group>
+
+	<group name="DebugOptions" prefix="DebugOptions.">
+		<str id="title">Opsi Debug</str>
+		<str id="desc">Pilih menu ini untuk menyalakan atau mematikan opsi debug.</str>
+
+		<str id="showConsole-name">Tunjukkan Konsol</str>
+		<str id="showConsole-desc">Pilih ini untuk menunjukkan Konsol Debug, yang berisi informasi log tentang permainan.</str>
+
+		<str id="editorsResizable-name">Editor Fleksibel</str>
+		<str id="editorsResizable-desc">Jika dicentang, ini akan memungkinkan editor untuk melakukan rendering diluar resolusi dasar 1280x720 dari FNF. (memungkinkan detail dan ruang yang lebih banyak...)</str>
+
+		<str id="bypassEditorsResize-name">Lewati Editor Fleksibel</str>
+		<str id="bypassEditorsResize-desc">Mematikan resolusi minimum untuk mengubah ukuran editor (Editor yang dapat diubah ukurannya perlu diaktifkan).</str>
+
+		<str id="editorSFX-name">Editor Efek Suara</str>
+		<str id="editorSFX-desc">Jika dicentang, akan memainkan efek suara saat bekerja di editor (contoh: akan memainkan efek suara saat mencentang checkbox...)</str>
+
+		<str id="editorCharterPrettyPrint-name">Format Chart Rapi</str>
+		<str id="editorCharterPrettyPrint-desc">Jika dicentang, file yang disimpan dari editor chart akan diformat agar mudah dilihat</str>
+
+		<str id="editorCharacterPrettyPrint-name">Format Karakter Rapi</str>
+		<str id="editorCharacterPrettyPrint-desc">Jika dicentang, file yang disimpan dari editor karakter akan diformat agar mudah dilihat</str>
+
+		<str id="editorStagePrettyPrint-name">Format Latar Rapi</str>
+		<str id="editorStagePrettyPrint-desc">Jika dicentang, file yang disimpan dari editor latar akan diformat agar mudah dilihat</str>
+
+		<str id="intensiveBlur-name">Blur Intensif</str>
+		<str id="intensiveBlur-desc">Jika dicentang, akan menggunakan banyak blur yang mungkin membuatnya lebih lambat tapi terlihat lebih baik.</str>
+
+		<str id="charterAutoSaves-name">Simpan Otomatis Editor</str>
+		<str id="charterAutoSaves-desc">Jika dicentang, ini akan menyimpan otomatis file di editor, disetelan yang terdaftar.</str>
+
+		<str id="charterAutoSaveTime-name">Waktu Simpan Otomatis</str>
+		<str id="charterAutoSaveTime-desc">Ini mengatur seberapa sering editor akan menyimpan file anda secara otomatis (per detik...)</str>
+
+		<str id="charterAutoSaveWarningTime-name">Peringatan Waktu Simpan</str>
+		<str id="charterAutoSaveWarningTime-desc">Ini mengatur seberapa lama editor akan memperingatimu sebelum disimpan otomatis (per detik..., 0 untuk dimatikan)</str>
+
+		<str id="charterAutoSavesSeparateFolder-name">Folder Simpan Otomatis</str>
+		<str id="charterAutoSavesSeparateFolder-desc">Jika dicentang, ini akan menyimpan file anda secara otomatis di folder terpisah dengan stempel waktu, bukan menimpa file Anda saat ini. (lagu/simpan otomatis)</str>
+
+		<str id="songOffsetAffectEditors-name">Offset di Charter</str>
+		<str id="songOffsetAffectEditors-desc">Jika dicentang, ini juga akan mengaktifkan opsi Offset Lagu di Editor Chart.</str>
+	</group>
+
+</language>

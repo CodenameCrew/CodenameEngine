@@ -1,0 +1,763 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<language>
+	<group name="General Editor Translations" prefix="editor.">
+		<str id="autosavingIn">Simpan Otomatis dalam {0} Detik{1}</str>
+		<str id="autosavingCanceledSuffix">(Dibatalkan)!</str>
+
+		<str id="ok">Oke</str>
+		<str id="cancel">Batal</str>
+		<str id="save">Simpan</str>
+		<str id="saveClose">Simpan &amp; Tutup</str>
+		<str id="close">Tutup</str>
+		<str id="notNow">Tidak Sekarang</str>
+		<str id="yes">Ya</str>
+	</group>
+
+	<group name="UIImageExplorer" prefix="uiImageExplorer.">
+		<str id="symbol">Simbol</str>
+		<str id="animation">Animasi</str>
+		<str id="atlas">Atlas</str>
+		<str id="spritemap">Spritemap</str>
+
+		<str id="directory">Folder ({0}/)</str>
+		<str id="found">{0} {1} Ditemukan</str>
+		<str id="foundplural">{0} {1} Ditemukan</str>
+		<str id="notFound">#{0}s TIDAK Ditemukan#</str>
+		<str id="foundAtlas">{0} Spritemap Ditemukan</str>
+		<str id="foundAtlasplural">{0} Spritemap Ditemukan</str>
+
+		<str id="fileAlreadyExists">File berikut ini sudah ada: \n\n{0}\n\nPENTING: TIMPAAN TIDAK DAPAT DIBATALKAN!</str>
+		<str id="override">Penimpaan File</str>
+		<str id="useExisting">Gunakan yang ada</str>
+	</group>
+
+	<group name="EditorPicker" prefix="editor.">
+		<str id="alphabet.name">Editor Alfabet</str>
+		<str id="chart.name">Editor Chart</str>
+		<str id="character.name">Editor Karakter</str>
+		<str id="stage.name">Editor Latar</str>
+		<str id="uiDebug.name">Debug Antarmuka Pengguna</str>
+		<str id="wiki.name">Wiki</str>
+		<str id="debugOptions.name">Opsi Debug</str>
+	</group>
+
+	<group name="ChartEditor">
+		<group name="CharterSelection" prefix="charterSelection.">
+			<str id="desc">Pilih lagu untuk memodifikasi chart.</str>
+			<str id="acceptFolder">Tekan TERIMA untuk mengedit chart tersebut.</str>
+			<str id="desc-folder">Pilih lagu untuk memodifikasi chart dalam {0}.</str>
+			<str id="acceptSong">Tekan TERIMA untuk memilih tingkat kesulitan yang akan diedit.</str>
+			<str id="acceptVariation">Tekan TERIMA untuk memilih variasi lagu Yang akan diedit.</str>
+			<str id="acceptDifficulty">Tekan TERIMA untuk mengedit chart pada tingkat kesulitan yang dipilih.</str>
+			<str id="selectDifficulty">Pilih tingkat kesulitan untuk melanjutkan.</str>
+			<str id="newDifficulty">Kesulitan Baru</str>
+			<str id="newDifficultyDesc">Tekan TERIMA untuk membuat tingkat kesulitan chart baru.</str>
+			<str id="newSong">Lagu Baru</str>
+			<str id="newSongDesc">Tekan TERIMA untuk membuat lagu baru.</str>
+			<str id="newVariation">Variasi Baru</str>
+			<str id="newVariationDesc">Tekan TERIMA untuk membuat lagu variasi baru.</str>
+		</group>
+
+		<group name="ChartCreationScreen" prefix="chartCreation.">
+			<str id="title">Membuat Chart Baru</str>
+			<str id="info">Info Chart</str>
+			<str id="diffName">Nama Tingkat Kesulitan</str>
+			<str id="stage">Latar</str>
+			<str id="scrollSpeed">Kecepatan Gulir</str>
+
+			<str id="strumLineList">Strumline $* Setidaknya 1 Strumline Dibutuhkan$</str>
+			<str id="strumLine.format">Strumline - #{0}</str>
+
+			<group name="Warnings" prefix="warnings.">
+				<str id="song-exists-title">Membuat Lagu: Ralat!</str>
+				<str id="song-exists-body">Lagu Yang ingin Kamu Coba untuk Dibuat Sudah Ada, jika anda ingin menggantinya hapus lagunya dahulu!</str>
+				<str id="chart-exists-title">Membuat Chart: Ralat!</str>
+				<str id="chart-exists-body">Chart Yang ingin Kamu Coba untuk Dibuat Sudah Ada, jika anda ingin menggantinya hapus chartnya dahulu!</str>
+			</group>
+		</group>
+
+		<group name="ChartDataScreen" prefix="chartDataScreen.">
+			<str id="title">Properti Chart</str>
+			<str id="editChartData">Edit Data Chart </str>
+			<str id="stage">Latar</str>
+			<str id="scrollSpeed">Kecepatan Gulir</str>
+		</group>
+
+		<group name="SongPosInfo" prefix="songPosInfo.">
+			<str id="step">Step: {0}</str>
+			<str id="beat">Beat: {0}</str>
+			<str id="measure">Measure: {0}</str>
+			<str id="bpm">BPM: {0}</str>
+			<str id="timeSignature">Signatur Waktu: {0}/{1}</str>
+		</group>
+
+		<group name="CharterEventScreen" prefix="charterEventScreen.">
+			<str id="title-creating">Buat Grup Event</str>
+			<str id="title-editing">Edit Grup Event</str>
+
+			<str id="noEvent">Tidak ada Event</str>
+
+			<str id="strumLine.format">Strumline #{0} ({1})</str>
+		</group>
+
+		<group name="CharterEventTypeSelection" prefix="charterEventTypeSelection.">
+			<str id="title">Pilih tipe event...</str>
+		</group>
+
+		<group name="CharterMetaDataScreen" prefix="charterMetaDataScreen.">
+			<str id="title">Edit Metadata</str>
+
+			<str id="songData">Data Lagu</str>
+			<str id="songName">Nama Lagu</str>
+			<str id="variation">Variasi Lagu</str>
+			<str id="bpm">BPM</str>
+			<str id="timeSignature">Signatur Waktu</str>
+			<str id="menusData">Data Menu (Freeplay/Cerita)</str>
+			<str id="displayName">Nama Tampilan</str>
+			<str id="icon">Ikon</str>
+			<str id="modesAllowed">Mode yang Dibolehkan</str>
+			<str id="color">Warna</str>
+			<str id="difficulties">Tingkat Kesulitan</str>
+			<str id="customValues">Nilai Kustom (Lanjutan)</str>
+			<str id="volume">Volume</str>
+			<str id="needsVoices">Butuh Vokal</str>
+
+			<str id="opponentMode">Mode Lawan</str>
+			<str id="coopAllowed">Mode Kooperatif</str>
+		</group>
+
+		<group name="CharterNoteTypesList" prefix="charterNoteTypesList.">
+			<str id="title">Daftar Tipe Not Editor</str>
+
+			<str id="editNoteTypes">Edit Tipe Not</str>
+			<str id="editType">Tipe Not {0}</str>
+		</group>
+
+		<group name="CharterStrumlineScreen" prefix="charterStrumlineScreen.">
+			<str id="win-title-creating">Membuat strumline {0}</str>
+			<str id="win-title-editing">Mengedit properti strumline {0}</str>
+
+			<str id="title-creating">Buat Strumline Baru</str>
+			<str id="title-editing">Edit Properti Strumline</str>
+		</group>
+
+		<group name="SongCreationScreen" prefix="songCreationScreen.">
+			<str id="win-title">Membuat Lagu Baru</str>
+			<str id="win-title-importing">Mengimpor Lagu</str>
+			<str id="title">Info Lagu</str>
+
+			<str id="instAudio">Berkas Audio Inst $* Dibutuhkan$</str>
+			<str id="voicesAudio">Berkas Audio Vokal</str>
+
+			<str id="importFrom">Impor dari...</str>
+			<str id="importSource">Impor Sumber:</str>
+			<str id="legacyOrPsych">Psych/Legacy FNF</str>
+			<str id="vslice">V-Slice</str>
+			<str id="vsliceProject">Projek V-Slice (.fnfc)</str>
+			<str id="importChartFormat">Format Chart</str>
+			<str id="importAudios">Ambil Audio</str>
+			<str id="songFileName">Nama File Lagu $* Dibutuhkan$</str>
+			<str id="songDataFile">Data/Chart File $* Dibutuhkan$</str>
+			<str id="songMetaFile">Meta File $* Dibutuhkan$</str>
+
+			<str id="back">Kembali</str>
+			<str id="next">Lanjut</str>
+		</group>
+
+		<group name="StrumlineOptions" prefix="charterStrumLine.">
+			<str id="characters">Karakter</str>
+			<str id="newChar">Karakter Baru</str>
+			<str id="type">Tipe</str>
+			<str id="scrollSpeed">Kecepatan Gulir</str>
+			<str id="stagePos">Posisi Latar</str>
+			<str id="scale">Skala</str>
+			<str id="spacing">Jarak</str>
+			<str id="hudPos">Posisi HUD (X [Rasio 0-1],Y)</str>
+			<str id="visible">Terlihat?</str>
+			<str id="useChartScrollSpeed">Gunakan kecepatan gulir chart?</str>
+			<str id="vocalSuffix">Akhiran Vokal</str>
+			<str id="keyCount">Jumlah Key</str>
+		</group>
+
+		<group name="ChartEditor" prefix="charter.">
+			<!-- Charter.hx -->
+			<group name="TopBar">
+				<str id="topBar.file">File</str>
+				<group name="FileMenu" prefix="file.">
+					<str id="new">Baru</str>
+					<str id="save">Simpan</str>
+					<str id="saveAs">Simpan Sebagai...</str>
+					<str id="saveGlobalEvents">Simpan Event Global</str>
+					<str id="saveGlobalEventsAs">Simpan Event Global Sebagai...</str>
+					<str id="saveNoLocalEvents">Simpan Chart Tanpa Event Lokal</str>
+					<str id="saveNoLocalEventsAs">Simpan Chart Tanpa Event Lokal Sebagai...</str>
+					<str id="saveMeta">Simpan Meta</str>
+					<str id="saveMetaAs">Simpan Meta Sebagai...</str>
+					<str id="exportFnfLegacy">Ekspor Ke FNF Legacy...</str>
+					<str id="exportPsych">Ekspor Ke Psych Engine...</str>
+					<str id="exit">Keluar</str>
+				</group>
+
+				<str id="topBar.edit">Edit</str>
+				<group name="EditMenu" prefix="edit.">
+					<str id="undo">Undo</str>
+					<str id="redo">Redo</str>
+					<str id="copy">Salin</str>
+					<str id="paste">Tempel</str>
+					<str id="cut">Potong</str>
+					<str id="delete">Hapus</str>
+					<str id="deletestacked">Hapus Not bertumpuk</str>
+				</group>
+
+				<str id="topBar.chart">Chart</str>
+				<group name="ChartMenu" prefix="chart.">
+					<str id="playtest">Uji coba</str>
+					<str id="playtestHere">Uji coba disini</str>
+					<str id="playtestOpponent">Uji coba sebagai lawan</str>
+					<str id="playtestOpponentHere">Uji coba sebagai lawan disini</str>
+					<str id="enableScripts">Aktifkan skrip saat uji coba</str>
+					<str id="editChartData">Edit data chart</str>
+					<str id="editMetadata">Edit informasi metadata</str>
+				</group>
+
+				<str id="topBar.view">Tampilan</str>
+				<group name="ViewMenu" prefix="view.">
+					<str id="zoomIn">Perbesar</str>
+					<str id="zoomOut">Perkecil</str>
+					<str id="resetZoom">Atur Ulang Zoom</str>
+					<str id="showSectionsSeparator">Tampilkan Pemisah Bagian</str>
+					<str id="showBeatsSeparator">Tampilkan Pemisah Beat</str>
+					<str id="showCameraHighlights">Tampilkan Sorotan Kamera</str>
+					<str id="rainbowWaveforms">Gelombang Pelangi</str>
+					<str id="lowDetailWaveforms">Gelombang Detail Rendah</str>
+					<str id="scrollLeft">Geser Kiri</str>
+					<str id="scrollRight">Geser Kanan</str>
+					<str id="scrollReset">Atur Ulang Gulir</str>
+				</group>
+
+				<str id="topBar.song">Lagu</str>
+				<group name="SongMenu" prefix="song.">
+					<str id="goStart">Kembali ke awal</str>
+					<str id="goEnd">Pergi ke akhir</str> <!-- used to be "Go to the end" -->
+					<str id="addOpponentCamera">Tambah kamera ke Lawan</str>
+					<str id="addPlayerCamera">Tambah kamera ke Pemain</str>
+					<str id="inst">Intrumen</str>
+					<str id="voices">Vokal</str>
+					<str id="hitsounds">Hitsound</str>
+				</group>
+
+				<group name="BookmarkMenu" prefix="bookmarks.">
+					<str id="addBookmarkHere">Tambahkan Penanda Disini</str>
+					<str id="editBookmarkList">Edit Daftar Penanda</str>
+					<str id="goTo">Pergi ke "{0}"</str>
+					<str id="createBookmarkTitle">Membuat Penanda Baru...</str>
+					<str id="createBookmarkName">Nama Penanda:</str>
+					<str id="createBookmarkColor">Warna Penanda:</str>
+					<str id="editBookmarkListTitle">Daftar Penanda</str>
+					<str id="editBookmarksTitle">Edit Penanda</str>
+					<str id="newBookmarkName">Penanda Baru</str>
+					<str id="bookmarkList">Daftaran Penanda</str>
+				</group>
+
+				<str id="topBar.note">Not</str>
+				<group name="NoteMenu" prefix="note.">
+					<str id="addSustainLength">Tambahkan panjang sustain</str>
+					<str id="subtractSustainLength">Kurangi panjang sustain</str>
+					<str id="selectAll">Pilih semua</str>
+					<str id="selectMeasure">Pilih bagian</str>
+					<str id="selectStrumline">Pilih Strumline</str>
+					<str id="noteTypesList">Daftaran Tipe Not</str>
+					<str id="editNoteTypesList">Edit Daftar Tipe Not</str>
+				</group>
+				<str id="topBar.snap">Snap</str>
+				<group name="SnapMenu" prefix="snap.">
+					<str id="increaseSnap">↑ Snap Grid</str>
+					<str id="resetSnap">Atur Ulang Snap Grid</str>
+					<str id="decreaseSnap">↓ Snap Grid</str>
+
+					<str id="snap">{0}x Snap Grid</str>
+				</group>
+
+				<str id="topBar.playback">Playback</str>
+				<group name="PlaybackMenu" prefix="playback.">
+					<str id="play">Mulai/Jeda</str>
+					<str id="snap">Menyelaras waktu ke grid</str>
+					<str id="speedRaise">↑ Kecepatan {0}%</str>
+					<str id="speedReset">Atur Ulang Kecepatan</str>
+					<str id="speedLower">↓ Kecepatan {0}%</str>
+					<str id="sectionBack">Kembali satu bagian</str>
+					<str id="sectionForward">Maju satu bagian</str>
+					<str id="sectionStart">Kembali ke bagian awal</str>
+					<str id="backStep">Kembali selangkah</str>
+					<str id="forwardStep">Maju selangkah</str>
+					<str id="metronome">Metronom</str>
+					<str id="visualMetronome">Metronom Visual</str>
+				</group>
+			</group>
+
+			<group name="NoteTypes" prefix="noteTypes.">
+				<str id="default">Not Bawaan</str>
+			</group>
+
+			<group name="EventTypes" prefix="events.">
+				<!-- You can add your custom event types here! -->
+				<!-- Just need to do some conversion from the raw name to the id -->
+				<!-- Example: HScript Call -> hscriptCall -->
+				<!-- Example: Change Character -> changeCharacter -->
+				<str id="hscriptCall">Panggil HScript</str>
+				<str id="cameraMovement">Pergerakan Kamera</str>
+				<str id="addCameraZoom">Tambah Zoom Kamera</str>
+				<str id="cameraModuloChange">Ubah Modul Kamera</str>
+				<str id="cameraFlash">Kilat Kamera</str>
+				<str id="bpmChange">Ganti BPM</str>
+				<str id="scrollSpeedChange">Ubah Kecepatan Gulir</str>
+				<str id="altAnimationToggle">Beralih Animasi Alt</str>
+				<str id="playAnimation">Putar Animasi</str>
+			</group>
+
+			<group name="StrumlineOptions" prefix="strumLine.">
+				<str id="button-name">Setelan ↓</str>
+
+				<str id="hitsounds">Suara Ketukan</str>
+				<str id="muteVocals">Bisukan Vokal</str>
+				<str id="edit">Edit</str>
+				<str id="delete">Hapus</str>
+
+				<str id="noWaveform">Tanpa Gelombang</str>
+			</group>
+
+			<str id="createNew">Buat Baru</str>
+			<str id="lock-unlock">Kunci/Buka</str>
+
+			<str id="info.localEvents">Event Lokal\n(Hanya Kesulitan Ini)</str>
+			<str id="info.globalEvents">Event Global\n(Semua Kesulitan)</str>
+			<str id="eventType-local">Event Lokal</str>
+			<str id="eventType-global">Event Global</str>
+
+			<!-- CharterEventAdd.hx -->
+			<str id="addEvent">Tambahkan Event</str>
+			<str id="editEvent">Edit</str> <!-- Should maybe be "Edit Event" -->
+			<str id="deleteEvent">Hapus Event</str>
+
+			<group name="Notifications" prefix="popup.">
+				<str id="savedChartAt">Simpan Chart di {0}!</str>
+			</group>
+		</group>
+	</group>
+
+	<group name="CharacterEditor">
+		<group name="CharacterSelection" prefix="characterSelection.">
+			<str id="acceptFolder">Tekan TERIMA untuk edit folder ini.</str>
+			<str id="acceptCharacter">Tekan TERIMA untuk edit karakter ini.</str>
+			<str id="newCharacter">Karakter Baru</str>
+			<str id="newCharacterDesc">Tekan TERIMA untuk membuat karakter baru.</str>
+			<str id="desc">Pilih Karakter untuk diedit</str>
+			<str id="desc-folder">Pilih Karakter untuk diedit di {0}</str>
+		</group>
+
+		<group name="CharacterInfoScreen" prefix="characterInfoScreen.">
+			<str id="win-title">Mengedit Karakter</str>
+			<str id="title">Edit Info Karakter</str>
+			<str id="icon">Ikon</str>
+			<str id="iconColor">Warna Ikon</str>
+			<str id="singDuration">Durasi Nyanyi</str>
+			<str id="defaultFPS">FPS Default</str>
+			<str id="useSingDuration">Gunakan Durasi Nyanyi?</str>
+			<str id="customValues">Nilai Kustom (Lanjutan)</str>
+		</group>
+
+		<group name="CharacterEditor" prefix="characterEditor.">
+			<group name="TopBar">
+				<str id="topBar.file">File</str>
+				<group name="FileMenu" prefix="file.">
+					<str id="new">Baru</str>
+					<str id="save">Simpan</str>
+					<str id="saveAs">Simpan Sebagai...</str>
+					<str id="exit">Keluar</str>
+				</group>
+
+				<str id="topBar.edit">Edit</str>
+				<group name="EditMenu" prefix="edit.">
+					<str id="copyOffset">Salin Offset</str>
+					<str id="pasteOffset">Tempel Offset</str>
+					<str id="undo">Undo</str>
+					<str id="redo">Redo</str>
+					<str id="editInfo">Edit informasi</str>
+					<str id="editSprite">Edit sprite</str>
+				</group>
+
+				<str id="topBar.offset">Offset</str>
+				<group name="OffsetsMenu" prefix="offset.">
+					<str id="moveLeft">Geser Kiri</str>
+					<str id="moveUp">Geser Atas</str>
+					<str id="moveDown">Geser Bawah</str>
+					<str id="moveRight">Geser Kanan</str>
+					<str id="moveExtraLeft">Geser Ekstra Kiri</str>
+					<str id="moveExtraUp">Geser Ekstra Atas</str>
+					<str id="moveExtraDown">Geser Ekstra Bawah</str>
+					<str id="moveExtraRight">Geser Ekstra Kanan</str>
+					<str id="dragOffsetsMouse">Geser Offset dengan Mouse?</str>
+					<str id="clearOffsets">Bersihkan Offset</str>
+				</group>
+
+				<str id="topBar.stage">Latar</str>
+				<group name="StageMenu" prefix="stage.">
+					<str id="useStage">Gunakan "{0}"</str>
+					<str id="useNone">Tidak pakai Latar</str>
+				</group>
+
+				<str id="topBar.view">Tampilan</str>
+				<group name="ViewMenu" prefix="view.">
+					<str id="zoomIn">Perbesar</str>
+					<str id="zoomOut">Perkecil</str>
+					<str id="resetZoom">Atur Ulang Zoom</str>
+					<str id="charHitbox">Karakter Hitbox?</str>
+					<str id="charCam">Kamera Karakter?</str>
+					<str id="axis">XY Sumbu?</str>
+					<str id="posGuide">Sumbu Latar Panduan</str>
+				</group>
+
+				<str id="topBar.animation">Animasi</str>
+				<group name="AnimationMenu" prefix="animation.">
+					<str id="playAnim">Putar Animasi</str>
+					<str id="stopAnim">Hentikan Animasi</str>
+					<str id="changeAnimUp">Ganti Animasi ↑</str>
+					<str id="changeAnimDown">Ganti Animasi ↓</str>
+					<str id="playAnimOnOffset">Putar Animasi Pada Offset?</str>
+				</group>
+
+				<group name="CharacterPropertiesWindow" prefix="characterProperties.">
+					<str id="position">Posisi (X, Y)</str>
+					<str id="scale">Skala</str>
+					<str id="editInfo">Edit Info</str>
+					<str id="editSprite">Edit Sprite</str>
+					<str id="camPosition">Posisi Kamera (X, Y)</str>
+					<str id="charFlipped">Balikkan?</str>
+					<str id="antialiased">Antialiased?</str>
+					<str id="testCharAs">Tes Karakter Sebagai...</str>
+					<str id="charDesign">Desain Karakter Sebagai...</str>
+				</group>
+
+				<group name="CharacterDragModeWindow" prefix="dragMode.">
+					<str id="currentDrag">Mode Seret</str>
+					<str id="offset">Offset</str>
+					<str id="position">Posisi</str>
+					<str id="none">Tidak ada</str>
+				</group>
+
+				<group name="CharacterAnimButton" prefix="characterAnim.">
+					<str id="defaultAnimName">Anim Baru</str>
+					<str id="name">Nama</str>
+					<str id="anim">Animasi</str>
+					<str id="position">Posisi (X, Y)</str>
+					<str id="fps">FPS</str>
+					<str id="indices">Indeks (Frames)</str>
+					<str id="looping">Perulangan?</str>
+					<str id="label">Label</str>
+				</group>
+
+				<group name="CharacterSpriteScreen" prefix="characterSpriteScreen.">
+					<str id="win-title">Edit sprite karakter</str>
+					<str id="charImageFile">File Gambar Karakter $* Dibutuhkan$</str>
+				</group>
+			</group>
+		</group>
+ 
+		<group name="CharacterCreationScreen" prefix="characterCreationScreen.">
+			<str id="win-title">Membuat Karakter Baru</str>
+			<str id="charName">Nama Karakter $* Dibutuhkan$</str>
+			<str id="charImgName">File Gambar Karakter $* Dibutuhkan$</str>
+
+			<group name="Warnings" prefix="warnings.">
+				<str id="char-exists-title">Membuat Karakter: Ralat!</str>
+				<str id="char-exists-body">Karakter Yang ingin Kamu Coba untuk Dibuat Sudah Ada, jika anda ingin menggantinya hapus karakternya dahulu!</str>
+			</group>
+		</group>
+	</group>
+ 
+	<group name="AlphabetEditor" prefix="editor.alphabet.">
+		<group name="AlphabetSelection" prefix="selection.">
+			<str id="acceptTypeface">Tekan TERIMA untuk edit typeface ini.</str>
+			<str id="newTypeface">Typeface baru</str>
+			<str id="newTypefaceDesc">Tekan TERIMA untuk membuat typeface ini.</str>
+			<str id="desc">Pilih typeface untuk diedit</str>
+			<str id="desc-folder">Pilih typeface untuk diedit dalam {0}</str>
+			<str id="acceptFolder">Tekan TERIMA untuk edit folder ini.</str>
+
+			<group name="Warnings" prefix="warnings.">
+				<str id="notImplemented-title">Typeface Baru: Fitur Belum di Implementasi!</str>
+				<str id="notImplemented-body">Fitur ini belum di implementasi. Tunggu update cne selanjutnya biar ini bisa jalan.\n\n\n- Codename Crew</str>
+			</group>
+		</group>
+
+		<group name="AlphabetEditor">
+			<group name="TopBar">
+				<str id="topBar.file">File</str>
+				<group name="FileMenu" prefix="file.">
+					<str id="new">Baru</str>
+					<str id="save">Simpan</str>
+					<str id="saveAs">Simpan Sebagai...</str>
+					<str id="exit">Keluar</str>
+				</group>
+
+				<str id="topBar.edit">Edit</str>
+				<group name="EditMenu" prefix="edit.">
+					<str id="undo">Undo</str>
+					<str id="redo">Redo</str>
+				</group>
+
+				<str id="topBar.glyph">Glyph</str>
+				<group name="GlyphMenu" prefix="glyph.">
+					<str id="newGlyph">Glyph Baru</str>
+					<str id="editGlyph">Edit Glyph</str>
+					<str id="deleteGlyph">Hapus Glyph</str>
+					<str id="deleteCurGlyph">Hapus Glyph Saat Ini</str>
+				</group>
+
+				<str id="topBar.offset">Offset</str>
+				<group name="OffsetsMenu" prefix="offset.">
+					<str id="moveLeft">Geser Kiri</str>
+					<str id="moveUp">Geser Atas</str>
+					<str id="moveDown">Geser Bawah</str>
+					<str id="moveRight">Geser Kanan</str>
+					<str id="moveExtraLeft">Geser Ekstra Kiri</str>
+					<str id="moveExtraUp">Geser Ekstra Atas</str>
+					<str id="moveExtraDown">Geser Ekstra Bawah</str>
+					<str id="moveExtraRight">Geser Ekstra Kanan</str>
+					<str id="clearOffsets">Bersihkan Offset</str>
+				</group>
+
+				<str id="topBar.view">Tampilan</str>
+				<group name="ViewMenu" prefix="view.">
+					<str id="zoomIn">Perbesar</str>
+					<str id="zoomOut">Perkecil</str>
+					<str id="resetZoom">Atur Ulang Zoom</str>
+				</group>
+			</group>
+		</group>
+	</group>
+
+	<group name="StageEditor">
+		<group name="StageSelection" prefix="stageSelection.">
+			<str id="desc">Pilih latar diedit. Hanya latar HSCRIPT yang tidak support.</str>
+			<str id="acceptStage">Tekan TERIMA untuk mengedit latar ini.</str>
+			<str id="newStage">Latar Baru</str>
+			<str id="acceptNewStage">Tekan TERIMA untuk membuat latar baru.</str>
+			<str id="acceptFolder">Tekan TERIMA untuk mengedit folder ini.</str>
+			<str id="desc-folder">Pilih latar yang ingin diedit dalam {0}</str>
+		</group>
+
+		<group name="StageEditor" prefix="stageEditor.">
+			<group name="TopBar">
+				<str id="topBar.file">File</str>
+				<group name="FileMenu" prefix="file.">
+					<str id="save">Simpan</str>
+					<str id="saveAs">Simpan Sebagai...</str>
+					<str id="exit">Keluar</str>
+				</group>
+
+				<str id="topBar.edit">Edit</str>
+				<group name="EditMenu" prefix="edit.">
+					<str id="undo">Undo</str>
+					<str id="redo">Redo</str>
+					<str id="editStageInfo">Edit Info Latar</str>
+				</group>
+
+				<str id="topBar.select">Seleksi</str>
+				<group name="SelectionMenu" prefix="select.">
+					<str id="all">Pilih Semua</str>
+					<str id="deselect">Batal Pilih</str>
+					<str id="inverse">Balik Seleksi</str>
+				</group>
+
+				<str id="topBar.view">Tampilan</str>
+				<group name="ViewMenu" prefix="view.">
+					<str id="zoomIn">Perbesar</str>
+					<str id="zoomOut">Perkecil</str>
+					<str id="zoomReset">Atur Ulang Zoom</str>
+					<str id="focusDad">Fokus Dad</str>
+					<str id="focusGF">Fokus GF</str>
+					<str id="focusBF">Fokus BF</str>
+				</group>
+
+				<str id="topBar.editor">Editor</str>
+				<group name="EditorMenu" prefix="editor.">
+					<str id="showCharacters">Tampilkan Karakter</str>
+				</group>
+
+				<group name="StageSpriteScreen" prefix="stageSpriteScreen.">
+					<str id="win-title">Edit sprite latar</str>
+					<str id="stageImageFile">File Gambar Latar $* Dibutuhkan$</str>
+				</group>
+			</group>
+		</group>
+
+		<group name="StageCreationScreen" prefix="stageCreationScreen.">
+			<str id="win-title">Membuat Latar Baru</str>
+			<str id="title">Info Latar</str>
+			<str id="stageName">Nama Latar</str>
+			<str id="stagePath">Lokasi Latar</str>
+
+			<group name="Warnings" prefix="warnings.">
+				<str id="stage-exists-title">Membuat Latar: Ralat!</str>
+				<str id="stage-exists-body">Latar Yang ingin Kamu Coba untuk Dibuat Sudah Ada, jika anda ingin menggantinya hapus latarnya dahulu!</str>
+			</group>
+		</group>
+
+		<group name="StageInfoScreen" prefix="stageInfoScreen.">
+			<str id="win-title">Mengedit Informasi Latar "{0}"</str>
+			<str id="title">Info Latar</str>
+			<str id="stageName">Nama Latar</str>
+			<str id="spritePath">Lokasi Latar\n(Butuh Refresh)</str>
+			<str id="startCamPos">Posisi Awal Kamera (X, Y)</str>
+			<str id="zoom">Zoom</str>
+			<str id="customAttributes">Attribut Kustom</str>
+		</group>
+
+		<group name="StageElementEditScreen" prefix="stageElementEditScreen.">
+			<str id="win-character-title">Mengedit Karakter "{0}"</str>
+			<str id="win-sprite-title">Mengedit Sprite "{0}"</str>
+			<str id="win-solid-title">Mengedit Kotak "{0}"</str>
+			<str id="win-title">Mengedit XML &lt;{0} /&gt;</str>
+
+			<str id="character-title">Data Karakter</str>
+			<str id="sprite-title">Data Sprite</str>
+			<str id="solid-title">Data Kotak</str>
+			<str id="title">Data XML</str>
+
+			<str id="elementName">Nama Elemen</str>
+			<str id="nameID">Nama Identitas</str>
+			<str id="imageFile">File Gambar (WIP: butuh reload)\nIn (${stage.spritesParentFolder})</str>
+			<str id="scroll">Gulir {0}</str>
+			<str id="scale">Skala {0}</str>
+			<str id="width">Lebar</str>
+			<str id="height">Tinggit</str>
+			<str id="camera">Kamera {0}</str>
+			<str id="spacing">Jarak (X, Y)</str>
+			<str id="skew">Miring {0}</str>
+			<str id="alpha">Alpha</str>
+			<str id="angle">Sudut</str>
+			<str id="zoomFactor">Faktor Zoom</str>
+			<str id="positionName">Nama Posisi</str>
+			<str id="flipX">Balik X</str>
+			<str id="antialiasing">Antialiasing</str>
+			<str id="highMemory">Memori Tinggi</str>
+			<str id="lowMemory">Memori Rendah</str>
+			<str id="attributes">Atribut</str>
+			<str id="transformPreview">Pratinjau Transformasi:</str>
+			<str id="animations">Daftaran Animasi</str>
+			<str id="color">Warna</str>
+
+			<str id="animType">Tipe Animasi</str>
+			<group name="AnimTypeDropdown" prefix="animType.">
+				<str id="none">NONE</str>
+				<str id="beat">BEAT</str>
+				<str id="loop">LOOP</str>
+			</group>
+			<str id="tipCustomProperties">Tip: Untuk akses properti kustom,\nTahan Shift ketika menekan edit</str>
+
+			<!-- Kalo ini dibiarin aja, anggap aja pernah pake photoshop -->
+			<str id="blendMode">Blend Mode</str>
+			<group name="BlendModeDropdown" prefix="blendMode.">
+				<str id="none">NONE</str>
+				<str id="add">ADD</str>
+				<str id="alpha">ALPHA</str>
+				<str id="darken">DARKEN</str>
+				<str id="difference">DIFFERENCE</str>
+				<str id="erase">ERASE</str>
+				<str id="hardlight">HARDLIGHT</str>
+				<str id="invert">INVERT</str>
+				<str id="layer">LAYER</str>
+				<str id="lighten">LIGHTEN</str>
+				<str id="multiply">MULTIPLY</str>
+				<str id="normal">NORMAL</str>
+				<str id="overlay">OVERLAY</str>
+				<str id="screen">SCREEN</str>
+				<str id="shader">SHADER</str>
+				<str id="subtract">SUBTRACT</str>
+				<str id="colordodge">COLORDODGE</str>
+				<str id="colorburn">COLORBURN</str>
+				<str id="softlight">SOFTLIGHT</str>
+				<str id="exclusion">EXCLUSION</str>
+				<str id="hue">HUE</str>
+				<str id="saturation">SATURATION</str>
+				<str id="color">COLOR</str>
+				<str id="luminosity">LUMINOSITY</str>
+			</group>
+
+			<str id="tipCustomProperties">Tip: Untuk akses properti kustom,\nTahan Shift ketika menekan edit</str>
+
+			<str id="defaultAnimPrefix">Nama awal pada animasi</str>
+		</group>
+
+		<group name="StageXMLEditScreen" prefix="stageXMLEditScreen.">
+			<str id="win-title">Mengedit {0} XML</str>
+			<str id="title">Data Xml</str>
+			<str id="attributes">Atribut</str>
+		</group>
+
+		<str id="stageCharacters.requiredPosition">Posisi karakter ini dibutuhkan di latar!</str>
+		<str id="stageCharacters.noDeleteGirlfriend">Kamu tidak bisa hapus Girlfriend</str>
+
+		<group name="StageElement" prefix="stageElement.">
+			<str id="scale">Skala: {0}, {1}</str>
+			<str id="scroll">Gulir: {0}, {1}</str>
+			<str id="unknown">Sebuah Elemen:\n{0}</str>
+		</group>
+
+		<group name="StageSprites" prefix="stageSprites.">
+			<str id="win-title">Sprite Latar</str>
+			<str id="sprite">Sprite</str>
+			<str id="box">Box</str>
+			<str id="character">Karakter</str>
+			<str id="warnings.not-implemented">Membuat box belum di implementasi!</str>
+		</group>
+
+		<group name="StageAnimEdit" prefix="stageSpriteAnimEditScreen.">
+			<str id="win-title">Mengedit "{0}" Anim</str>
+			<str id="anim-title">Data Anim</str>
+			<str id="label">Gunakan "Frame Labels"?</str>
+			<str id="offsets">Offset (X, Y)</str>
+			<str id="forcePlay">Paksa Putar?</str>
+		</group>
+	</group>
+
+	<!-- PlayTesting and SaveWarning are almost the same but with some small differences -->
+	<!-- PlayTesting allows color in the description by doing *hello* -->
+	<!-- SaveWarning doesn't allow color in the description -->
+	<group name="PlayTesting" prefix="playtesting.">
+		<str id="chartPlaytesting" notrim="true"> (Uji Coba Chart)</str>
+		<str id="exitGame">Keluar Game</str>
+		<str id="exitToMenu">Keluar ke Menu</str>
+		<str id="saveAndExitGame">Simpan &amp; Keluar Game</str>
+		<str id="saveAndExitToMenu">Simpan &amp; Keluar Ke Menu</str>
+		<str id="cancel">Batal</str>
+
+		<str id="warningTitle">BELUM DISIMPAN!</str>
+		<str id="warningDesc">Perubahan kamu akan *hilang* kalau kamu tidak menyimpannya. (Tidak dapat dipulihkan)\n\n\nApa kamu mau Batal?</str>
+	</group>
+
+	<group name="SaveWarning" prefix="saveWarning.">
+		<str id="warningTitle">Belum Disimpan!</str>
+		<str id="warningDesc">Perubahan kamu akan hilang kalau kamu tidak menyimpannya. (Tidak dapat dipulihkan)\n\n\nApa kamu mau Batal?</str>
+
+		<str id="exitGame">Keluar Game</str>
+		<str id="exitToMenu">Keluar ke Menu</str>
+		<str id="saveAndExitGame">Simpan &amp; Keluar Game</str>
+		<str id="saveAndExitToMenu">Simpan &amp; Keluar Ke Menu</str>
+		<str id="cancel">Batal</str>
+	</group>
+
+	<group name="ModConfigWarning" prefix="modConfigWarning.">
+		<str id="warningTitle">Konfigurasi folder mod tidak ditemukan!</str>
+		<str id="warningDesc">Mod kamu saat ini tidak memiliki file konfigurasi!\n\nMau dibuatkan secara otomatis?\n\n(PS: Jika ini bukan mod kamu mohon nonaktifkan Mode Developer untuk menghentikan popup ini.)</str>
+
+		<str id="createdTitle">Konfigurasi telah Dibuat!</str>
+		<str id="createdDesc">File konfigurasi mod kamu baru saja dibuat di {0}!</str>
+	</group>
+
+	<group name="ModAPIWarning" prefix="modApiWarning.">
+		<str id="warningTitle">Versi API Lama! (v{0} &lt; v{1})</str>
+		<str id="warningDesc">Mod kamu saat ini menggunakan konfigurasi dengan versi API yang lama! Ini AKAN menyebabkan masalah kompatibilitas!\n\tDisarankan agar anda melakukan perubahan pada mod dan konfigurasi ini yang menyesuaikan versi baru atau memperbarui mod ini.\n\t tetapi jika melanjutkan mod ini akan berjalan kompatibel sebaik mungkin.</str>
+	</group>
+</language>

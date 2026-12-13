@@ -26,7 +26,7 @@
 		<str id="foundAtlas">{0} Spritemap Found</str>
 		<str id="foundAtlasplural">{0} Spritemaps Found</str>
 
-		<str id="fileAlreadyExists">The following files alreadly exist: \n\n{0}\n\nIMPORTANT: OVERRIDING CAN NOT BE UNDONE!</str>
+		<str id="fileAlreadyExists">The following files already exist: \n\n{0}\n\nIMPORTANT: OVERRIDING CAN NOT BE UNDONE!</str>
 		<str id="override">Override Files</str>
 		<str id="useExisting">Use Existing</str>
 	</group>
