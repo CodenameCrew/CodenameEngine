@@ -119,29 +119,9 @@ class ModchartDrawing {
 		getModel(queue).buildFromQueue(queue);
 	}
 	function drawSustain(sustain:Note, strum:Strum, speed:Float, index:Int) {
-		var dist = (sustain.strumTime - Conductor.songPosition) * 0.45 * speed + sustain.height * 0.5; // add height here so we can subtract height to distance and call the setter
+		var dist = (sustain.strumTime - Conductor.songPosition) * 0.45 * speed;
 		var div = 1 / holdSubdivisions;
 
-		// hopefully these inlines make things less messy.....
-		inline function makePoint(queue:QueuedDraw, heightOffset:Float, calculateAngle:Bool, lastX:Float, lastY:Float) {
-			queue.reset(dist, parent.curLane, index, strumLines.members[index], sustain);
-			queue.offsetOriginalDistance(heightOffset - (sustain.height + sustain.gapFix) * 0.5);
-			queue.speed = speed;
-			queue.note = sustain;
-			if (parent.downscroll)
-				queue.yMult *= -1;
-
-			for (mod in parent.allMods) {
-				if (mod.active[index])
-					mod.edit(queue);
-			}
-			queue.position.z += 1;
-
-			if (!calculateAngle)
-				return 0.0;
-
-			return Math.atan2(queue.position.y - lastY, queue.position.x - lastX) * FlxAngle.TO_DEG + (queue.yMult < 0 ? 90 : -90);
-		}
 		inline function swapQueues() {
 			var ogLower = lowerHoldQueue;
 			lowerHoldQueue = upperHoldQueue;
@@ -152,15 +132,14 @@ class ModchartDrawing {
 			return FlxMath.lerp(CoolUtil.getClosestAngle(lowerHoldAngle, upperHoldAngle), lowerHoldAngle, 0.5);
 		
 		var reuseQueue = sustain.prevNote != null && sustain.prevNote.isSustainNote && sustain.prevNote.exists;
-		var startIndexFloat = holdSubdivisions * Math.max(sustain.__lastSustainClipT, 0);
-		var startIndex = Math.floor(startIndexFloat);
+		var startIndex = Math.floor(holdSubdivisions * Math.max(sustain.__lastSustainClipT, 0));
 		if (reuseQueue) {
 			upperHoldQueue.object = sustain;
 			upperHoldQueue.note = sustain;
 			@:privateAccess upperHoldQueue.frame = sustain._frame;
 		} else
-			upperHoldAngle = makePoint(upperHoldQueue, sustain.height * Math.max(sustain.__lastSustainClipT, 0), false, 0, 0);
-		lowerHoldAngle = makePoint(lowerHoldQueue, (sustain.height + sustain.gapFix) * div * (startIndex + 1), true, upperHoldQueue.position.x, upperHoldQueue.position.y);
+			upperHoldAngle = calcHoldPoint(false, sustain.height * Math.max(sustain.__lastSustainClipT, 0), index, dist, speed, sustain);
+		lowerHoldAngle = calcHoldPoint(true, (sustain.height + sustain.gapFix) * div * (startIndex + 1), index, dist, speed, sustain);
 
 		var model = getModel(upperHoldQueue);
 		if (startIndex < holdSubdivisions) {
@@ -170,13 +149,14 @@ class ModchartDrawing {
 				upperHoldQueue.frame.frame.y,
 				false
 			);
-		}
+		} else
+			swapQueues();
 
 		for (i in startIndex...holdSubdivisions) {
 			swapQueues();
 			var prepNextQueue = i != holdSubdivisions - 1;
 			if (prepNextQueue)
-				lowerHoldAngle = makePoint(lowerHoldQueue, (sustain.height + sustain.gapFix) * div * (i + 2), true, upperHoldQueue.position.x, upperHoldQueue.position.y);
+				lowerHoldAngle = calcHoldPoint(true, (sustain.height + sustain.gapFix) * div * (i + 2), index, dist, speed, sustain);
 
 			model.lineFromQueue(
 				upperHoldQueue,
@@ -185,6 +165,29 @@ class ModchartDrawing {
 				true
 			);
 		}
+	}
+
+	function calcHoldPoint(forLower:Bool, heightOffset:Float, field:Int, baseDist:Float, baseSpeed:Float, hold:Note) {
+		baseDist += hold.height * 0.5; // add height here so we can subtract height to distance and call the setter
+
+		final queue = forLower ? lowerHoldQueue : upperHoldQueue;
+		queue.reset(baseDist, parent.curLane, field, strumLines.members[field], hold);
+		queue.offsetOriginalDistance(heightOffset - (hold.height + hold.gapFix) * 0.5);
+		queue.speed = baseSpeed;
+		queue.note = hold;
+		if (parent.downscroll)
+			queue.yMult *= -1;
+
+		for (mod in parent.allMods) {
+			if (mod.active[field])
+				mod.edit(queue);
+		}
+		queue.position.z += 1;
+
+		if (!forLower)
+			return 0.0;
+
+		return Math.atan2(queue.position.y - upperHoldQueue.position.y, queue.position.x - upperHoldQueue.position.x) * FlxAngle.TO_DEG + (queue.yMult < 0 ? 90 : -90);
 	}
 
 	function getModel(queue:QueuedDraw) {
