@@ -157,6 +157,7 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 			moves = true;
 	}
 
+	private var countedBeat:Int; // DEPRECATED!!!
 	public function beatHit(curBeat:Int)
 	{
 		if(!animEnabled) return;
