@@ -164,6 +164,7 @@ class CharterStrumline extends UISprite {
 			vocals.alive = vocals.exists = true;
 		}
 		if (asset != null) {
+			asset.volume = PlayState.SONG.meta.volume;
 			vocals.reset();
 			vocals.loadEmbedded(asset);
 			hasVocals = true;

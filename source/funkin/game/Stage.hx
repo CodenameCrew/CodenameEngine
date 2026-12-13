@@ -75,7 +75,8 @@ class Stage extends FlxBasic implements IBeatReceiver {
 	public function loadXml(xml:Access, forceLoadAll:Bool = false) {
 		if (PlayState.instance == state) {
 			stageScript = Script.create(Paths.script('data/stages/$stageFile'));
-			PlayState.instance.scripts.add(stageScript);
+			if (!(stageScript is DummyScript))
+				PlayState.instance.scripts.add(stageScript);
 			stageScript.load();
 		}
 
@@ -520,6 +521,18 @@ class StageCharPos extends FlxObject {
 			}
 		}
 		oldInfo = null;
+	}
+
+	public function resetCharacter(char:Character) {
+		char.scrollFactor.set(1, 1);
+		if (!Std.isOfType(FlxG.state, CharacterEditor)) {
+			char.scale.x = char.defaultScale;
+			char.scale.y = char.defaultScale;
+		}
+		char.cameraOffset -= FlxPoint.weak(camxoffset, camyoffset);
+		char.skew.set();
+		char.angle = 0;
+		char.alpha = char.zoomFactor = 1;
 	}
 }
 typedef StageCharPosInfo = {

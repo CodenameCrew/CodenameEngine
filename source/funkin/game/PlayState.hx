@@ -21,6 +21,7 @@ import funkin.backend.scripting.DummyScript;
 import funkin.backend.scripting.Script;
 import funkin.backend.scripting.ScriptPack;
 import funkin.backend.scripting.events.*;
+import hscript.utils.UnsafeReflect;
 import funkin.backend.scripting.events.gameplay.*;
 import funkin.backend.scripting.events.note.*;
 import funkin.backend.scripting.events.character.CharacterChangeEvent;
@@ -808,8 +809,8 @@ class PlayState extends MusicBeatState
 		for(content in Paths.getFolderContent('images/game/score/', true, BOTH))
 			graphicCache.cache(Paths.getPath(content));
 
-		for (i in 1...4) {
-			FlxSoundData.fromAssetKey(Paths.sound('missnote' + Std.string(i)), false);
+		for (i in Flags.DEFAULT_MISS_SOUNDS) {
+			FlxSoundData.fromAssetKey(Paths.sound(i), false);
 		}
 		#end
 
@@ -1106,41 +1107,17 @@ class PlayState extends MusicBeatState
 			introSprites[swagCounter],
 			0.6, true, null, null, null));
 
-		var sprite:FlxSprite = null;
-		var sound:FlxSound = null;
-		var tween:FlxTween = null;
+		var countdown:Countdown = new Countdown({
+			event: event,
+			enabled: true,
+			playSound: true,
+			animationPreset: DEFAULT,
+			duration: (Conductor.crochet / 1000),
+			speed: 1.0
+		});
+		countdown.scrollFactor.set();
 
-		if (!event.cancelled) {
-			if (event.spritePath != null) {
-				var spr = event.spritePath;
-				if (!Assets.exists(spr)) spr = Paths.image(spr);
-
-				sprite = new FunkinSprite().loadAnimatedGraphic(spr);
-				sprite.scrollFactor.set();
-				sprite.scale.set(event.scale, event.scale);
-				sprite.updateHitbox();
-				sprite.screenCenter();
-				sprite.antialiasing = event.antialiasing;
-				add(sprite);
-				tween = FlxTween.tween(sprite, {y: sprite.y + 100, alpha: 0}, Conductor.crochet / 1000, {
-					ease: FlxEase.cubeInOut,
-					onComplete: function(twn:FlxTween)
-					{
-						sprite.destroy();
-						remove(sprite, true);
-					}
-				});
-			}
-			if (event.soundPath != null) {
-				var sfx = event.soundPath;
-				if (!Assets.exists(sfx)) sfx = Paths.sound(sfx);
-				sound = FlxG.sound.play(sfx, event.volume);
-			}
-		}
-		event.sprite = sprite;
-		event.sound = sound;
-		event.spriteTween = tween;
-		event.cancelled = false;
+		add(countdown);
 
 		gameAndCharsEvent("onPostCountdown", event);
 	}
@@ -1230,10 +1207,14 @@ class PlayState extends MusicBeatState
 		curSongID = curSong.replace(" ", "-");
 
 		FlxG.sound.setMusic(inst = FlxG.sound.load(Paths.inst(SONG.meta.name, difficulty, SONG.meta.instSuffix)));
+		if (inst.data != null) inst.data.volume = SONG.meta.volume;
 
 		var vocalsPath = Paths.voices(SONG.meta.name, difficulty, SONG.meta.vocalsSuffix);
 		if (SONG.meta.needsVoices && Assets.exists(vocalsPath))
+		{
 			vocals = FlxG.sound.load(Options.streamedVocals ? vocalsPath : FlxSoundData.fromAssetKey(vocalsPath, false));
+			if (vocals.data != null) vocals.data.volume = SONG.meta.volume;
+		}
 		else
 		{
 			vocals = FlxG.sound.list.recycle(FlxSound);
@@ -1663,28 +1644,29 @@ class PlayState extends MusicBeatState
 	 * Returns the camera position of the specified strumline.
 	 * @param strumLine The strumline to get the camera position of.
 	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
-	 * @param ignoreInvisible Whenever invisible characters should be ignored.
-	 * @param ignoreInactive Whether inactive characters should be ignored.
+	 * @param skipInvisible Whenever invisible characters should be ignored.
+	 * @param skipInactive Whether inactive characters should be ignored.
 	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
 	**/
-	public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive:Bool = true, ?out:CamPosData = null):CamPosData {
-		return getCharactersCamPos(strumLines.members[strumLine].characters, pos, ignoreInvisible, ignoreInactive, out);
+	public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?skipInvisible:Bool = true, ?skipInactive:Bool = true, ?out:CamPosData = null):CamPosData {
+		return getCharactersCamPos(strumLines.members[strumLine].characters, pos, skipInvisible, skipInactive, out);
 	}
 
 	/**
 	 * Returns the camera position of the specified characters.
 	 * @param chars The characters to get the camera position of.
 	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
-	 * @param ignoreInvisible Whenever invisible characters should be ignored.
-	 * @param ignoreInactive Whether inactive characters should be ignored.
+	 * @param skipInvisible Whenever invisible characters should be ignored.
+	 * @param skipInactive Whether inactive characters should be ignored.
 	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
 	**/
-	public dynamic function getCharactersCamPos(chars:Array<Character>, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive:Bool = true, ?out:CamPosData = null):CamPosData {
+	public dynamic function getCharactersCamPos(chars:Array<Character>, ?pos:FlxPoint = null, ?skipInvisible:Bool = true, ?skipInactive:Bool = true, ?out:CamPosData = null):CamPosData {
 		if (pos == null) pos = FlxPoint.get();
 		var amount:Int = 0;
 		final cpos = FlxPoint.get();
 		for(c in chars) {
-			if (c == null || (ignoreInvisible && (c.alpha <= 0 || !c.visible || !c.exists)) || (ignoreInactive && !c.active)) continue;
+			if (c == null || (!skipInvisible && (c.alpha <= 0 || !c.visible || !c.exists)) || (!skipInactive && !c.active)) continue;
+
 			c.__getCameraPositionInto(cpos);
 			pos.x += cpos.x;
 			pos.y += cpos.y;
@@ -1728,7 +1710,7 @@ class PlayState extends MusicBeatState
 					if (pack.publicVariables.exists(event.params[0])) {
 						var func = pack.publicVariables.get(event.params[0]);
 						if (func != null && Reflect.isFunction(func))
-							Reflect.callMethod(null, func, args);
+							UnsafeReflect.callMethodSafe(null, func, args);
 					}
 				}
 
@@ -1736,7 +1718,7 @@ class PlayState extends MusicBeatState
 				if (Script.staticVariables.exists(event.params[0])) {
 					var func = Script.staticVariables.get(event.params[0]);
 					if (func != null && Reflect.isFunction(func))
-						Reflect.callMethod(null, func, args);
+						UnsafeReflect.callMethodSafe(null, func, args);
 				}
 			case "Camera Movement":
 				var tween = eventsTween.get("cameraMovement");
@@ -1859,7 +1841,9 @@ class PlayState extends MusicBeatState
 					var stagePos = stage.getCharPos(newChar, !event.params[7] ? strumLines.members[event.params[0]].data.position : null, !event.params[7]);
 					if (__chosenChar != null) {
 						__chosenChar.revive();
-						if (stagePos != null) stagePos.revertCharacter(__chosenChar);
+						if (stagePos != null) {
+							stagePos.resetCharacter(__chosenChar);
+						}
 					}
 					if (stagePos != null) stagePos.prepareCharacter(newChar, event.params[1]);
 					if(event.params[6]) newChar.shader = oldChar.shader;
@@ -2450,8 +2434,11 @@ class PlayState extends MusicBeatState
 	
 	public function addScript(file:String) {
 		var ext = Path.extension(file).toLowerCase();
-		if (Script.scriptExtensions.contains(ext))
-			scripts.add(Script.create(file));
+		if (Script.scriptExtensions.contains(ext)) {
+			var script = Script.create(file);
+			if (!Flags.DISPATCH_DUMMY_SCRIPT && script is DummyScript) return;
+			scripts.add(script);
+		}
 	}
 
 	// GETTERS & SETTERS

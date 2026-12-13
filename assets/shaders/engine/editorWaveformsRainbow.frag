@@ -24,19 +24,22 @@ uniform ivec2 waveformSize;
 uniform bool lowDetail;
 
 uniform float time;
+uniform float volume;
 
-float getAmplitude(vec2 pixel) {
-	float pixelID = floor((pixel.y+pixelOffset)/3.0);
+float getAmplitude(float x) {
+	#if (defined(GL_ES) || __VERSION__ < 130)
+	float pixelID = floor(x / 3.0);
+	vec4 pixel = texture2D(waveformTexture, vec2(mod(pixelID, waveformSize.x) + 0.5, floor(pixelID / waveformSize.x) + 0.5) / waveformSize);
 
-	// TODO: INVESTIGATE THE 1.+ AND WHY IT WORKS (SRSLY I GOT NO CLUE) -lunar
-	vec2 wavePixel = vec2(mod(pixelID,waveformSize.x), 1.0+floor(pixelID/waveformSize.x));
-	vec4 waveData = texture2D(waveformTexture, wavePixel / waveformSize);
-
-	int id = int(mod(wavePixel.x, 3.0));
-	if(id == 0) return waveData.r;
-	if(id == 1) return waveData.g;
-	if(id == 2) return waveData.b;
-	return 0.0;
+	float channel = x - pixelID * 3.0;
+	if (channel < 1.0) return pixel.r * volume;
+	else if (channel < 2.0) return pixel.g * volume;
+	else return pixel.b * volume;
+	#else
+	int i = int(x);
+	int pixelID = i / 3;
+	return texelFetch(waveformTexture, ivec2(mod(pixelID, waveformSize.x), pixelID / waveformSize.x), 0)[i - pixelID * 3] * volume;
+	#endif
 }
 
 float getAmpWidth(float amplitude) {
@@ -55,7 +58,7 @@ float getHightlight(float ampwidth) {
 }
 
 void outlineWaveform(vec2 pixel, vec2 offset) {
-	float amplitude = getAmplitude(pixel - offset);
+	float amplitude = getAmplitude(pixel.y - offset.y);
 	float ampwidth = (1.0-amplitude) * textureRes.x;
 
 	if (!inWaveForm(pixel, ampwidth))
@@ -65,7 +68,9 @@ void outlineWaveform(vec2 pixel, vec2 offset) {
 void main()
 {
 	vec2 pixel = openfl_TextureCoordv * textureRes;
-	float amplitude = getAmplitude(pixel);
+	pixel.y += pixelOffset;
+
+	float amplitude = getAmplitude(pixel.y);
 	float ampwidth = getAmpWidth(amplitude);
 
 	gl_FragColor = vec4(vec3(0.0), .1);

@@ -636,12 +636,14 @@ class Charter extends UIState {
 
 		var data = FlxSoundData.fromAssetKey(Paths.inst(__song, __diff, PlayState.SONG.meta.instSuffix), false);
 		if (data.isStreamable) data.buffer.load();
+		data.volume = PlayState.SONG.meta.volume;
 
 		FlxG.sound.setMusic(FlxG.sound.load(data));
 
 		if (Assets.exists(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix))) {
 			data = FlxSoundData.fromAssetKey(Paths.voices(__song, __diff, PlayState.SONG.meta.vocalsSuffix), false);
 			if (data.isStreamable) data.buffer.load();
+			data.volume = PlayState.SONG.meta.volume;
 
 			vocals = FlxG.sound.load(data);
 		}
@@ -1471,8 +1473,9 @@ class Charter extends UIState {
 	public override function update(elapsed:Float) {
 		if (Options.charterRainbowWaveforms) {
 			__timer += elapsed/8;
-			for (shader in waveformHandler.waveShaders)
-				shader.data.time.value = [__timer];
+			for (shader in waveformHandler.waveShaders) {
+				shader.data.time.value[0] = __timer;
+			}
 		}
 
 		updateNoteLogic(elapsed);
@@ -2390,6 +2393,18 @@ class Charter extends UIState {
 		selection = cast notesGroup.members.copy();
 	}
 
+	function _note_selectallsustain(_) {
+		Charter.selection = [for (note in notesGroup.members)
+			if (note.susLength > 0) note
+		];
+	}
+
+	function _note_selectallnonsustain(_) {
+		Charter.selection = [for (note in notesGroup.members)
+			if (note.susLength == 0) note
+		];
+	}
+
 	function _note_selectmeasure(_) {
 		selection = [for (note in notesGroup.members)
 			if (note.step > Conductor.curMeasure*Conductor.getMeasureLength() && note.step < (Conductor.curMeasure+1)*Conductor.getMeasureLength()) note
@@ -2461,6 +2476,16 @@ class Charter extends UIState {
 				label: translate("note.selectAll"),
 				keybind: [CONTROL, A],
 				onSelect: _note_selectall
+			},
+			{
+				label: translate("note.selectAllSustain"),
+				keybind: [CONTROL, SHIFT, E],
+				onSelect: _note_selectallsustain
+			},
+			{
+				label: translate("note.selectAllNonSustain"),
+				keybind: [CONTROL, SHIFT, Q],
+				onSelect: _note_selectallnonsustain
 			},
 			{
 				label: translate("note.selectMeasure"),
