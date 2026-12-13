@@ -207,7 +207,7 @@ class ModchartModel extends FoxModel {
 			final vert = vertices[i];
 
 			vert.x *= queue.scale.x;
-			//ModchartManager.rotateVec(vert, queue.rotation.x, queue.rotation.y, queue.rotation.z + rotation);
+			ModchartManager.rotateVec(vert, queue.rotation.x, queue.rotation.y, queue.rotation.z + rotation);
 			vert.addToOutput(queue.position, vert);
 			manager.editVertex(vert, queue);
 
