@@ -220,6 +220,8 @@ class ModchartDrawing {
 		if (parent._cameras != null)
 			FlxCamera._defaultCameras = parent._cameras;
 
+		var cacheActive = parent.runNodes();
+
 		for (i in 0...strumLines.members.length) {
 			var field = strumLines.members[i];
 			if (!field.visible)
@@ -236,6 +238,9 @@ class ModchartDrawing {
 
 			FlxCamera._defaultCameras = oldDefaultCams;
 		}
+
+		if (cacheActive)
+			parent.transferCacheValues(parent.cache, parent.storage);
 
 		FlxCamera._defaultCameras = oldDefaultCams;
 	}

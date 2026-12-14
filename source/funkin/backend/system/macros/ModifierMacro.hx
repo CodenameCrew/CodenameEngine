@@ -72,10 +72,9 @@ class ModifierMacro {
 			kind: FFun({
 				args: [],
 				expr: macro {
-					for (map in parent.storage) {
-						for (name => val in defaults)
-							map.set(name, val);
-					}
+					for (name => val in defaults)
+						parent.registerModifier(name, val);
+					
 					var aliases:Map<String, String> = $v{aliases};
 					for (alias => name in aliases)
 						parent.aliases.set(alias.toLowerCase(), name.toLowerCase());

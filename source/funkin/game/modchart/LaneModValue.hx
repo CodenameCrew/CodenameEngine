@@ -33,15 +33,10 @@ class LaneModValue {
 
 	public function ready(parent:BaseModifier) {
 		this.parent = parent;
-		for (i in 0...manager.storage.length) {
-			final map = manager.storage[i];
-
-			if (!ignoreBase)
-				map.set(prefix + suffix, def);
-
-			for (i in 0...manager.laneCount)
-				map.set(prefix + i + suffix, def);
-		}
+		if (!ignoreBase)
+			manager.registerModifier(prefix + suffix, def);
+		for (i in 0...manager.laneCount)
+			manager.registerModifier(prefix + i + suffix, def);
 
 		if (aliases != null) {
 			for (alias in aliases) {

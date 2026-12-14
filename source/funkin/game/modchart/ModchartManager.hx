@@ -8,6 +8,16 @@ import openfl.geom.Vector3D;
 import funkin.game.modchart.drawing.QueuedDraw;
 import funkin.game.modchart.drawing.ModchartDrawing;
 
+typedef NodeFunc = (values:Array<Float>, Int) -> Array<Float>; // otherwise it dont look pretty
+@:structInit class ModchartNode {
+	public var inputs:Array<String>;
+	public var outputs:Array<String>;
+	public var references:Array<BaseModifier>;
+
+	public var func:NodeFunc;
+	public var alwaysRun:Bool;
+}
+
 // DOCUMENTATION PENDING
 class ModchartManager extends FoxScene {
 	public static var references:Map<String, Class<BaseModifier>>;
@@ -16,6 +26,12 @@ class ModchartManager extends FoxScene {
 
 	public var madeRef:Map<String, Bool> = [];
 	public var allMods:Array<BaseModifier> = [];
+	public var nodes:Array<ModchartNode> = [];
+	var auxDefaults:Map<String, Float> = [];
+	
+	public var cacheActive:Bool = false;
+	public var cache:Array<Map<String, Float>> = [];
+	var cacheKeys:Array<String> = [];
 
 	public var curField:Int = 0;
 	public var curLane:Int = 0;
@@ -35,6 +51,7 @@ class ModchartManager extends FoxScene {
 		drawer = new ModchartDrawing(this, strumLines);
 		for (field in strumLines.members) {
 			storage.push([]);
+			cache.push([]);
 			laneCount = MathUtil.maxInt(laneCount, field.members.length, field.data.keyCount);
 		}
 	}
@@ -49,10 +66,10 @@ class ModchartManager extends FoxScene {
 
 		return target == null ? 0 : storage[field].get(target);
 	}
-	public function setNow(name:String, value:Float, ?field:Int = -1) {
+	public function set(name:String, value:Float, ?field:Int = -1) {
 		if (field < 0) {
 			for (i in 0...storage.length)
-				setNow(name, value, i);
+				set(name, value, i);
 			return;
 		}
 
@@ -65,6 +82,56 @@ class ModchartManager extends FoxScene {
 	function setUnsafe(name:String, value:Float, field:Int) {
 		storage[field].set(name, value);
 		updateActive(field);
+	}
+
+	public function makeAux(name:String, ?defValue:Float = 0.0) {
+		registerModifier(name, defValue);
+		auxDefaults.set(name, defValue);
+	}
+	public function makeNode(inputs:Array<String>, func:NodeFunc, ?outputs:Array<String>, ?alwaysRun:Bool = false) {
+		var failedInputs:Array<String> = [];
+		var failedOutputs:Array<String> = [];
+		var references:Array<BaseModifier> = [];
+
+		for (input in inputs) {
+			tryReference(input);
+			if (!storage[0].exists(input))
+				failedInputs.push(input);
+		}
+		for (output in outputs) {
+			tryReference(output);
+			if (!storage[0].exists(output))
+				failedOutputs.push(output);
+			else if (madeRef[output]) {
+				var hasInstance = false;
+				for (ref in references) {
+					if (Std.isOfType(ref, ModchartManager.references[output])) {
+						hasInstance = true;
+						break;
+					}
+				}
+
+				if (!hasInstance)
+					references.push(getInstance(ModchartManager.references[output]));
+			}
+		}
+
+		if (failedInputs.length > 0 || failedOutputs.length > 0) {
+			var str = failedInputs.length > 0 ? "Failed Inputs: " + Std.string(failedInputs) : "";
+			if (failedOutputs.length > 0)
+				str += (failedInputs.length > 0 ? " & Failed Outputs: " : "Failed Outputs: ") + Std.string(failedOutputs);
+
+			Logs.error('Node($inputs -> $outputs) cannot be created: ' + str);
+			return;
+		}
+
+		nodes.push({
+			inputs: inputs,
+			func: func,
+			outputs: outputs,
+			references: references,
+			alwaysRun: alwaysRun
+		});
 	}
 
 	public function createCamera(fov:Float, ?autoAdd:Bool = true) {
@@ -133,6 +200,18 @@ class ModchartManager extends FoxScene {
 		return mod;
 	}
 
+	public function registerModifier(name:String, defValue:Float) {
+		cacheKeys.push(name);
+		for (map in storage)
+			map.set(name, defValue);
+	}
+	public function transferCacheValues(from:Array<Map<String, Float>>, to:Array<Map<String, Float>>) {
+		for (key in cacheKeys) {
+			for (i in 0...from.length)
+				to[i].set(key, from[i].get(key));
+		}
+	}
+
 	public function updateActive(field:Int) {
 		if (field < 0) {
 			for (i in 0...storage.length)
@@ -148,6 +227,40 @@ class ModchartManager extends FoxScene {
 			if (mod.active[queue.fieldIndex] && mod.willEditVertex())
 				mod.editVertex(vertex, queue);
 		}
+	}
+
+	public function runNodes() {
+		if (nodes.length <= 0)
+			return false;
+
+		transferCacheValues(storage, cache);
+
+		for (node in nodes) {
+			for (i in 0...storage.length) {
+				var inputs = [];
+				var canRun = node.alwaysRun;
+
+				for (input in node.inputs) {
+					var value = storage[i].get(input);
+					canRun = canRun || value != auxDefaults.get(input);
+					inputs.push(value);
+				}
+
+				if (!canRun)
+					continue;
+
+				var outputs = node.func(inputs, i);
+				if (node.outputs == null || outputs == null)
+					continue;
+
+				for (o in 0...FlxMath.minInt(outputs.length, node.outputs.length))
+					storage[i].set(node.outputs[o], outputs[o]);
+				for (ref in node.references)
+					ref.active[i] = ref.isActive(i);
+			}
+		}
+
+		return true;
 	}
 
 	// leave it here for now
