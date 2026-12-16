@@ -64,18 +64,14 @@ class MainState extends FlxState {
 		// handing if the loading mod (before it's properly loaded) is a compressed mod
 		// we just need to use `Paths.assetsTree.hasCompressedLibrary` to complete valid checks for actual loaded compressed mods
 		var isZipMod = false;
-		
-		// If we know it's a compressed mod, then we can check if it's using the `cnemod` folder path.
-		// All it is really is a folder with the mod's name, then a compressed file called "cnemod.[zip|7z|rar|etc]"
-		var isCneMod = false;
 
 		// We are doing it like this because think about it: it's 1 for loop lol
 		// We just need to know if any of these values is true, so if only one is true and we are not close to being done in the loop, that's fine.
-		// 
 		for (ext in Flags.ALLOWED_ZIP_EXTENSIONS) {
-			if (FileSystem.exists(quick_modsPath+"."+ext)) isZipMod = true;
-			if (FileSystem.exists(quick_modsPath+"/cnemod."+ext)) isCneMod = true;
-			if (isZipMod && isCneMod) break;
+			if (FileSystem.exists(quick_modsPath+"."+ext)) {
+				isZipMod = true;
+				break;
+			}
 		}
 		
 		// We get the addons folder from relative space (`./`) and then our mod's addons.
@@ -120,13 +116,8 @@ class MainState extends FlxState {
 		for (addon in _lowPriorityAddons)
 			loadLib(addon.path, ltrim(addon.name, "[LOW]"));
 		
-		if (ModsFolder.currentModFolder != null) {
-			// isCneMod is a guarentee to be a zip mod because we just checked for it, so this will always load as a CompressedLibrary
-			if (isCneMod)
-				loadLib(quick_modsPath + "/cnemod", ModsFolder.currentModFolder);
-			else
-				loadLib(quick_modsPath, ModsFolder.currentModFolder);
-		}
+		if (ModsFolder.currentModFolder != null)
+			loadLib(quick_modsPath, ModsFolder.currentModFolder);
 
 		for (addon in _noPriorityAddons)
 			loadLib(addon.path, addon.name);
