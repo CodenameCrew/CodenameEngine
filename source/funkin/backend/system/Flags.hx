@@ -89,7 +89,7 @@ class Flags {
 	 */
 	public static var SOUND_EXTS:Array<String> = [#if web "mp3", "ogg", #else "ogg", "mp3", #end "flac", "opus", "wav"];
 	public static var VIDEO_EXTS:Array<String> = ["mp4", "webm", "mkv", "mov"]; // is there any more? // yes frakits
-	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg"]; // TODO: Add more after another lime rebases for SDLImage
+	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg", "bmp", "dib", "svg", "gif", "webp"];
 
 	// DEPRECATED (Remove these later probably 5 API VERSION)
 	@:lazy public static var SOUND_EXT:Null<String> = null;
@@ -173,6 +173,7 @@ class Flags {
 	public static var DEFAULT_NOTE_SCALE:Float = 0.7;
 	public static var DEFAULT_MODCHART_HOLD_SUBDIVISIONS:Int = 4;
 
+	public static var LEGACY_SUSTAIN_LENGTH:Null<Bool> = null;
 	public static var SUSTAINS_AS_ONE_NOTE:Null<Bool> = null;
 
 	public static var USE_LEGACY_CENTER_CAM:Null<Bool> = null;
@@ -385,6 +386,7 @@ class Flags {
 			#end
 		}
 
+		if (LEGACY_SUSTAIN_LENGTH == null) LEGACY_SUSTAIN_LENGTH = MOD_API_VERSION < 2;
 		if (USE_LEGACY_TIMING == null) USE_LEGACY_TIMING = MOD_API_VERSION < 2;
 		if (SUSTAINS_AS_ONE_NOTE == null) SUSTAINS_AS_ONE_NOTE = MOD_API_VERSION >= 2;
 		if (DEFAULT_SOUND_TIME_SCALED_PITCH == null) DEFAULT_SOUND_TIME_SCALED_PITCH = MOD_API_VERSION >= 2;

@@ -2393,6 +2393,18 @@ class Charter extends UIState {
 		selection = cast notesGroup.members.copy();
 	}
 
+	function _note_selectallsustain(_) {
+		Charter.selection = [for (note in notesGroup.members)
+			if (note.susLength > 0) note
+		];
+	}
+
+	function _note_selectallnonsustain(_) {
+		Charter.selection = [for (note in notesGroup.members)
+			if (note.susLength == 0) note
+		];
+	}
+
 	function _note_selectmeasure(_) {
 		selection = [for (note in notesGroup.members)
 			if (note.step > Conductor.curMeasure*Conductor.getMeasureLength() && note.step < (Conductor.curMeasure+1)*Conductor.getMeasureLength()) note
@@ -2464,6 +2476,16 @@ class Charter extends UIState {
 				label: translate("note.selectAll"),
 				keybind: [CONTROL, A],
 				onSelect: _note_selectall
+			},
+			{
+				label: translate("note.selectAllSustain"),
+				keybind: [CONTROL, SHIFT, E],
+				onSelect: _note_selectallsustain
+			},
+			{
+				label: translate("note.selectAllNonSustain"),
+				keybind: [CONTROL, SHIFT, Q],
+				onSelect: _note_selectallnonsustain
 			},
 			{
 				label: translate("note.selectMeasure"),
