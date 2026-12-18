@@ -44,7 +44,7 @@ class ModConfigWarning extends UIState {
 		flags.set("DISABLE_WARNING_SCREEN", true);
 		flags.newline();
 		flags.comment(" Some people might not translate their mods, but if you do then you may set this to false");
-		flags.set("DISABLE_LANGUAGE", true);
+		flags.set("DISABLE_LANGUAGES", true);
 		flags.newline();
 		
 		final discord = ini.addSection("Discord"); discord.comment(" This section applies the 'MOD_DISCORD_' prefix to the flags so you don\'t have to.",HASHTAG, true);
