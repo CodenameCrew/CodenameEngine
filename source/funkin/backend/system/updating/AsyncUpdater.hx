@@ -72,13 +72,19 @@ class AsyncUpdater {
 	public var executableReplaced:Bool = false;
 
 	// unused ig
-	public static var executableGitHubName(get, never):String;
+	public static var target(get, never):String;
 	public static function get_executableGitHubName():String {
 		var target:String = #if windows "windows.exe" #end
 							#if mac "mac" #end
 							#if linux "linux" #end;
-		return '${Flags.UPDATER_FILE_NAME}-$target';
+		#if HXCPP_ARM64 
+		return '$target-arm64';
+		#else
+		return target;
+		#end
 	}
+	public static var executableGitHubName(get, never):String;
+	public static function get_executableGitHubName():String { return '${Flags.UPDATER_FILE_NAME}-$target'; }
 
 	public var files_to_download:Array<UpdaterExport>;
 	public var release:GitHubRelease;
