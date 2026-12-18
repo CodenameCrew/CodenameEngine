@@ -48,7 +48,6 @@ class Options
 	public static var colorHealthBar:Bool = true;
 	public static var lowMemoryMode:Bool = false;
 	public static var devMode:Bool = false;
-	public static var betaUpdates:Bool = false;
 	public static var splashesEnabled:Bool = true;
 	public static var legacyMemoryCounter:Bool = false;
 	public static var legacyModMenuNames:Bool = false;
@@ -75,6 +74,12 @@ class Options
 	public static var allowConfigWarning:Bool = true;
 	public static var lastLoadedMod:String = null;
 	public static var disabledAddons:Array<String> = [];
+
+	/**
+	 * UPDATER SETTINGS
+	 */
+	public static var allowUpdates:Bool = true;
+	public static var allowReleaseCandidates:Bool = false;
 
 	/**
 	 * EDITORS SETTINGS
