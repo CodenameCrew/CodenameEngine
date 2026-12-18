@@ -44,7 +44,7 @@ jobs:
           path: artifacts/windows/executable
           allow_forks: false
 
-      - name: Download Mac OS Full Build
+      - name: Download Mac OS Universal Full Build
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: macos.yml
@@ -52,7 +52,7 @@ jobs:
           path: artifacts/macos/full_build
           allow_forks: false
 
-      - name: Download Mac OS Executable
+      - name: Download Mac OS Universal Executable
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: macos.yml
@@ -60,7 +60,7 @@ jobs:
           path: artifacts/macos/executable
           allow_forks: false
 
-      - name: Download Linux Full Build
+      - name: Download Linux x64 Full Build
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
@@ -68,12 +68,28 @@ jobs:
           path: artifacts/linux/full_build
           allow_forks: false
 
-      - name: Download Linux Executable
+      - name: Download Linux x64 Executable
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
           name: Codename Engine (Executable Only)
           path: artifacts/linux/executable
+          allow_forks: false
+
+      - name: Download Linux ARM64 Full Build
+        uses: dawidd6/action-download-artifact@v28
+        with:
+          workflow: linux.yml
+          name: Codename Engine-ARM64
+          path: artifacts/linux/full_build-arm64
+          allow_forks: false
+
+      - name: Download Linux ARM64 Executable
+        uses: dawidd6/action-download-artifact@v28
+        with:
+          workflow: linux.yml
+          name: Codename Engine-ARM64 (Executable Only)
+          path: artifacts/linux/executable-arm64
           allow_forks: false
 
       - name: Prepare artifacts
@@ -100,8 +116,12 @@ jobs:
 
           # Linux
           mv artifacts/linux/executable/CodenameEngine renamed/update-linux
+          mv artifacts/linux/executable-arm64/CodenameEngine renamed/update-linux-arm64
           cd artifacts/linux/full_build
           zip -r ../../../renamed/"Codename Engine-Linux.zip" *
+          cd -
+          cd artifacts/linux/full_build-arm64
+          zip -r ../../../renamed/"Codename Engine-Linux-ARM64.zip" *
           cd -
 
       - name: Find Base Release
@@ -196,7 +216,9 @@ jobs:
             renamed/Codename Engine-Mac.zip
             renamed/Codename Engine-Mac.tar.gz
             renamed/Codename Engine-Linux.zip
+            renamed/Codename Engine-Linux-ARM64.zip
             renamed/update-assets.zip
             renamed/update-windows.exe
             renamed/update-mac
             renamed/update-linux
+            renamed/update-linux-arm64

@@ -8,6 +8,7 @@ import funkin.menus.MainMenuState;
 import haxe.CallStack;
 import haxe.CallStack.StackItem;
 import haxe.Timer;
+import haxe.io.Path;
 import openfl.Lib;
 import openfl.display.Bitmap;
 import openfl.display.BitmapData;
@@ -27,6 +28,7 @@ import flixel.text.FlxText.FlxTextBorderStyle;
 import openfl.geom.ColorTransform;
 import openfl.ui.Keyboard;
 import openfl.geom.Rectangle;
+import openfl.desktop.Clipboard;
 
 /**
  * Keeps the game window open when something throws, and draws an in-game screen instead of the native crash dialog.
@@ -191,6 +193,26 @@ final class CrashHandler {
 		return Std.string(error);
 	}
 
+	static var __rawReport:String;
+
+	#if sys
+	public static function dumpToFile():String {
+		final now = Date.now();
+
+		final time = DateTools.format(now, "%Y-%m-%d_%H-%M-%S");
+		final path = Path.join(["crash-dumps", 'crash_$time.txt']);
+
+		final content = new StringBuf();
+		content.add('MOD: ${ModsFolder.currentModFolder}\n');
+		content.add('TIME: ${now}\n\n');
+		content.add('------------------\n\n');
+		content.add(__rawReport);
+		CoolUtil.safeSaveFile(path, content.toString());
+
+		return sys.FileSystem.fullPath(path);
+	}
+	#end
+
 	static function formatReport(message:String, stack:Array<StackItem>):String {
 		if (message == null || message.length == 0) message = "Unknown error";
 		message = message.split("\r\n").join("\n").split("\r").join("\n");
@@ -199,6 +221,7 @@ final class CrashHandler {
 		if (stack != null) for (item in stack) lines.push(formatItem(item));
 		var traceText = lines.length == 0 ? "(no stack trace was captured)" : lines.join("\n");
 		var report = 'ERROR\n$message\n\nSTACK\n$traceText';
+		__rawReport = report;
 		if (report.length > 8000) report = report.substr(0, 8000) + "\n...";
 		return report;
 	}
@@ -247,6 +270,10 @@ class CrashOverlay extends Sprite {
 	var info:Bitmap;
 	var quitButton:CrashButton;
 	var resetButton:CrashButton;
+	var copyButton:CrashButton;
+	#if sys
+	var dumpButton:CrashButton;
+	#end
 	var fullText:String;
 	var fieldWidth:Float = -1;
 	var fittedHeight:Float = -1;
@@ -315,6 +342,33 @@ class CrashOverlay extends Sprite {
 			CrashHandler.resetMod();
 		});
 
+		copyButton = new CrashButton("COPY LOGS", 0xFF1F6E3A, 0xFF3AB35F, () -> {
+			if (dismissing || elapsed < 0.45) return;
+
+			try {
+				@:privateAccess Clipboard.generalClipboard.setData(TEXT_FORMAT, CrashHandler.__rawReport);
+				copyButton.tempChange('COPIED!!', 1500);
+			} catch (err) {
+				Logs.trace('Could not save to clipboard: ${err}', ERROR, "CrashHandler");
+				copyButton.tempChange("FAILED", 1500);
+			}
+		});
+
+		#if sys
+		dumpButton = new CrashButton("DUMP LOGS", 0xFF5A1F6E, 0xFF9A3AB3, ()->{
+			if (dismissing || elapsed < 0.45) return;
+			try {
+				final path = CrashHandler.dumpToFile();
+				Logs.trace('Crash dump saved to: ${path}', SUCCESS, "CrashHandler");
+				dumpButton.label = "SAVED!!";
+				dumpButton.disabled = true;
+			} catch(err) {
+				Logs.trace('Could not dump crash logs: $err', ERROR, "CrashHandler");
+				dumpButton.tempChange('FAILED', 1500);
+			}
+		});
+		#end
+
 		addChild(background);
 		addChild(ghostCyan);
 		addChild(ghostRed);
@@ -324,6 +378,10 @@ class CrashOverlay extends Sprite {
 		addChild(info);
 		addChild(quitButton);
 		addChild(resetButton);
+		addChild(copyButton);
+		#if sys
+		addChild(dumpButton);
+		#end
 	}
 
 	function onAdded(_) {
@@ -393,7 +451,7 @@ class CrashOverlay extends Sprite {
                 label.destroy();
                 if (!tooTall || size <= 14) break;
                 size -= 2;
-        
+
 			}
 		} catch (err:Dynamic) {
 			trace('Could not draw crash text: $err');
@@ -484,15 +542,45 @@ class CrashOverlay extends Sprite {
             info.scrollRect = null;
         }
 
-		var buttonsY = info.y + (maxScroll > 0 ? viewHeight : info.height) + 24;
-		if (buttonsY + quitButton.height > h - 16) buttonsY = h - quitButton.height - 16;
+		#if REGION /** button positioning **/
+		final btns = [copyButton, resetButton, quitButton];
+		#if sys
+		btns.insert(1, dumpButton);
+		#end
 
-		var gap = 20.0;
-		var startX = (w - (quitButton.width + resetButton.width + gap)) / 2;
-		quitButton.x = startX;
-		resetButton.x = startX + quitButton.width + gap;
-		quitButton.y = resetButton.y = buttonsY;
-		quitButton.alpha = resetButton.alpha = ease;
+		final gap:Float = 20, margin:Float = 16;
+		final rowGap = quitButton.height + 10;
+
+		inline function __rowWidth(v:Int, offset:Int) {
+			var width = gap*(offset-1);
+			for(i in v...v+offset) { // couldn't i just use Lambda.fold here?
+				width += btns[i].width;
+			}
+			return width;
+		}
+
+		final cols = __rowWidth(0, btns.length) <= w - margin * 2 ? btns.length : 2;
+		final rowsIGuess = Math.ceil(btns.length / cols);
+
+		final textHeight = maxScroll > 0 ? viewHeight : info.height;
+		final startingY = FlxMath.bound(info.y+ textHeight + 24, null, h - margin -(rowsIGuess * rowGap - 10));
+
+		var x = 0.0;
+		for (i => btn in btns)
+		{
+			// yes
+			if ((i % cols) == 0)
+			{
+				final __width = __rowWidth(i, Std.int(Math.min(cols, btns.length - i)));
+				x = (w - __width) / 2;
+			}
+
+			btn.x = x;
+			btn.y = startingY + Std.int(i / cols) * rowGap;
+			btn.alpha = ease;
+			x += btn.width + gap;
+		}
+		#end
 	}
 
 	public function dispose() {
@@ -516,12 +604,24 @@ class CrashOverlay extends Sprite {
 class CrashButton extends Sprite {
 	static inline var PAD_X:Float = 18;
 	static inline var PAD_Y:Float = 10;
+	static inline var DISABLED_COLOR:Int = 0xFF3A3A3A;
 
 	var bg:Shape;
 	var baseColor:Int;
 	var hoverColor:Int;
 	var boxW:Float;
 	var boxH:Float;
+
+	var labelBitmap:Bitmap;
+
+	public var disabled(default, set):Bool = false;
+	@:noCompletion inline function set_disabled(v:Bool) {
+		disabled = v;
+		buttonMode = !v;
+		labelBitmap.alpha = v ? .45 : 1;
+		drawBg(v ? DISABLED_COLOR: baseColor);
+		return v;
+	}
 
 	public function new(text:String, baseColor:Int, hoverColor:Int, callback:Void->Void) {
 		super();
@@ -531,40 +631,72 @@ class CrashButton extends Sprite {
 		// 6 years in haxe and ive never ever dealt with this, EVER.
 		bg = new Shape();
 		addChild(bg);
+		labelBitmap = new Bitmap(null,null,false);
+		addChild(labelBitmap);
 
-		var labelField = new FlxText(0, 0, 0, text, 20);
-		labelField.setFormat(Paths.font("MPLUS1Code-Regular.ttf"), 20, 0xFFFFFFFF, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0xFF000000);
-		labelField.borderSize = 2;
-		labelField.antialiasing = false;
-
+		var labelField = bakeLabel(text);
 		boxW = labelField.width + PAD_X * 2;
 		boxH = labelField.height + PAD_Y * 2;
-
-		if (labelField.graphic != null && labelField.graphic.bitmap != null) {
-			var labelBitmap = new Bitmap(labelField.graphic.bitmap.clone());
-			labelBitmap.x = PAD_X;
-			labelBitmap.y = PAD_Y;
-			addChild(labelBitmap);
-		}
-		labelField.destroy();
-
+		if(labelField != null) labelField.dispose();
+		label = text;
 		drawBg(baseColor);
 
 		buttonMode = true;
 		mouseChildren = false;
 		addEventListener(MouseEvent.CLICK, function(e) {
 			e.stopImmediatePropagation();
-			callback();
+			if(!disabled) callback();
 		});
-		addEventListener(MouseEvent.MOUSE_OVER, (_) -> drawBg(hoverColor));
-		addEventListener(MouseEvent.MOUSE_OUT, (_) -> drawBg(baseColor));
+		addEventListener(MouseEvent.MOUSE_OVER, (_) -> if(!disabled) drawBg(hoverColor));
+		addEventListener(MouseEvent.MOUSE_OUT, (_) -> if(!disabled) drawBg(baseColor));
+	}
+
+	var tempTimer:Timer;
+	var oldLabel:String;
+	public function tempChange(text:String, ms:Int) {
+		if(tempTimer!=null) tempTimer.stop();
+		else oldLabel = label;
+
+		label = text;
+		tempTimer = Timer.delay(()->{
+			label = oldLabel;
+			tempTimer = null;
+		}, ms);
+	}
+
+	public var label(default, set):String;
+	@:noCompletion function set_label(v:String) {
+		final data = bakeLabel(v);
+		if (data == null) return label = v;
+		final prev = labelBitmap.bitmapData;
+		labelBitmap.bitmapData = data;
+		if (prev != null) prev.dispose(); // cleanup
+		labelBitmap.x = (boxW - data.width) / 2;
+		labelBitmap.y = (boxH - data.height) / 2;
+		return label = v; // so...
+	}
+
+	function bakeLabel(text:String) {
+		final field = new FlxText(0, 0, 0, text, 20);
+		field.setFormat(Paths.font("MPLUS1Code-Regular.ttf"), 20, 0xFFFFFFFF, FlxTextAlign.LEFT, FlxTextBorderStyle.OUTLINE, 0xFF000000);
+		field.borderSize = 2;
+		field.antialiasing = false;
+		field.drawFrame(true);
+
+		var res:BitmapData = null;
+		if(field.graphic != null && field.graphic.bitmap != null) {
+			res = field.graphic.bitmap.clone();
+		}
+		field.destroy();
+
+		return res;
 	}
 
 	function drawBg(color:Int) {
 		// tHIS fucking TOOK me 20 minutes, im sorry
 		bg.graphics.clear();
 		bg.graphics.beginFill(color, 0.85);
-		bg.graphics.lineStyle(2, 0xFFFFFFFF, 0.6);
+		bg.graphics.lineStyle(2, 0xFFFFFFFF, disabled ? .2 : 0.6);
 		bg.graphics.drawRoundRect(0, 0, boxW, boxH, 8);
 		bg.graphics.endFill();
 	}

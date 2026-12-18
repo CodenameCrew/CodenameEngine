@@ -138,14 +138,12 @@ class SystemInfo extends FramerateCategory {
 				var size = FlxG.bitmap.maxTextureSize;
 				gpuMaxSize = size+"x"+size;
 				#end
-
-				if(openfl.display3D.Context3D.__glMemoryTotalAvailable != -1) {
+				var lower = gpuName.toLowerCase();
+				if (lower.contains("llvmpipe") || lower.contains("softpipe") || lower.contains("swrast")) vRAM = "Software (RAM)";  // software renderers (cpu + system ram), mainly vms/containers with mesa  - Nex
+				else if (openfl.display3D.Context3D.__glMemoryTotalAvailable != -1) {
 					var vRAMBytes:Int = cast flixel.FlxG.stage.context3D.gl.getParameter(openfl.display3D.Context3D.__glMemoryTotalAvailable);
-					if (vRAMBytes == 1000 || vRAMBytes == 1 || vRAMBytes <= 0)
-						Logs.trace('Unable to grab GPU VRAM', ERROR, RED);
-					else {
-						vRAM = getSizeString(vRAMBytes / 1024);
-					}
+					if (vRAMBytes == 1000 || vRAMBytes == 1 || vRAMBytes <= 0) Logs.trace('Unable to grab GPU VRAM', ERROR, RED);
+					else vRAM = getSizeString(vRAMBytes / 1024);
 				}
 			} else
 				Logs.error('Unable to grab GPU Info');

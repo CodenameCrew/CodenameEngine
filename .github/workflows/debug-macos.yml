@@ -34,7 +34,7 @@ jobs:
       - name: Building the game
         run: |
           arch -x86_64 haxelib run lime rebuild mac -nocolor -debug
-          arch -x86_64 haxelib run lime build mac -DCOMPILE_EXPERIMENTAL -debug -nocffi
+          arch -x86_64 haxelib run lime build mac -DCOMPILE_EXPERIMENTAL -debug
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
@@ -94,7 +94,7 @@ jobs:
       - name: Building the game
         run: |
           haxelib run lime rebuild mac -nocolor -debug
-          haxelib run lime build mac -DCOMPILE_EXPERIMENTAL -debug -nocffi
+          haxelib run lime build mac -DCOMPILE_EXPERIMENTAL -debug
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
