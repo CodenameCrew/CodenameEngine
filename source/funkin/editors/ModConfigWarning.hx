@@ -2,6 +2,7 @@ package funkin.editors;
 
 import funkin.backend.assets.ModsFolderLibrary;
 import flixel.FlxState;
+import mini.Ini;
 
 class ModConfigWarning extends UIState {
 	public static var hadPopup:Bool = false;
@@ -10,43 +11,58 @@ class ModConfigWarning extends UIState {
 	var goToState:Class<FlxState>;
 	var useAPIWarning:Bool = false;
 
-	public static var defaultModConfigText = 
-'[Common] # This section applies the \'MOD_\' prefix to the flags so you don\'t have to.
-NAME="YOUR MOD NAME HERE"
-DESCRIPTION="YOUR MOD DESCRIPTION HERE"
-AUTHOR="YOU/YOUR TEAM HERE"
-VERSION="YOUR MOD\'S VERSION HERE"
+	@:isVar public static var defaultModConfigText(get, null):String;
+	@:noCompletion static function get_defaultModConfigText() {
+		if(defaultModConfigText == null) defaultModConfigText = Ini.stringify(makeDefaultModConfig(), true);
+		return defaultModConfigText;
+	}
 
-# This is used to check for version compatibility!
-# By default, the current API version is used.
-# Mods with a lower API version will need to get updated if needed!!!!!!!!!!!!!!
-API_VERSION=${Flags.CURRENT_API_VERSION}
+	public static function makeDefaultModConfig():Ini {
+		final ini = new Ini();
+		
+		final common = ini.addSection("Common"); common.comment(" This section applies the 'MOD_' prefix to the flags so you don\'t have to.", HASHTAG, true);
+		common.set("NAME", "YOUR MOD NAME HERE");
+		common.set("DESCRIPTION", "YOUR MOD DESCRIPTION HERE");
+		common.set("AUTHOR", "YOU/YOUR TEAM HERE");
+		common.set("VERSION", "YOUR MOD'S VERSION HERE");
+		common.newline();
+		common.comment(" This is used to check for version compatibility!");
+		common.comment(" By default, the current API version is used.");
+		common.comment(" Mods with a lower API version will need to get updated if needed!!!!!!!!!!!!!!");
+		common.set("API_VERSION", Flags.CURRENT_API_VERSION);
+		common.newline();
+		common.set('DOWNLOAD_LINK', "YOUR MOD PAGE LINK HERE");
+		common.newline();
+		common.comment(" Icons to display as the game window icon. (NOTE: Small icons like 16x16 only shows up in Windows)");
+		common.comment("ICONS=images/icon.png,images/icon64.png,images/icon32.png,images/icon16.png", SEMICOLON);
+		common.comment("ICONS=icon,icon64,icon32,icon16", SEMICOLON);
+		common.newline();
+		
+		final flags = ini.addSection("Flags"); flags.comment(" This section doesn't apply any prefix.", HASHTAG, true);
+		flags.comment(" Set this to false if you want to bring back the warning state (prior to 1.0.0)");
+		flags.comment(" NOTE: Beta warning state has been renamed from BetaWarningState.hx to WarningState.hx");
+		flags.set("DISABLE_WARNING_SCREEN", true);
+		flags.newline();
+		flags.comment(" Some people might not translate their mods, but if you do then you may set this to false");
+		flags.set("DISABLE_LANGUAGES", true);
+		flags.newline();
+		
+		final discord = ini.addSection("Discord"); discord.comment(" This section applies the 'MOD_DISCORD_' prefix to the flags so you don\'t have to.",HASHTAG, true);
+		discord.set("CLIENT_ID", "");
+		discord.set("LOGO_KEY", "");
+		discord.set("LOGO_TEXT", "");
+		discord.newline();
+		
+		final stateRedirs = ini.addSection("StateRedirects"); stateRedirs.comment(" This section is used for state redirecting, see examples below.", HASHTAG, true);
+		stateRedirs.comment('StoryMenuState="funkin.menus.FreeplayState"', SEMICOLON); // uhh
+		stateRedirs.comment('FreeplayState="scriptedFreeplayState"', SEMICOLON);
+		stateRedirs.newline();
 
-DOWNLOAD_LINK="YOUR MOD PAGE LINK HERE"
-
-# Icons to display as the game window icon. (NOTE: Small icons like 16x16 only shows up in Windows)
-;ICONS=images/icon.png,images/icon64.png,images/icon32.png,images/icon16.png
-;ICONS=icon,icon64,icon32,icon16
-
-[Flags] # This section doesn\'t apply any prefix.
-# Set this to false if you want to bring back the warning state (prior to 1.0.0)
-# NOTE: Beta warning state has been renamed from BetaWarningState.hx to WarningState.hx
-DISABLE_WARNING_SCREEN=true
-
-# Some people might not translate their mods, but if you do then you may set this to false
-DISABLE_LANGUAGES=true
-
-[Discord] # This section applies the \'MOD_DISCORD_\' prefix to the flags so you don\'t have to.
-CLIENT_ID=""
-LOGO_KEY=""
-LOGO_TEXT=""
-
-[StateRedirects] # This section is used for state redirecting, see examples below.
-;StoryMenuState="funkin.menus.FreeplayState"
-;FreeplayState="scriptedFreeplayState"
-
-[StateRedirects.force] # Use this if you want to override redirects set by subsequent addons/mods
-';
+		final redirsForceFlag = ini.addSection("StateRedirects.force");
+		redirsForceFlag.comment(' Use this if you want to override redirects set by subsequent addons/mods', HASHTAG, true);
+		
+		return ini;
+	}
 
 	public function new(library:ModsFolderLibrary, ?goToState:Class<FlxState>, ?useAPIWarning:Bool = false) {
 		super();
