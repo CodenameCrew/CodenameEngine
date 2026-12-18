@@ -45,7 +45,7 @@ jobs:
       - name: Building the game
         run: |
           haxelib run lime rebuild linux -nocolor -debug
-          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -debug -nocffi
+          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -debug
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
       - name: Uploading artifact (entire build)
@@ -119,7 +119,7 @@ jobs:
       - name: Building the game
         run: |
           haxelib run lime rebuild linux -nocolor -debug
-          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -debug -nocffi
+          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -debug
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
       - name: Uploading artifact (entire build)
