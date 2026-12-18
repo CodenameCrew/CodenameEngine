@@ -73,7 +73,7 @@ class AsyncUpdater {
 
 	// unused ig
 	public static var target(get, never):String;
-	public static function get_executableGitHubName():String {
+	public static function get_target():String {
 		var target:String = #if windows "windows.exe" #end
 							#if mac "mac" #end
 							#if linux "linux" #end;
