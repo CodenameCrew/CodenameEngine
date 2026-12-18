@@ -71,7 +71,6 @@ class AsyncUpdater {
 
 	public var executableReplaced:Bool = false;
 
-	// unused ig
 	public static var target(get, never):String;
 	public static function get_target():String {
 		var target:String = #if windows "windows.exe" #end
