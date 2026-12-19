@@ -7,12 +7,13 @@ on:
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  HXCPP_OPTIMIZE_LINK: 1
 
 jobs:
   intel_build:
     name: Mac OS x64 Build
     permissions: write-all
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - name: Pulling the new commit
         uses: actions/checkout@v7
@@ -33,10 +34,10 @@ jobs:
       - name: Installing/Updating libraries
         run: |
           haxelib --always --quiet --global --skip-dependencies update haxelib
-          arch -x86_64 haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          arch -x86_64 haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
+          haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
