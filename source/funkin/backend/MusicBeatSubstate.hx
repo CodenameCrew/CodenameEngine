@@ -287,13 +287,6 @@ class MusicBeatSubstate extends FlxSubState implements IBeatCancellableReceiver
 		stateScripts = FlxDestroyUtil.destroy(stateScripts);
 	}
 
-	public override function switchTo(nextState:FlxState) {
-		var e = event("onStateSwitch", EventManager.get(StateEvent).recycle(nextState));
-		if (e.cancelled)
-			return false;
-		return super.switchTo(e.substate);
-	}
-
 	public override function onFocus() {
 		super.onFocus();
 		call("onFocus");

@@ -95,7 +95,7 @@ class UpdateAvailableScreen extends MusicBeatState {
 		add(installButton);
 		add(skipButton);
 
-		oldPos = FlxG.mouse.getScreenPosition();
+		oldPos = FlxG.mouse.getViewPosition();
 
 		changeSelection(false);
 
@@ -116,7 +116,7 @@ class UpdateAvailableScreen extends MusicBeatState {
 			changeSelection();
 		}
 
-		var newPos = FlxG.mouse.getScreenPosition();
+		var newPos = FlxG.mouse.getViewPosition();
 		if (oldPos.x != newPos.x || oldPos.y != newPos.y) {
 			if (newPos.y >= optionsBG.y) {
 				if (installSelected != (installSelected = (newPos.x < (FlxG.width / 2)))) {

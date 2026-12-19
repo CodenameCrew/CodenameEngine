@@ -4,14 +4,14 @@ import openfl.display.ShaderParameter;
 import openfl.display.ShaderInput;
 import openfl.filters.ShaderFilter;
 import flixel.tweens.FlxTween;
-import funkin.backend.shaders.CustomShader;
+import funkin.backend.shaders.FunkinShader;
 import openfl.filters.ShaderFilter;
 
 // TODO: make UIWarningSubstate extend this
 class UISubstateWindow extends MusicBeatSubstate {
 	var camShaders:Array<FlxCamera> = [];
-	var blurShader:CustomShader = {
-		var _ = new CustomShader(Options.intensiveBlur ? "engine/editorBlur" : "engine/editorBlurFast");
+	var blurShader:FunkinShader = {
+		var _ = FunkinShader.fromFile(Options.intensiveBlur ? "engine/editorBlur" : "engine/editorBlurFast");
 		if(!Options.intensiveBlur) {
 			var noiseTexture:ShaderInput<openfl.display.BitmapData> = _.data.noiseTexture;
 			noiseTexture.input = Assets.getBitmapData("assets/shaders/noise256.png");
@@ -45,13 +45,13 @@ class UISubstateWindow extends MusicBeatSubstate {
 
 		for(c in FlxG.cameras.list) {
 			// Prevent adding a shader if it already has one
-			@:privateAccess if(c._filters != null) {
+			@:privateAccess if(c.filters != null) { // seen in 2 places btw
 				var shouldSkip = false;
-				for(filter in c._filters) {
+				for(filter in c.filters) {
 					if(filter is ShaderFilter) {
 						var filter:ShaderFilter = cast filter;
-						if(filter.shader is CustomShader) {
-							var shader:CustomShader = cast filter.shader;
+						if(filter.shader is FunkinShader) {
+							var shader:FunkinShader = cast filter.shader;
 
 							if(shader.path == blurShader.path) {
 								shouldSkip = true;

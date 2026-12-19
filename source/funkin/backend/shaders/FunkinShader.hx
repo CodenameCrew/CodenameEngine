@@ -250,6 +250,10 @@ class FunkinShader extends FlxRuntimeShader implements IHScriptCustomBehaviour {
 	function registerParameter(name:String, type:String, isUniform:Bool) {
 		__registerParameter(name, Shader.getParameterTypeFromGLSL(type, false), StringTools.startsWith(type, "sampler"), 1, null, isUniform, null);
 	}
+
+	@:isVar public var path(get,set):String;
+	inline function get_path():String return path != null ? path : (_fragmentFilePath ?? "") + (_vertexFilePath??"");
+	inline function set_path(v:Null<String>):String return path = cast v;
 	#end
 
 	#if REGION /* Deprecated */

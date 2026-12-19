@@ -100,7 +100,7 @@ class UIAudioPlayer extends UIButton {
 			timeBarPlayer.colorTransform.color = FlxColor.interpolate(timeBarPlayer.colorTransform.color, nextPlayerColor, 1/14);
 		}
 
-		var mousePos = FlxG.mouse.getScreenPosition(__lastDrawCameras[0], FlxPoint.get());
+		var mousePos = FlxG.mouse.getViewPosition(__lastDrawCameras[0], FlxPoint.get());
 
 		for (sprite in [timeBar, volumeBar]) {
 			if (!selectable) continue;
