@@ -7,6 +7,7 @@ on:
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  HXCPP_OPTIMIZE_LINK: 1
 
 jobs:
   build:
@@ -47,7 +48,7 @@ jobs:
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -DHXCPP_OPTIMIZE_LINK
+          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/release/linux/bin .
       - name: Uploading artifact (executable)
@@ -129,7 +130,7 @@ jobs:
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -DHXCPP_OPTIMIZE_LINK
+          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/release/linux/bin .
       - name: Uploading artifact (executable)
