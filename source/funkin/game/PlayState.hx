@@ -861,8 +861,9 @@ class PlayState extends MusicBeatState
 				strumLine.strumScale == null ? 1 : strumLine.strumScale,
 				strumLine.type == 2 || (!coopMode && !((strumLine.type == 1 && !opponentMode) || (strumLine.type == 0 && opponentMode))),
 				strumLine.type != 1, coopMode ? ((strumLine.type == 1) != opponentMode ? controlsP1 : controlsP2) : controls,
-				strumLine.vocalsSuffix
+				(Assets.exists(Paths.voices(SONG.meta.name, difficulty, strumLine.vocalsSuffix)) ? strumLine.vocalsSuffix : "")
 			);
+
 			strLine.cameras = [camHUD];
 			strLine.data = strumLine;
 			strLine.visible = (strumLine.visible != false && (!canCenter || !strLine.cpu));
