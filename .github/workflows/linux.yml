@@ -10,7 +10,7 @@ env:
   HXCPP_OPTIMIZE_LINK: 1
 
 jobs:
-  build:
+  x64_build:
     name: Linux x64 Build
     permissions: write-all
     runs-on: ubuntu-26.04
@@ -41,7 +41,7 @@ jobs:
           libpulse-dev libasound2-dev libpipewire-0.3-dev
       - name: Installing LibVLC
         run: |
-          sudo apt-get install libvlc-dev libvlccore-dev
+          sudo apt-get install -y libvlc-dev libvlccore-dev
       - name: Installing/Updating libraries
         run: |
           haxelib --always --quiet --global --skip-dependencies update haxelib
@@ -49,6 +49,12 @@ jobs:
       - name: Building the game
         run: |
           haxelib run lime build linux -DCOMPILE_EXPERIMENTAL
+      - name: Adding packaging files
+        run: |
+          mkdir -p export/release/linux/bin/packaging
+          cp -r packaging/freedesktop/. export/release/linux/bin/packaging/
+          cp packaging/icon.png export/release/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+          cp LICENSE NOTICE export/release/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/release/linux/bin .
       - name: Uploading artifact (executable)
@@ -100,10 +106,10 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Installing Haxe (TEMPORARY)
+      - name: Installing Haxe (TEMPORARY)  # until krdlab/setup-haxe@v2 supports ubuntu-26.04-arm
         run: |
           sudo apt-get update
-          sudo apt-get install haxe
+          sudo apt-get install -y "haxe=1:${HAXE_VERSION}-*"
           mkdir $HOME/haxelib
           haxelib setup $HOME/haxelib
       # - name: Restore existing build cache for faster compilation
@@ -123,7 +129,7 @@ jobs:
           libpulse-dev libasound2-dev libpipewire-0.3-dev
       - name: Installing LibVLC
         run: |
-          sudo apt-get install libvlc-dev libvlccore-dev
+          sudo apt-get install -y libvlc-dev libvlccore-dev
       - name: Installing/Updating libraries
         run: |
           haxelib --always --quiet --global --skip-dependencies update haxelib
@@ -131,6 +137,12 @@ jobs:
       - name: Building the game
         run: |
           haxelib run lime build linux -DCOMPILE_EXPERIMENTAL
+      - name: Adding packaging files
+        run: |
+          mkdir -p export/release/linux/bin/packaging
+          cp -r packaging/freedesktop/. export/release/linux/bin/packaging/
+          cp packaging/icon.png export/release/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+          cp LICENSE NOTICE export/release/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/release/linux/bin .
       - name: Uploading artifact (executable)

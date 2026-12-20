@@ -27,7 +27,7 @@
 	<section if="cpp">
 		<!-- Compile With Discord Rich Presence -->
 		<!-- TODO: Update Discord RPC Library & Rewrite DiscordUtil -->
-		<!-- NOTE before v1.1.0 release: PLEASE DO THIS ABOVE -->
+		<!-- NOTE before v1.2.0 release: PLEASE DO THIS ABOVE -->
 		<define name="DISCORD_RPC" if="desktop"/>
 
 		<!-- Compile with video support (hxvlc) -->
@@ -171,8 +171,6 @@
 
 	<library name="assets"    preload="true"  if="PRELOAD_ALL"/>
 	<library name="assets"    preload="false" if="NO_PRELOAD_ALL"/>
-
-	<assets path="art/mac_crash_guide.txt" rename="IF IT CRASHES AT STARTUP.txt" type="text" if="mac" />
 
 	<section unless="TEST_BUILD">
 		<assets path="assets/"    rename="assets"	exclude="*.ogg" if="web"/>
