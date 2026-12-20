@@ -2,7 +2,7 @@ package funkin.backend.utils;
 
 import mini.Ini;
 import mini.Section;
-import mini.utils.ConfigFlags;
+import mini.types.ConfigFlags;
 
 typedef IniMap = Map<String, Map<String, String>>;
 
