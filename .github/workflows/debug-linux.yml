@@ -46,12 +46,13 @@ jobs:
         run: |
           haxelib run lime rebuild linux -nocolor -debug
           haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -debug
-      - name: Adding packaging files
-        run: |
-          mkdir -p export/debug/linux/bin/packaging
-          cp -r packaging/freedesktop/. export/debug/linux/bin/packaging/
-          cp packaging/icon.png export/debug/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
-          cp LICENSE NOTICE export/debug/linux/bin/
+      # - name: Adding packaging files
+      #   run: |
+      #   mkdir -p export/debug/linux/bin/packaging
+      #   cp -r packaging/freedesktop/. export/debug/linux/bin/packaging/
+      #   cp packaging/icon.png export/debug/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+      - name: Adding license files
+        run: cp LICENSE NOTICE export/debug/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
       - name: Uploading artifact (entire build)
@@ -126,12 +127,13 @@ jobs:
         run: |
           haxelib run lime rebuild linux -nocolor -debug
           haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -debug
-      - name: Adding packaging files
-        run: |
-          mkdir -p export/debug/linux/bin/packaging
-          cp -r packaging/freedesktop/. export/debug/linux/bin/packaging/
-          cp packaging/icon.png export/debug/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
-          cp LICENSE NOTICE export/debug/linux/bin/
+      # - name: Adding packaging files
+      #   run: |
+      #   mkdir -p export/debug/linux/bin/packaging
+      #   cp -r packaging/freedesktop/. export/debug/linux/bin/packaging/
+      #   cp packaging/icon.png export/debug/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+      - name: Adding license files
+        run: cp LICENSE NOTICE export/debug/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
       - name: Uploading artifact (entire build)

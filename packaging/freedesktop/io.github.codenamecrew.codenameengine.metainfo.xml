@@ -36,6 +36,7 @@
 	<url type="homepage">https://codename-engine.com/</url>
 	<url type="vcs-browser">https://github.com/CodenameCrew/CodenameEngine</url>
 	<url type="bugtracker">https://github.com/CodenameCrew/CodenameEngine/issues</url>
+	<url type="contribute">https://github.com/CodenameCrew/CodenameEngine/blob/main/CONTRIBUTING.md</url>
 	<url type="contact">https://discord.gg/Y7hCgb27zm</url>
 
 	<categories>
@@ -72,6 +73,26 @@
 			<caption>GameOver Screen</caption>
 		</screenshot>
 	</screenshots>
+
+	<languages>
+		<lang>en</lang>
+		<lang>es</lang>
+		<lang>it</lang>
+		<lang>pl</lang>
+		<lang>pt</lang>
+	</languages>
+
+	<requires>
+		<display_length compare="ge">768</display_length>
+	</requires>
+	<recommends>
+		<display_length compare="ge">1280</display_length>
+		<control>keyboard</control>
+		<control>pointing</control>
+	</recommends>
+	<supports>
+		<control>gamepad</control>
+	</supports>
 
 	<content_rating type="oars-1.1">
 		<content_attribute id="violence-cartoon">moderate</content_attribute>
