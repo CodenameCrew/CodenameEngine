@@ -109,8 +109,9 @@ class UISlider extends UISprite {
 
 		if (selectableHitbox.hovered && FlxG.mouse.justPressed) isSliding = true;
 		if (isSliding) {
-			var mousePos = FlxG.mouse.getScreenPosition(__lastDrawCameras[0], FlxPoint.get());
-			__barProgress = CoolUtil.bound(mousePos.x-x, 0, barWidth)/barWidth;
+			final cam = __lastDrawCameras[0];
+			var mousePos = FlxG.mouse.getScreenPosition(cam, FlxPoint.get());
+			__barProgress = CoolUtil.bound(mousePos.x - x + cam.scroll.x, 0, barWidth)/barWidth;
 			mousePos.put();
 			if (FlxG.mouse.justReleased) isSliding = false;
 		}
