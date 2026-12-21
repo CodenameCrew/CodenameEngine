@@ -10,9 +10,9 @@ import funkin.backend.system.Conductor;
 using StringTools;
 
 @:allow(funkin.game.PlayState)
-class Note extends FlxSprite
+class Note extends FunkinSprite
 {
-	public var extra:Map<String, Dynamic> = [];
+	//public var extra:Map<String, Dynamic> = [];
 
 	public var strumTime:Float = 0;
 
@@ -168,27 +168,29 @@ class Note extends FlxSprite
 			{
 				// case "My Custom Note Type": // hardcoding note types
 				default:
-					frames = Paths.getFrames(event.noteSprite);
+					loadSprite(Paths.image(event.noteSprite));
 
+					// you have to name your head note anims "color0" if using a texture atlas
+					// .....because i'm not gonna bother adding support for both schemes
 					switch(event.strumID % 4) {
 						case 0:
-							animation.addByPrefix('scroll', 'purple0');
-							animation.addByPrefix('hold', 'purple hold piece');
-							animation.addByPrefix("holdend", "pruple end hold");
+							addAnim('scroll', 'purple0', 24, true);
+							addAnim('hold', 'purple hold piece', 24, true);
+							addAnim("holdend", "pruple end hold", 24, true);
 							if (animation.exists("holdend") != true) // null or false
-								animation.addByPrefix('holdend', 'purple hold end');
+								addAnim('holdend', 'purple hold end', 24, true);
 						case 1:
-							animation.addByPrefix('scroll', 'blue0');
-							animation.addByPrefix('hold', 'blue hold piece');
-							animation.addByPrefix('holdend', 'blue hold end');
+							addAnim('scroll', 'blue0', 24, true);
+							addAnim('hold', 'blue hold piece', 24, true);
+							addAnim('holdend', 'blue hold end', 24, true);
 						case 2:
-							animation.addByPrefix('scroll', 'green0');
-							animation.addByPrefix('hold', 'green hold piece');
-							animation.addByPrefix('holdend', 'green hold end');
+							addAnim('scroll', 'green0', 24, true);
+							addAnim('hold', 'green hold piece', 24, true);
+							addAnim('holdend', 'green hold end', 24, true);
 						case 3:
-							animation.addByPrefix('scroll', 'red0');
-							animation.addByPrefix('hold', 'red hold piece');
-							animation.addByPrefix('holdend', 'red hold end');
+							addAnim('scroll', 'red0', 24, true);
+							addAnim('hold', 'red hold piece', 24, true);
+							addAnim('holdend', 'red hold end', 24, true);
 					}
 
 					scale.set(event.noteScale, event.noteScale);
@@ -201,17 +203,17 @@ class Note extends FlxSprite
 		if (isSustainNote && prevNote != null)
 		{
 			alpha = 0.6;
-			animation.play('holdend');
+			playAnim('holdend');
 
 			updateHitbox();
 
 			if (prevNote.isSustainNote)
 			{
 				prevNote.nextSustain = this;
-				prevNote.animation.play('hold');
+				prevNote.playAnim('hold');
 			}
 		} else {
-			animation.play("scroll");
+			playAnim("scroll");
 		}
 
 		if (PlayState.instance != null) {

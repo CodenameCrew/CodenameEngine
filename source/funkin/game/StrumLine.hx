@@ -479,18 +479,20 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		if (PlayState.instance != null) event = PlayState.instance.gameAndCharsEvent("onStrumCreation", event);
 
 		if (!event.cancelled) {
-			babyArrow.frames = Paths.getFrames(event.sprite);
-			babyArrow.animation.addByPrefix('green', 'arrowUP');
-			babyArrow.animation.addByPrefix('blue', 'arrowDOWN');
-			babyArrow.animation.addByPrefix('purple', 'arrowLEFT');
-			babyArrow.animation.addByPrefix('red', 'arrowRIGHT');
+			babyArrow.loadSprite(Paths.image(event.sprite));
+
+			// do we even need these
+			babyArrow.addAnim('green', 'arrowUP');
+			babyArrow.addAnim('blue', 'arrowDOWN');
+			babyArrow.addAnim('purple', 'arrowLEFT');
+			babyArrow.addAnim('red', 'arrowRIGHT');
 
 			babyArrow.antialiasing = true;
 			babyArrow.setGraphicSize(Std.int((babyArrow.width * Flags.DEFAULT_NOTE_SCALE) * strumScale));
 
-			babyArrow.animation.addByPrefix('static', 'arrow${event.animPrefix.toUpperCase()}');
-			babyArrow.animation.addByPrefix('pressed', '${event.animPrefix} press', 24, false);
-			babyArrow.animation.addByPrefix('confirm', '${event.animPrefix} confirm', 24, false);
+			babyArrow.addAnim('static', 'arrow${event.animPrefix.toUpperCase()}', 24, true);
+			babyArrow.addAnim('pressed', '${event.animPrefix} press', 24, false);
+			babyArrow.addAnim('confirm', '${event.animPrefix} confirm', 24, false);
 		}
 
 		babyArrow.cpu = cpu;
