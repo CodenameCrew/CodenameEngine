@@ -565,7 +565,9 @@ class InspectorObjectProperties {
 
 		var s = stringPool.get();
 		s.value = Reflect.getProperty(object, field);
-		if (ImGui.inputText("##" + name + field, s, flags)) {
+		var changed = ImGui.inputText("##" + name + field, s, flags);
+		s.value = s.value;
+		if (changed) {
 			Reflect.setProperty(object, field, s.value);
 		}
 	}
@@ -576,7 +578,9 @@ class InspectorObjectProperties {
 		ImGui.tableSetColumnIndex(1);
 		var s = stringPool.get();
 		s.value = Reflect.getProperty(object, field);
-		if (ImGui.inputTextMultiline("##" + name + field, s, width, height, flags)) {
+		var changed = ImGui.inputTextMultiline("##" + name + field, s, width, height, flags);
+		s.value = s.value;
+		if (changed) {
 			Reflect.setProperty(object, field, s.value);
 		}
 	}

@@ -33,6 +33,7 @@ class CharterWaveformHandler extends FlxBasic {
 			analyzers.set(name, new AudioAnalyzer(sound));
 
 		var analyzer:AudioAnalyzer = analyzers.get(name);
+		analyzer.ignoreDataVolume = true;
 
 		var pixelsNeeded:Int = Math.floor(ampsNeeded/3);
 		if ((ampsNeeded/3) % 1 > 0) pixelsNeeded += 1;
@@ -76,6 +77,7 @@ class CharterWaveformHandler extends FlxBasic {
 		waveShader.data.textureRes.value = [0, 0];
 		waveShader.data.pixelOffset.value = [0];
 		waveShader.data.lowDetail.value = [Options.charterLowDetailWaveforms];
+		waveShader.data.volume.value = [sound.data?.volume ?? 1.0];
 
 		if (Options.charterRainbowWaveforms)
 			waveShader.data.time.value = [0];

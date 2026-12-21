@@ -29,12 +29,12 @@ jobs:
       #       export/debug/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          haxelib --always --quiet --global --skip-dependencies update haxelib
+          arch -x86_64 haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          arch -x86_64 haxelib run lime rebuild mac -nocolor
-          arch -x86_64 haxelib run lime build mac -debug -DCOMPILE_EXPERIMENTAL
+          arch -x86_64 haxelib run lime rebuild mac -nocolor -debug
+          arch -x86_64 haxelib run lime build mac -DCOMPILE_EXPERIMENTAL -debug
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
@@ -89,12 +89,12 @@ jobs:
       #       export/debug/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          haxelib --always --quiet --global --skip-dependencies update haxelib
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime rebuild mac -nocolor
-          haxelib run lime build mac -debug -DCOMPILE_EXPERIMENTAL
+          haxelib run lime rebuild mac -nocolor -debug
+          haxelib run lime build mac -DCOMPILE_EXPERIMENTAL -debug
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
@@ -136,6 +136,14 @@ jobs:
       - intel_debug_build
       - arm_debug_build
     steps:
+      - name: Download Packaging related files
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            packaging/mac/crash_guide.txt
+            LICENSE
+            NOTICE
+          sparse-checkout-cone-mode: false
       - name: Download Mac OS x64 Full Build
         uses: actions/download-artifact@v8
         with:
@@ -161,6 +169,8 @@ jobs:
           lipo -create "$INTEL/lime.ndll" "$ARM/lime.ndll" -output "$BIN/lime.ndll"
           mkdir macosUniversal
           cp -R CodenameEngine.app macosUniversal
+          cp packaging/mac/crash_guide.txt "macosUniversal/IF IT CRASHES AT STARTUP.txt"
+          cp LICENSE NOTICE macosUniversal
       - name: Tar files
         run: tar -zcvf CodenameEngine.tar.gz -C macosUniversal .
       - name: Uploading Universal Mac OS bundle (entire build)

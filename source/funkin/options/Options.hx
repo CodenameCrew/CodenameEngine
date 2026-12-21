@@ -48,7 +48,6 @@ class Options
 	public static var colorHealthBar:Bool = true;
 	public static var lowMemoryMode:Bool = false;
 	public static var devMode:Bool = false;
-	public static var betaUpdates:Bool = false;
 	public static var splashesEnabled:Bool = true;
 	public static var legacyMemoryCounter:Bool = false;
 	public static var legacyModMenuNames:Bool = false;
@@ -56,17 +55,10 @@ class Options
 	 // DEPRECATED
 	@:dox(hide) @:doNotSave public static var hitWindow:Float = 250;
 
-	/*
-	* The maximum LIMITED framerate the game can run at.
-	* CANNOT be changed through scripts.
-	* @since 1.1.0-rc2
-	*/
-	@:doNotSave public static inline final maxFrameRate:Int = 240;
-
 	public static var songOffset:Float = 0;
 	public static var framerate:Int = 120;
 	// 0 = off, 1 = adaptive, 2 = follow display, 3 = unlimited (no frame rate cap)
-	public static var framePacerMode:Int = 2;
+	public static var framePacerMode:Int = 1;
 	public static var gpuOnlyBitmaps:Bool = #if (mac || web) false #else true #end; // causes issues on mac and web
 	public static var language = "en"; // default to english, Flags.DEFAULT_LANGUAGE should not modify this
 	public static var streamedMusic:Bool = true;
@@ -75,6 +67,12 @@ class Options
 	public static var allowConfigWarning:Bool = true;
 	public static var lastLoadedMod:String = null;
 	public static var disabledAddons:Array<String> = [];
+
+	/**
+	 * UPDATER SETTINGS
+	 */
+	public static var allowUpdates:Bool = true;
+	public static var allowReleaseCandidates:Bool = false;
 
 	/**
 	 * EDITORS SETTINGS

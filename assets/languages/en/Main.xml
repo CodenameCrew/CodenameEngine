@@ -87,13 +87,13 @@
 			<str id="updateScreen.part-1">Creating installation folder and cleaning old update files...</str>
 
 			<str id="updateScreen.general-2">Downloading update assets...</str>
-			<str id="updateScreen.part-2">Downloading file {0}</str>
+			<str id="updateScreen.part-2">Downloading Assets...</str>
 
-			<str id="updateScreen.general-3">Downloading new engine executable...</str>
-			<str id="updateScreen.part-3">Downloading {0}</str>
+			<str id="updateScreen.general-3">Extracting Update Assets</str>
+			<str id="updateScreen.part-3">Moving to install location</str>
 
-			<str id="updateScreen.general-4">Installing new files...</str>
-			<str id="updateScreen.part-4">Installing {0}</str>
+			<str id="updateScreen.general-4">Final Touches</str>
+			<str id="updateScreen.part-4">...</str>
 		</group>
 	</group>
 

@@ -325,6 +325,11 @@ final class AudioAnalyzer {
 	 */
 	public var byteSize(default, null):Int;
 
+	/**
+	 * Whether or not should it ignore FlxSoundData.volume
+	 */
+	public var ignoreDataVolume:Bool = false;
+
 	var _sampleSize:Int;
 	var _mins:Array<Int> = [];
 	var _maxs:Array<Int> = [];
@@ -524,23 +529,41 @@ final class AudioAnalyzer {
 		else _sampleValue += idiv(b, data.channels);
 
 		if (c == _sampleChannel) {
-			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += _sampleValue / byteSize;
-			else _sampleOutput[_sampleIndex] = _sampleValue / byteSize;
+			if (ignoreDataVolume) {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += _sampleValue / byteSize;
+				else _sampleOutput[_sampleIndex] = _sampleValue / byteSize;
+			}
+			else {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += _sampleValue / byteSize * data.volume;
+				else _sampleOutput[_sampleIndex] = _sampleValue / byteSize * data.volume;
+			}
 			_sampleIndex++;
 		}
 	}
 
 	function _getSamplesCallbackChannel(b:Int, c:Int):Void if (_sampleIndex < _sampleOutputLength) {
 		if (c == _sampleChannel) {
-			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
-			else _sampleOutput[_sampleIndex] = b / byteSize;
+			if (ignoreDataVolume) {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
+				else _sampleOutput[_sampleIndex] = b / byteSize;
+			}
+			else {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize * data.volume;
+				else _sampleOutput[_sampleIndex] = b / byteSize * data.volume;
+			}
 			_sampleIndex++;
 		}
 	}
 
 	function _getSamplesCallback(b:Int, c:Int):Void if (_sampleIndex < _sampleOutputLength) {
-		if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
-		else _sampleOutput[_sampleIndex] = b / byteSize;
+		if (ignoreDataVolume) {
+			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
+			else _sampleOutput[_sampleIndex] = b / byteSize;
+		}
+		else {
+			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize * data.volume;
+			else _sampleOutput[_sampleIndex] = b / byteSize * data.volume;
+		}
 		_sampleIndex++;
 	}
 

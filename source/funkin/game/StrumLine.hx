@@ -122,7 +122,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 	**/
 	public var strumScale:Float = 1;
 
-	public function new(characters:Array<Character>, startingPos:FlxPoint, strumScale:Float, cpu:Bool = false, opponentSide:Bool = true, ?controls:Controls, ?vocalPrefix:String = "") {
+	public function new(characters:Array<Character>, startingPos:FlxPoint, strumScale:Float, cpu:Bool = false, opponentSide:Bool = true, ?controls:Controls, ?vocalSuffix:String = "") {
 		super();
 		this.characters = characters;
 		this.startingPos = startingPos;
@@ -132,8 +132,8 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		this.controls = controls;
 		this.notes = new NoteGroup();
 
-		var v = (PlayState.instance != null) ? Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, vocalPrefix) : null;
-		if (v != null && vocalPrefix != "")
+		var v = (PlayState.instance != null) ? Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, vocalSuffix) : null;
+		if (v != null && vocalSuffix != "" && Assets.exists(v))
 			vocals = FlxG.sound.load(Options.streamedVocals ? v : flixel.sound.FlxSoundData.fromAssetKey(v, false));
 		else
 		{
@@ -148,44 +148,59 @@ class StrumLine extends FlxTypedGroup<Strum> {
 	public function generate(strumLine:ChartStrumLine, ?startTime:Float) {
 		// TODO: implement double generate call support if needed
 
-		var total = 0;
+		var total = 0, idxChange = 0, stepCrochet = Conductor.stepCrochet;
 		if (strumLine.notes != null) for(note in strumLine.notes) {
-			if (startTime != null && startTime > note.time)
+			var time = note.time.getDefault(0);
+			if (startTime != null && startTime > time)
 				continue;
 
 			total++;
 
-			if (note.sLen > Conductor.stepCrochet * 0.75) {
-				var len:Float = note.sLen;
+			if (!Flags.LEGACY_SUSTAIN_LENGTH) stepCrochet = 15000 / Conductor.getTimeWithIndexInBPM(time, idxChange = Conductor.getTimeInChangeIndex(time));
+
+			if (note.sLen > stepCrochet * 0.75) {
+				var len:Float = note.sLen, curLen:Float;
 				while(len > 10) {
 					total++;
-					len -= Math.min(len, Conductor.stepCrochet);
+
+					len -= (curLen = Math.min(len, stepCrochet));
+
+					if (!Flags.LEGACY_SUSTAIN_LENGTH) {
+						time += curLen;
+						stepCrochet = 15000 / Conductor.getTimeWithIndexInBPM(time, idxChange = Conductor.getTimeInChangeIndex(time));
+					}
 				}
 			}
 		}
 
 		notes.preallocate(total);
 
-		var il = 0;
-
-		var prev:Note = null;
+		var prev:Note = null, il = 0;
+		idxChange = 0;
 
 		if (strumLine.notes != null) for(note in strumLine.notes) {
-			if (startTime != null && startTime > note.time)
+			var time = note.time.getDefault(0);
+			if (startTime != null && startTime > time)
 				continue;
 
 			notes.members[total-(il++)-1] = prev = new Note(this, note, false, prev);
 
-			if (note.sLen > Conductor.stepCrochet * 0.75) {
-				var len:Float = note.sLen;
-				var curLen:Float = 0;
+			if (!Flags.LEGACY_SUSTAIN_LENGTH) stepCrochet = 15000 / Conductor.getTimeWithIndexInBPM(time, idxChange = Conductor.getTimeInChangeIndex(time));
+
+			if (note.sLen > stepCrochet * 0.75) {
+				var len:Float = note.sLen, curLen:Float;
 				while(len > 10) {
-					curLen = Math.min(len, Conductor.stepCrochet);
+					curLen = Math.min(len, stepCrochet);
 					notes.members[total-(il++)-1] = prev = new Note(this, note, true, curLen, note.sLen - len, prev);
 					len -= curLen;
 
 					if (prev != null && prev.sustainParent != null)
 						prev.sustainParent.tailCount++;
+
+					if (!Flags.LEGACY_SUSTAIN_LENGTH) {
+						time += curLen;
+						stepCrochet = 15000 / Conductor.getTimeWithIndexInBPM(time, idxChange = Conductor.getTimeInChangeIndex(time));
+					}
 				}
 			}
 		}
@@ -373,7 +388,15 @@ class StrumLine extends FlxTypedGroup<Strum> {
 
 			notes.forEachAlive(__inputProcessPressed);
 		}
-
+		else {
+			for (c in characters) {
+				if (c.lastAnimContext == SING && c.__lockAnimThisFrame) {
+					c.__lockAnimThisFrame = false;
+					c.tryDance();
+				}
+			}
+		}
+		
 		for (i => s in members) s.updatePlayerInput(__pressed[i], __justPressed[i], __justReleased[i]);
 
 		if (PlayState.instance != null) PlayState.instance.gameAndCharsEvent("onPostInputUpdate", event);
@@ -456,18 +479,20 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		if (PlayState.instance != null) event = PlayState.instance.gameAndCharsEvent("onStrumCreation", event);
 
 		if (!event.cancelled) {
-			babyArrow.frames = Paths.getFrames(event.sprite);
-			babyArrow.animation.addByPrefix('green', 'arrowUP');
-			babyArrow.animation.addByPrefix('blue', 'arrowDOWN');
-			babyArrow.animation.addByPrefix('purple', 'arrowLEFT');
-			babyArrow.animation.addByPrefix('red', 'arrowRIGHT');
+			babyArrow.loadSprite(Paths.image(event.sprite));
+
+			// do we even need these
+			babyArrow.addAnim('green', 'arrowUP');
+			babyArrow.addAnim('blue', 'arrowDOWN');
+			babyArrow.addAnim('purple', 'arrowLEFT');
+			babyArrow.addAnim('red', 'arrowRIGHT');
 
 			babyArrow.antialiasing = true;
 			babyArrow.setGraphicSize(Std.int((babyArrow.width * Flags.DEFAULT_NOTE_SCALE) * strumScale));
 
-			babyArrow.animation.addByPrefix('static', 'arrow${event.animPrefix.toUpperCase()}');
-			babyArrow.animation.addByPrefix('pressed', '${event.animPrefix} press', 24, false);
-			babyArrow.animation.addByPrefix('confirm', '${event.animPrefix} confirm', 24, false);
+			babyArrow.addAnim('static', 'arrow${event.animPrefix.toUpperCase()}', 24, true);
+			babyArrow.addAnim('pressed', '${event.animPrefix} press', 24, false);
+			babyArrow.addAnim('confirm', '${event.animPrefix} confirm', 24, false);
 		}
 
 		babyArrow.cpu = cpu;
