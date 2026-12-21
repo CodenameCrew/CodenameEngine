@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+	<id>io.github.codenamecrew.codenameengine</id>
+	<name>Codename Engine</name>
+	<summary>A moddable port of Friday Night Funkin' focused on softcoding</summary>
+
+	<metadata_license>CC0-1.0</metadata_license>
+	<project_license>Apache-2.0</project_license>
+
+	<developer id="io.github.codenamecrew">
+		<name>Codename Crew</name>
+	</developer>
+
+	<description>
+		<p>
+			Codename Engine is an open-source Friday Night Funkin' engine built with
+			HaxeFlixel and the official successor to Yoshi Engine. It focuses on
+			softcoding, modularity, and optimization so creators can build mods
+			without hitting artificial limits.
+		</p>
+		<p>Key features:</p>
+		<ul>
+			<li>Full scripting system powered by HScript Improved, an optimized fork of HScript</li>
+			<li>Custom forks of popular libraries tailored for better engine performance</li>
+			<li>Softcoding and modding capabilities designed to match source coding</li>
+			<li>Strong focus on optimization and efficient modding practices</li>
+			<li>Modding tools built without altering the core gameplay or base game</li>
+			<li>Modular addons and mods that layer on top of a core mod</li>
+			<li>Advanced built-in editors for an easier mod creation workflow</li>
+			<li>Advanced 3D rendering system</li>
+		</ul>
+	</description>
+
+	<launchable type="desktop-id">io.github.codenamecrew.codenameengine.desktop</launchable>
+
+	<url type="homepage">https://codename-engine.com/</url>
+	<url type="vcs-browser">https://github.com/CodenameCrew/CodenameEngine</url>
+	<url type="bugtracker">https://github.com/CodenameCrew/CodenameEngine/issues</url>
+	<url type="contact">https://discord.gg/Y7hCgb27zm</url>
+
+	<categories>
+		<category>Game</category>
+	</categories>
+
+	<screenshots>
+		<screenshot type="default">
+			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/charter.png</image>
+			<caption>Chart Editor Menu</caption>
+		</screenshot>
+		<screenshot>
+			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/mods-switcher.png</image>
+			<caption>Mods Menu</caption>
+		</screenshot>
+		<screenshot>
+			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/editors-switcher.png</image>
+			<caption>Editors Picker</caption>
+		</screenshot>
+		<screenshot>
+			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/options.png</image>
+			<caption>Options Menu</caption>
+		</screenshot>
+		<screenshot>
+			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/credits.png</image>
+			<caption>Credits Menu</caption>
+		</screenshot>
+		<screenshot>
+			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/gameplay.png</image>
+			<caption>Gameplay</caption>
+		</screenshot>
+		<screenshot>
+			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/gameover.png</image>
+			<caption>GameOver Screen</caption>
+		</screenshot>
+	</screenshots>
+
+	<content_rating type="oars-1.1">
+		<content_attribute id="violence-cartoon">moderate</content_attribute>
+		<content_attribute id="violence-bloodshed">mild</content_attribute>
+		<content_attribute id="sex-themes">mild</content_attribute>
+		<content_attribute id="language-profanity">moderate</content_attribute>
+		<content_attribute id="language-humor">moderate</content_attribute>
+	</content_rating>
+
+	<releases>
+		<release version="1.0.1" date="2025-08-10">
+			<url type="details">https://github.com/CodenameCrew/CodenameEngine/releases/tag/v1.0.1</url>
+			<description>
+				<p>The autoupdater patch.</p>
+			</description>
+		</release>
+		<release version="1.0.0" date="2025-08-04">
+			<url type="details">https://github.com/CodenameCrew/CodenameEngine/releases/tag/v1.0.0</url>
+			<description>
+				<p>First stable release out of beta.</p>
+			</description>
+		</release>
+		<release version="0.1.0-legacy" date="2025-06-05">
+			<url type="details">https://github.com/CodenameCrew/CodenameEngine/releases/tag/v0.1.0-legacy</url>
+			<description>
+				<p>Legacy oldest build for oldest mods.</p>
+			</description>
+		</release>
+	</releases>
+</component>

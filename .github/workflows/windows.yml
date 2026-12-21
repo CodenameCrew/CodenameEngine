@@ -7,10 +7,11 @@ on:
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  HXCPP_OPTIMIZE_LINK: 1
 
 jobs:
-  build:
-    name: Windows Build
+  x64_build:
+    name: Windows x64 Build
     permissions: write-all
     runs-on: windows-2022
     steps:
@@ -35,8 +36,10 @@ jobs:
           haxelib --always --quiet --global --skip-dependencies update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
-        run: |
-          haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -DHXCPP_OPTIMIZE_LINK
+        run: haxelib run lime build windows -DCOMPILE_EXPERIMENTAL
+      - name: Adding packaging files
+        shell: bash  # fuck the comma, at least we're sure
+        run: cp LICENSE NOTICE export/release/windows/bin/
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
         with:

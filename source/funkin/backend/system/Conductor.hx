@@ -369,22 +369,42 @@ final class Conductor
 			reset();
 	}
 	private static var __lastChange:BPMChangeEvent;
-	private static var __updateStep:Bool;
-	private static var __updateBeat:Bool;
-	private static var __updateMeasure:Bool;
+	private static var __receiversToUpdate:Array<IBeatReceiver> = [];
+	private static var __receiversToUpdateI:Int;
+	private static var __receiversOldBeats:haxe.ds.ObjectMap<Dynamic, Array<Int>> = new haxe.ds.ObjectMap();
+	private static var __updatedReceivers:haxe.ds.ObjectMap<Dynamic, Float> = new haxe.ds.ObjectMap();
 
 	private static function update() {
-		if (FlxG.state == null) return;
-		else {
-			var state = FlxG.state;
-			while (state != null) {
-				if (state is IBeatCancellableReceiver && (cast(state, IBeatCancellableReceiver)).cancelConductorUpdate) return;
-				state = state.subState;
+		var state = FlxG.state;
+		if (state == null) return;
+
+		var ticks = FlxG.game.ticks, oldStep = curStep, oldBeat = curBeat, oldMeasure = curMeasure, oldChangeIndex = curChangeIndex;
+
+		__receiversToUpdateI = 0;
+		while (state != null) {
+			if (state is IBeatCancellableReceiver) {
+				var st:IBeatCancellableReceiver = cast state;
+				if (st.cancelConductorUpdate) return;
+				else if (state.subState == null || state.persistentUpdate) __receiversToUpdate[__receiversToUpdateI++] = st;
+				__updatedReceivers.set(st, ticks);
+			}
+			else if (state is IBeatReceiver) {
+				var st:IBeatReceiver = cast state;
+				if (state.subState == null || state.persistentUpdate) __receiversToUpdate[__receiversToUpdateI++] = st;
+				__updatedReceivers.set(st, ticks);
+			}
+
+			state = state.subState;
+		}
+
+		for (receiver => receiverTicks in __updatedReceivers) {
+			if (receiverTicks != ticks) {
+				__updatedReceivers.remove(receiver);
+				__receiversOldBeats.remove(receiver);
 			}
 		}
-		__updateSongPos(FlxG.elapsed);
 
-		var oldStep = curStep, oldBeat = curBeat, oldMeasure = curMeasure, oldChangeIndex = curChangeIndex;
+		__updateSongPos(FlxG.elapsed);
 
 		if ((curChangeIndex = getTimeInChangeIndex(songPosition, curChangeIndex)) > 0) {
 			var change = curChange;
@@ -409,43 +429,46 @@ final class Conductor
 			}
 		}
 
-		if (__updateStep = (curStep != (curStep = CoolUtil.floorInt(curStepFloat)))) {
+		if (curStep != (curStep = CoolUtil.floorInt(curStepFloat))) {
 			if (curStep > oldStep) for (i in oldStep...curStep) onStepHit.dispatch(i + 1);
 			else onStepHit.dispatch(curStep);
 		}
 
-		if (__updateBeat = (curBeat != (curBeat = CoolUtil.floorInt(curBeatFloat)))) {
+		if (curBeat != (curBeat = CoolUtil.floorInt(curBeatFloat))) {
 			if (curBeat > oldBeat) for (i in oldBeat...curBeat) onBeatHit.dispatch(i + 1);
 			else onBeatHit.dispatch(curBeat);
 		}
 
-		if (__updateMeasure = (curMeasure != (curMeasure = CoolUtil.floorInt(curMeasureFloat)))) {
+		if (curMeasure != (curMeasure = CoolUtil.floorInt(curMeasureFloat))) {
 			if (curMeasure > oldMeasure) for (i in oldMeasure...curMeasure) onMeasureHit.dispatch(i + 1);
 			else onMeasureHit.dispatch(curMeasure);
 		}
 
-		if (__updateStep || __updateBeat || __updateMeasure) {
-			var state = FlxG.state;
-			while (state != null) {
-				if (state is IBeatReceiver && (state.subState == null || state.persistentUpdate)) {
-					var st:IBeatReceiver = cast state;
+		for (i in 0...__receiversToUpdateI) {
+			var st = __receiversToUpdate[i];
 
-					if (__updateStep) {
-						if (curStep > oldStep) for (i in oldStep...curStep) st.stepHit(i + 1);
-						else st.stepHit(curStep);
-					}
+			var lastBeats = __receiversOldBeats.get(st);
+			if (lastBeats == null) __receiversOldBeats.set(st, lastBeats = [oldStep, oldBeat, oldMeasure]);
 
-					if (__updateBeat) {
-						if (curBeat > oldBeat) for (i in oldBeat...curBeat) st.beatHit(i + 1);
-						else st.beatHit(curBeat);
-					}
+			if (lastBeats[0] != curStep) {
+				if (curStep > lastBeats[0]) for (i in lastBeats[0]...curStep) st.stepHit(i + 1);
+				else st.stepHit(curStep);
 
-					if (__updateMeasure) {
-						if (curMeasure > oldMeasure) for (i in oldMeasure...curMeasure) st.measureHit(i + 1);
-						else st.measureHit(curMeasure);
-					}
-				}
-				state = state.subState;
+				lastBeats[0] = curStep;
+			}
+
+			if (lastBeats[1] != curBeat) {
+				if (curBeat > lastBeats[1]) for (i in lastBeats[1]...curBeat) st.beatHit(i + 1);
+				else st.beatHit(curBeat);
+
+				lastBeats[1] = curBeat;
+			}
+
+			if (lastBeats[2] != curMeasure) {
+				if (curMeasure > lastBeats[2]) for (i in lastBeats[2]...curMeasure) st.measureHit(i + 1);
+				else st.measureHit(curMeasure);
+
+				lastBeats[2] = curMeasure;
 			}
 		}
 	}

@@ -139,7 +139,7 @@ class Note extends FlxSprite
 		if (this.prevNote != null) this.prevNote.nextNote = this;
 		this.noteTypeID = noteData.type.getDefault(0);
 		this.isSustainNote = sustain;
-		this.sustainLength = sustainLength;
+		this.sustainLength = !isSustainNote ? noteData.sLen.getDefault(0) : sustainLength;
 		this.strumLine = strumLine;
 		for(field in Reflect.fields(noteData)) if(!DEFAULT_FIELDS.contains(field))
 			this.extra.set(field, Reflect.field(noteData, field));

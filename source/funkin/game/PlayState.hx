@@ -915,9 +915,15 @@ class PlayState extends MusicBeatState
 					if (!characterChangePool.exists(char)) {
 						characterChangePool.set(char, []);
 					}
-					if ((strumLines.members[event.params[0]].characters[event.params[1]].curCharacter != event.params[2])
+					var strumLine:StrumLine = strumLines.members[event.params[0]];
+					var charPosName:String = strumLine.data.position == null ? (switch(strumLine.data.type) {
+						case 0: "dad";
+						case 1: "boyfriend";
+						case 2: "girlfriend";
+					}) : strumLine.data.position;
+					if ((strumLine.characters[event.params[1]].curCharacter != event.params[2])
 						&& (characterChangePool.get(char).length < 1)) {
-						var charObj = new Character(0, 0, char, strumLines.members[0].data.type == 1);
+						var charObj = new Character(0, 0, char, stage.isCharFlipped(stage.characterPoses[char] != null ? char : charPosName, strumLine.data.type == 1));
 						charObj.kill();
 						characterChangePool.get(char).push(charObj);
 					}
@@ -933,8 +939,9 @@ class PlayState extends MusicBeatState
 
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
 
-		healthBarBG = new FlxSprite(0, FlxG.height * 0.9).loadAnimatedGraphic(Paths.image('game/healthBar'));
+		healthBarBG = new FlxSprite(0, Std.int(FlxG.height * 0.9)).loadAnimatedGraphic(Paths.image('game/healthBar'));
 		healthBarBG.screenCenter(X);
+		healthBarBG.x = Std.int(healthBarBG.x);
 		healthBarBG.scrollFactor.set();
 		add(healthBarBG);
 
@@ -1823,6 +1830,7 @@ class PlayState extends MusicBeatState
 			case "BPM Change": // automatically handled by conductor
 			case "Character Change":
 				if (strumLines.members[event.params[0]].characters[event.params[1]].curCharacter != event.params[2]) {
+					final strumLine = strumLines.members[event.params[0]];
 					final __cacheData:Dynamic = characterChangePool.get(event.params[2]);
 					var __chosenChar:Character = null;
 					if (__cacheData != null) {
@@ -1836,22 +1844,26 @@ class PlayState extends MusicBeatState
 						}
 					}
 
-					var oldChar:Character = strumLines.members[event.params[0]].characters[event.params[1]];
+					var oldChar:Character = strumLine.characters[event.params[1]];
 					var newChar:Character = __chosenChar ?? new Character(oldChar.x, oldChar.y, event.params[2], oldChar.isPlayer);
-					var stagePos = stage.getCharPos(newChar, !event.params[7] ? strumLines.members[event.params[0]].data.position : null, !event.params[7]);
+					var stagePos = stage.getCharPos(newChar, !event.params[7] ? strumLine.data.position : null, !event.params[7]);
 					if (__chosenChar != null) {
 						__chosenChar.revive();
 						if (stagePos != null) {
 							stagePos.resetCharacter(__chosenChar);
 						}
 					}
-					if (stagePos != null) stagePos.prepareCharacter(newChar, event.params[1]);
+					stage.applyCharStuff(newChar, !event.params[7] ? strumLine.data.position : null, event.params[1], !event.params[7]);
 					if(event.params[6]) newChar.shader = oldChar.shader;
 
 					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
+						if (newChar.__swappedLeftRightAnims)
+							newChar.swapLeftRightAnimations();
+						if (newChar.isPlayer) 
+							newChar.flipX = !newChar.__baseFlipped;
+					
 						newChar.isPlayer = oldChar.isPlayer;
-						newChar.flipX = newChar.playerOffsets;
-						newChar.fixChar(newChar.__switchAnims, newChar.__autoInterval);
+						newChar.fixChar(true, false);
 						newChar.dance();
 
 						if (__cacheData != null) __cacheData.remove(__chosenChar);
@@ -1860,14 +1872,9 @@ class PlayState extends MusicBeatState
 					newChar.x += event.params[4];
 					newChar.y += event.params[5];
 
-					// undo ordering/multi-adding by applyCharStuff
-					if (members.indexOf(newChar) != -1) remove(newChar);
-
-					insert(members.indexOf(oldChar), newChar);
-
 					// useful for scripts
 					var scriptEvent = gameAndCharsEvent("onCharacterChange", EventManager.get(CharacterChangeEvent).recycle(
-						oldChar, newChar, event, strumLines.members[event.params[0]]
+						oldChar, newChar, event, strumLine
 					));
 
 					remove(oldChar);
@@ -1879,7 +1886,7 @@ class PlayState extends MusicBeatState
 						characterChangePool.get(char).push(oldChar);
 						oldChar.kill();
 					}
-					strumLines.members[event.params[0]].characters[event.params[1]] = newChar;
+					strumLine.characters[event.params[1]] = newChar;
 					newChar.scripts.event("onCharacterChange", scriptEvent);
 
 					//refresh icons

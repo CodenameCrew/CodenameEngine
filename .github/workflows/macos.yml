@@ -7,12 +7,13 @@ on:
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  HXCPP_OPTIMIZE_LINK: 1
 
 jobs:
   intel_build:
     name: Mac OS x64 Build
     permissions: write-all
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - name: Pulling the new commit
         uses: actions/checkout@v7
@@ -33,10 +34,10 @@ jobs:
       - name: Installing/Updating libraries
         run: |
           haxelib --always --quiet --global --skip-dependencies update haxelib
-          arch -x86_64 haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          arch -x86_64 haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
+          haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
@@ -139,6 +140,14 @@ jobs:
       - intel_build
       - arm_build
     steps:
+      - name: Download Packaging related files
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            packaging/mac/crash_guide.txt
+            LICENSE
+            NOTICE
+          sparse-checkout-cone-mode: false  # just to avoid downloading the entire folder if in the future we add more stuff
       - name: Download Mac OS x64 Full Build
         uses: actions/download-artifact@v8
         with:
@@ -164,6 +173,8 @@ jobs:
           lipo -create "$INTEL/lime.ndll" "$ARM/lime.ndll" -output "$BIN/lime.ndll"
           mkdir macosUniversal
           cp -R CodenameEngine.app macosUniversal
+          cp packaging/mac/crash_guide.txt "macosUniversal/IF IT CRASHES AT STARTUP.txt"
+          cp LICENSE NOTICE macosUniversal
       - name: Tar files
         run: tar -zcvf CodenameEngine.tar.gz -C macosUniversal .
       - name: Uploading Universal Mac OS bundle (executable)

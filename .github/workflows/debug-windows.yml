@@ -8,8 +8,8 @@ env:
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
 
 jobs:
-  debug_build:
-    name: Windows Debug Build
+  x64_debug_build:
+    name: Windows x64 Debug Build
     permissions: write-all
     runs-on: windows-2022
     steps:
@@ -31,11 +31,14 @@ jobs:
       - name: Installing/Updating libraries
         run: |
           haxelib --always --quiet --global --skip-dependencies update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-vscheck --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
         run: |
           haxelib run lime rebuild windows -nocolor -debug
           haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -debug
+      - name: Adding packaging files
+        shell: bash
+        run: cp LICENSE NOTICE export/debug/windows/bin/
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:

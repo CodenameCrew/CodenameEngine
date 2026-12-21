@@ -122,7 +122,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 	**/
 	public var strumScale:Float = 1;
 
-	public function new(characters:Array<Character>, startingPos:FlxPoint, strumScale:Float, cpu:Bool = false, opponentSide:Bool = true, ?controls:Controls, ?vocalPrefix:String = "") {
+	public function new(characters:Array<Character>, startingPos:FlxPoint, strumScale:Float, cpu:Bool = false, opponentSide:Bool = true, ?controls:Controls, ?vocalSuffix:String = "") {
 		super();
 		this.characters = characters;
 		this.startingPos = startingPos;
@@ -132,8 +132,8 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		this.controls = controls;
 		this.notes = new NoteGroup();
 
-		var v = (PlayState.instance != null) ? Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, vocalPrefix) : null;
-		if (v != null && vocalPrefix != "")
+		var v = (PlayState.instance != null) ? Paths.voices(PlayState.SONG.meta.name, PlayState.difficulty, vocalSuffix) : null;
+		if (v != null && vocalSuffix != "" && Assets.exists(v))
 			vocals = FlxG.sound.load(Options.streamedVocals ? v : flixel.sound.FlxSoundData.fromAssetKey(v, false));
 		else
 		{

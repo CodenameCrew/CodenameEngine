@@ -8,7 +8,7 @@ env:
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
 
 jobs:
-  debug_build:
+  x64_debug_build:
     name: Linux x64 Debug Build
     permissions: write-all
     runs-on: ubuntu-26.04
@@ -37,15 +37,21 @@ jobs:
           libpulse-dev libasound2-dev libpipewire-0.3-dev
       - name: Installing LibVLC
         run: |
-          sudo apt-get install libvlc-dev libvlccore-dev
+          sudo apt-get install -y libvlc-dev libvlccore-dev
       - name: Installing/Updating libraries
         run: |
           haxelib --always --quiet --global --skip-dependencies update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
           haxelib run lime rebuild linux -nocolor -debug
           haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -debug
+      - name: Adding packaging files
+        run: |
+          mkdir -p export/debug/linux/bin/packaging
+          cp -r packaging/freedesktop/. export/debug/linux/bin/packaging/
+          cp packaging/icon.png export/debug/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+          cp LICENSE NOTICE export/debug/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
       - name: Uploading artifact (entire build)
@@ -91,7 +97,7 @@ jobs:
       - name: Installing Haxe (TEMPORARY)
         run: |
           sudo apt-get update
-          sudo apt-get install haxe
+          sudo apt-get install -y "haxe=1:${HAXE_VERSION}-*"
           mkdir $HOME/haxelib
           haxelib setup $HOME/haxelib
       # - name: Restore existing build cache for faster compilation
@@ -111,15 +117,21 @@ jobs:
           libpulse-dev libasound2-dev libpipewire-0.3-dev
       - name: Installing LibVLC
         run: |
-          sudo apt-get install libvlc-dev libvlccore-dev
+          sudo apt-get install -y libvlc-dev libvlccore-dev
       - name: Installing/Updating libraries
         run: |
           haxelib --always --quiet --global --skip-dependencies update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
           haxelib run lime rebuild linux -nocolor -debug
           haxelib run lime build linux -DCOMPILE_EXPERIMENTAL -debug
+      - name: Adding packaging files
+        run: |
+          mkdir -p export/debug/linux/bin/packaging
+          cp -r packaging/freedesktop/. export/debug/linux/bin/packaging/
+          cp packaging/icon.png export/debug/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+          cp LICENSE NOTICE export/debug/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
       - name: Uploading artifact (entire build)
