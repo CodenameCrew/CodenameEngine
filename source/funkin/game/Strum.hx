@@ -146,13 +146,13 @@ class Strum extends FlxSprite {
 	}
 
 	public override function draw() {
-		if (cameras.length == 1) {
-			if (lastDrawCameras.length != 1 || lastDrawCameras[0] != cameras[0]) {
-				lastDrawCameras = [cameras[0]];
-			}
-		} else {
-			lastDrawCameras = cameras.copy();
-		}
+		var cams = cameras;
+		var len = cams.length;
+		if (lastDrawCameras.length != len)
+			lastDrawCameras = cams.copy();
+		else
+			for (i in 0...len) lastDrawCameras[i] = cams[i];
+
 		super.draw();
 	}
 
