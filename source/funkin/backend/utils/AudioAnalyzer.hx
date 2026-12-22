@@ -424,7 +424,8 @@ final class AudioAnalyzer {
 
 		if (pos == null) {
 			if (sound == null) return 0;
-			if ((pos = sound.time / 1000 * data.sampleRate - fftN) < 0) pos = 0;
+			// TODO: Fix decrement latency in sound.time getting out of bounds
+			if ((pos = (sound.time + sound.latency) / 1000 * data.sampleRate - fftN) < 0) pos = 0;
 			timeUnit = SAMPLE;
 		}
 
@@ -444,7 +445,8 @@ final class AudioAnalyzer {
 		if (pos == null) {
 			if (sound == null) return frequencies;
 			_check();
-			if ((pos = sound.time / 1000 * data.sampleRate - fftN) < 0) pos = 0;
+			// TODO: Fix decrement latency in sound.time getting out of bounds
+			if ((pos = (sound.time + sound.latency) / 1000 * data.sampleRate - fftN) < 0) pos = 0;
 			timeUnit = SAMPLE;
 		}
 		return getFrequenciesFromSamples(_samples = getSamples(pos, timeUnit, fftN, true, -1, gain, _samples), window, frequencies);
