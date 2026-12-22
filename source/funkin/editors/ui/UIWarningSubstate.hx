@@ -51,7 +51,7 @@ class UIWarningSubstate extends MusicBeatSubstate {
 						if(filter.shader is FunkinShader) {
 							var shader:FunkinShader = cast filter.shader;
 
-							if(shader.path == blurShader.path) {
+							if(shader.fragFileName == blurShader.fragFileName) {
 								shouldSkip = true;
 								break;
 							}
