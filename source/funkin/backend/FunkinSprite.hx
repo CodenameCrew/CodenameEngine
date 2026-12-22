@@ -138,7 +138,7 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 		if (!debugMode && isAnimFinished()) {
 			var name = getAnimName();
 
-			if (name != oldAnimName) return;
+			if (name == oldAnimName) return;
 			oldAnimName = name;
 
 			name += '-loop';
