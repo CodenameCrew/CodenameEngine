@@ -98,12 +98,6 @@ class Main extends Sprite
 
 		addChild(game = new FunkinGame(gameWidth, gameHeight, MainState, Options.framerate, Options.framerate, skipSplash, startFullscreen));
 
-		#if (cpp && HXCPP_GC_YIELDPOINT)
-		Lib.application.onFrameEnd.add(function() {
-			untyped __cpp__("__hxcpp_gc_yieldpoint()");
-		});
-		#end
-
 		#if (!mobile && !web)
 		addChild(framerateSprite = new Framerate());
 		SystemInfo.init();
@@ -133,7 +127,9 @@ class Main extends Sprite
 		FunkinCache.init();
 		Paths.assetsTree = new AssetsLibraryList();
 
+		#if UPDATE_CHECKING
 		funkin.backend.system.updating.UpdateUtil.init();
+		#end
 		Paths.init();
 
 		hscript.Interp.importRedirects = funkin.backend.scripting.Script.getDefaultImportRedirects();
