@@ -3,7 +3,7 @@ package funkin.editors.charter;
 import flixel.text.FlxText.FlxTextFormat;
 import flixel.text.FlxText.FlxTextFormatMarkerPair;
 import funkin.backend.chart.ChartData;
-import funkin.backend.shaders.CustomShader;
+import funkin.backend.shaders.FunkinShader;
 import funkin.game.Character;
 import funkin.game.HealthIcon;
 import funkin.game.Stage;
@@ -193,7 +193,7 @@ class StrumLineButton extends UIButton {
 	public var labels:Map<UISprite, UIText> = [];
 	public var XYComma:UIText;
 
-	public var cameraClipShader:CustomShader;
+	public var cameraClipShader:FunkinShader;
 
 	public function new(id:Int, strumLine:ChartStrumLine, parent:UIButtonList<StrumLineButton>) {
 		super(0, 0, '', function () {}, 620, 246);
@@ -219,7 +219,7 @@ class StrumLineButton extends UIButton {
 		members.push(charactersList);
 		idText = addLabelOn(charactersList, TU.translate("chartCreation.strumLine.format", [id]));
 
-		cameraClipShader = new CustomShader("engine/cameraClip");
+		cameraClipShader = FunkinShader.fromFile("engine/cameraClip");
 		cameraClipShader.hset("clipRect", [0, 0, 100, 100]);
 		charactersList.buttonCameras.addShader(cameraClipShader);
 

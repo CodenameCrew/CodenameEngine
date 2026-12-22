@@ -152,7 +152,7 @@ class DialogueCutscene extends ScriptedCutscene {
 		if ((curLine = dialogueLines.shift()) == null) {
 			if(lastLine != null && dialogueBox.hasAnimation(lastLine.bubble + "-close")) {
 				dialogueBox.playBubbleAnim(lastLine.bubble, "-close");
-				dialogueBox.animation.finishCallback = (_) -> close();
+				dialogueBox.animation.onFinish.addOnce((_) -> close());
 			} else {
 				FlxG.sound.play(dialogueBox.nextSFX);
 				close();
