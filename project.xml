@@ -195,7 +195,7 @@
 	<haxedef name="USE_ADAPTED_ASSETS" if="USE_ADAPTED_ASSETS"/>
 
 	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN"/>
-	<haxedef name="FLX_NO_DEBUG" unless="debug"/>
+	<haxedef name="FLX_NO_DEBUG"/>
 
 	<haxedef name="DISCORD_DISABLE_IO_THREAD" if="DISCORD_RPC"/>
 
@@ -230,7 +230,6 @@
 	<haxedef name="lime_disable_assets_version"/>
 
 	<haxedef name="HXCPP_M32" if="32bit"/>
-	<haxedef name="HXCPP_DEBUG_LINK" if="debug"/>
 	<!--C++20 seems doesn't seem to do anything but causes compile warnings-->
 	<!--<haxedef name="HXCPP_CPP20"/>-->
 	<!--<haxedef name="HXCPP_CLANG"/>-->
@@ -242,6 +241,10 @@
 	<haxedef name="HXCPP_STACK_LINE"/>
 	<haxedef name="HXCPP_STACK_TRACE"/>
 	<!--<haxedef name="HXCPP_CATCH_SEGV"/>-->
+	<section if="debug">
+		<haxedef name="HXCPP_DEBUG_LINK" unless="windows"/>
+		<haxedef name="HXCPP_PDB_FILE" value="../bin/CodenameEngine.pdb" if="windows"/>
+	</section>
 	<haxedef name="HXCPP_FAST_LINK" unless="debug || HXCPP_OPTIMIZE_LINK"/>
 	<!--<haxedef name="HXCPP_ALIGN_ALLOC"/>--> <!--hxcpp.h(71): warning C4005: 'HXCPP_ALIGN_ALLOC': macro redefinition-->
 

@@ -39,6 +39,14 @@ jobs:
       - name: Adding packaging files
         shell: bash
         run: cp LICENSE NOTICE export/debug/windows/bin/
+      - name: Uploading artifact (executable)
+        uses: actions/upload-artifact@v7
+        with:
+          name: Codename Engine Debug (Executable Only)
+          path: |
+            export/debug/windows/bin/CodenameEngine.exe
+            export/debug/windows/bin/CodenameEngine.pdb
+            export/debug/windows/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
