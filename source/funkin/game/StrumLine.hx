@@ -247,7 +247,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 	 * Updates a note.
 	 * This updates the position, state, and handles the input.
 	**/
-	public function updateNote(daNote:Note) {
+	public dynamic function updateNote(daNote:Note) {
 		__updateNote_strum = members[daNote.noteData];
 		if (__updateNote_strum == null) return;
 
@@ -298,13 +298,13 @@ class StrumLine extends FlxTypedGroup<Strum> {
 	var __justReleased:Array<Bool> = [];
 	var __notePerStrum:Array<Note> = [];
 
-	function __inputProcessPressed(note:Note) {
+	dynamic function __inputProcessPressed(note:Note) {
 		if (__pressed[note.strumID] && note.isSustainNote && note.strumTime < __updateNote_songPos && !note.wasGoodHit && note.sustainParent.wasGoodHit) {
 			if (PlayState.instance != null) PlayState.instance.goodNoteHit(this, note);
 			else __dispatchOnHit(note);
 		}
 	}
-	function __inputProcessJustPressed(note:Note) {
+	dynamic function __inputProcessJustPressed(note:Note) {
 		var strumID = note.strumID;
 		if (!__justPressed[strumID] || note.isSustainNote || note.wasGoodHit || !note.canBeHit) return;
 		
@@ -359,9 +359,9 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		if (PlayState.instance != null) PlayState.instance.gameAndCharsEvent("onInputUpdate", event);
 		if (event.cancelled) return;
 
-		__pressed = CoolUtil.getDefault(event.pressed, []);
-		__justPressed = CoolUtil.getDefault(event.justPressed, []);
-		__justReleased = CoolUtil.getDefault(event.justReleased, []);
+		__pressed = event.pressed ?? [];
+		__justPressed = event.justPressed ?? [];
+		__justReleased = event.justReleased ?? [];
 
 		if (__pressed.contains(true)) {
 			if (__justPressed.contains(true)) {
