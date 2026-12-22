@@ -86,10 +86,11 @@ class Flags {
 
 	/**
 	 * Preferred file extensions for the game's audio files.
+	 * NOTE: Having a fuckton of extensions can slow down the game, so i recommend override these with the types you actually use.
 	 */
 	public static var SOUND_EXTS:Array<String> = [#if web "mp3", "ogg", #else "ogg", "mp3", #end "flac", "opus", "wav"];
 	public static var VIDEO_EXTS:Array<String> = ["mp4", "webm", "mkv", "mov"]; // is there any more? // yes frakits
-	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg", "bmp", "dib", "svg", "gif", "webp"];
+	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg", "bmp", "svg", "gif", "webp"];
 
 	// DEPRECATED (Remove these later probably 5 API VERSION)
 	@:lazy public static var SOUND_EXT:Null<String> = null;

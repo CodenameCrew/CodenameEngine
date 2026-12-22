@@ -119,6 +119,7 @@
 
 	<!-- ____________________________ Window Settings ___________________________ -->
 
+	<!-- Remove color-depth="32" and transparent="true" if you are not planning to use window per-pixel transparency -->
 	<window hardware="true" color-depth="32" transparent="true" fps="0" orientation="landscape"/>
 	<window unless="desktop" width="0" height="0" vsync="true" fullscreen="true"/>
 	<window if="desktop" type="opengl" width="1280" height="720" fullscreen="false" resizable="true" vsync="false" allowHighDPI="true"/>
