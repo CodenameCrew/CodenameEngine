@@ -129,13 +129,20 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 		return spr;
 	}
 
+	private var oldAnimName:String = null; 
 	public override function update(elapsed:Float)
 	{
 		super.update(elapsed);
 
 		// hate how it looks like but hey at least its optimized and fast  - Nex
 		if (!debugMode && isAnimFinished()) {
-			var name = getAnimName() + '-loop';
+			var name = getAnimName();
+
+			if (name == oldAnimName) return;
+			oldAnimName = name;
+
+			name += '-loop';
+
 			if (hasAnim(name))
 				playAnim(name, null, lastAnimContext);
 		}

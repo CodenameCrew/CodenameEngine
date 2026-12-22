@@ -12,7 +12,7 @@ class MiscOptions extends TreeMenuScreen {
 		add(new Checkbox(getNameID('allowUpdates'), getDescID('allowUpdates'), 'allowUpdates'));
 		add(new Checkbox(getNameID('allowReleaseCandidates'), getDescID('allowReleaseCandidates'), 'allowReleaseCandidates'));
 		add(new TextOption(getNameID('checkForUpdates'), getDescID('checkForUpdates'), () -> {
-			funkin.backend.system.updating.UpdateUtil.check(Options.allowReleaseCandidates, true, (result) -> {
+			funkin.backend.system.updating.UpdateUtil.check(true, (result) -> {
 				if (result.needsUpdate) FlxG.switchState(new funkin.backend.system.updating.UpdateAvailableScreen(result));
 				else CoolUtil.playMenuSFX(CANCEL);
 			});
