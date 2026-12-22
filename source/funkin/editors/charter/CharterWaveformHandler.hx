@@ -77,7 +77,7 @@ class CharterWaveformHandler extends FlxBasic {
 		waveShader.data.textureRes.value = [0, 0];
 		waveShader.data.pixelOffset.value = [0];
 		waveShader.data.lowDetail.value = [Options.charterLowDetailWaveforms];
-		waveShader.data.volume.value = [sound.data?.volume ?? 1.0];
+		waveShader.data.volume.value = [sound?.data?.volume ?? 1.0];
 
 		if (Options.charterRainbowWaveforms)
 			waveShader.data.time.value = [0];
