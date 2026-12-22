@@ -8,11 +8,6 @@ import funkin.backend.scripting.events.sprite.PlayAnimContext;
 
 class Strum extends FunkinSprite {
 	/**
-	 * Extra data that can be added to the strum.
-	**/
-	//public var extra:Map<String, Dynamic> = [];
-
-	/**
 	 * Which animation suffix on characters that should be used when hitting notes.
 	 */
 	public var animSuffix:String = "";
@@ -277,13 +272,21 @@ class Strum extends FunkinSprite {
 	}
 
 	/**
+	 * Whether or not strum animations should center offset/origin on this strum.
+	 * Disable for more manual offset adjustment (e.g. texture atlas)
+	**/
+	public var autoCenterOffsets:Bool = true;
+
+	/**
 	 * Plays an animation.
 	 * @param anim The animation name
 	 * @param force Whenever the animation should be forced to play
 	**/
 	override public function playAnim(AnimName:String, ?Force:Null<Bool> = true, Context:PlayAnimContext = LOCK, Reversed:Bool = false, Frame:Int = 0) {
 		super.playAnim(AnimName, Force, LOCK /* so it keeps old behavior */, Reversed, Frame);
-		centerOffsets();
-		centerOrigin();
+		if (autoCenterOffsets) {
+			centerOffsets();
+			centerOrigin();
+		}
 	}
 }

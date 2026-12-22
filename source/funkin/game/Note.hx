@@ -12,8 +12,6 @@ using StringTools;
 @:allow(funkin.game.PlayState)
 class Note extends FunkinSprite
 {
-	//public var extra:Map<String, Dynamic> = [];
-
 	public var strumTime:Float = 0;
 
 	public var mustPress(get, never):Bool;
