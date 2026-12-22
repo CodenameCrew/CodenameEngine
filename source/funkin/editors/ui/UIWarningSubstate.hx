@@ -11,7 +11,7 @@ import openfl.filters.ShaderFilter;
 class UIWarningSubstate extends MusicBeatSubstate {
 	var camShaders:Array<FlxCamera> = [];
 	var blurShader:FunkinShader = {
-		var _ = new FunkinShader(Options.intensiveBlur ? "engine/editorBlur" : "engine/editorBlurFast");
+		var _ = FunkinShader.fromFile(Options.intensiveBlur ? "engine/editorBlur" : "engine/editorBlurFast");
 		if(!Options.intensiveBlur) {
 			var noiseTexture:ShaderInput<openfl.display.BitmapData> = _.data.noiseTexture;
 			noiseTexture.input = Assets.getBitmapData("assets/shaders/noise256.png");
