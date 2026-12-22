@@ -598,6 +598,8 @@ final class AudioAnalyzer {
 
 	inline function _readData(startIndex:Int, endIndex:Int, callback:ReadCallback) {
 		if (endIndex > data.buffer.data.byteLength) endIndex = data.buffer.data.byteLength;
+		if (startIndex < 0) startIndex = 0;
+
 		var buffer = data.buffer.data.buffer, byteRate = data.bitsPerSample >> 3, c = 0;
 		while (startIndex < endIndex) {
 			callback(getByte(buffer, startIndex, byteRate), c);
