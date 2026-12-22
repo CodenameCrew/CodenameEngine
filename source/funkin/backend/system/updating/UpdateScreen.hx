@@ -5,7 +5,7 @@ import flixel.sound.FlxSound;
 import flixel.ui.FlxBar;
 import funkin.backend.FunkinText;
 import funkin.backend.shaders.FunkinShader;
-import funkin.backend.system.updating.UpdateUtil.UpdateCheckCallback;
+import funkin.backend.system.updating.UpdateUtil.UpdateCheckResult;
 import funkin.menus.TitleState;
 
 import funkin.backend.system.net.FileDownloaderURL.DownloadProgress;

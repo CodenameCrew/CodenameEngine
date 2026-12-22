@@ -80,12 +80,10 @@ class DialogueBox extends FunkinSprite {
 					default: OUTLINE;
 				}
 				text.borderQuality = Std.parseFloat(textNode.getAtt("borderQuality")).getDefaultFloat(1);
+				text.shadowOffset.x = Std.parseFloat(textNode.getAtt("shadowOffsetX")).getDefaultFloat(1);
+				text.shadowOffset.y = Std.parseFloat(textNode.getAtt("shadowOffsetY")).getDefaultFloat(1);
 				text.borderSize = Std.parseFloat(textNode.getAtt("borderSize")).getDefaultFloat(1);
 				text.borderColor = textNode.getAtt("borderColor").getColorFromDynamic().getDefault(0xFFFFFFFF);
-
-				final shadowOffsetX:Float = Std.parseFloat(textNode.getAtt("shadowOffsetX")).getDefaultFloat(1);
-				final shadowOffsetY:Float = Std.parseFloat(textNode.getAtt("shadowOffsetY")).getDefaultFloat(1);
-				text.setBorderStyle(SHADOW_XY(shadowOffsetX, shadowOffsetY));
 			}
 		} catch(e) {
 			active = false;
