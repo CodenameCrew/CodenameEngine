@@ -239,6 +239,8 @@
 		<haxedef name="HXCPP_GC_BLOCK_16K"/>
 		<!-- Reduces GC Overhead, fast bump allocation -->
 		<haxedef name="HXCPP_GC_NURSERY"/>
+		<!-- Requires the hxcpp fork that exports __hxcpp_gc_yieldpoint, requests GC to run after frame has rendered instead of every allocs -->
+		<haxedef name="HXCPP_GC_YIELDPOINT"/>
 		<haxedef name="HXCPP_CHECK_POINTER"/>
 		<haxedef name="HXCPP_STACK_LINE"/>
 		<haxedef name="HXCPP_STACK_TRACE"/>

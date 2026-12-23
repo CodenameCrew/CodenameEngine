@@ -98,6 +98,13 @@ class Main extends Sprite
 
 		addChild(game = new FunkinGame(gameWidth, gameHeight, MainState, Options.framerate, Options.framerate, skipSplash, startFullscreen));
 
+		#if HXCPP_GC_YIELDPOINT
+		// Basically asks Garbage Collector to run during idle pause instead of every allocations.
+		Lib.application.onFrameEnd.add(function() {
+			untyped __cpp__("__hxcpp_gc_yieldpoint()");
+		});
+		#end
+
 		#if (!mobile && !web)
 		addChild(framerateSprite = new Framerate());
 		SystemInfo.init();
