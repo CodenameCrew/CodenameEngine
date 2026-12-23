@@ -247,8 +247,9 @@
 		<!--<haxedef name="HXCPP_CATCH_SEGV"/>-->
 		<section if="debug">
 			<!-- in Windows, it uses pdb instead of debug linking, although pdb file aren't meant to shared, only stored in developers -->
+			<!-- CodenameEngine.pdb are created in export/debug/platform/obj -->
 			<haxedef name="HXCPP_DEBUG_LINK" unless="windows"/>
-			<haxedef name="HXCPP_PDB_FILE" value="../bin/CodenameEngine.pdb" if="windows"/>
+			<haxedef name="HXCPP_PDB_FILE" value="CodenameEngine.pdb" if="windows"/>
 		</section>
 		<haxedef name="HXCPP_FAST_LINK" unless="debug || HXCPP_OPTIMIZE_LINK"/>
 		<!--<haxedef name="HXCPP_ALIGN_ALLOC"/>--> <!--hxcpp.h(71): warning C4005: 'HXCPP_ALIGN_ALLOC': macro redefinition-->

@@ -45,13 +45,17 @@ jobs:
           name: Codename Engine Debug (Executable Only)
           path: |
             export/debug/windows/bin/CodenameEngine.exe
-            export/debug/windows/bin/CodenameEngine.pdb
             export/debug/windows/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
           name: Codename Engine Debug
           path: export/debug/windows/bin
+      - name: Uploading artifact (debug symbols)
+        uses: actions/upload-artifact@v7
+        with:
+          name: Codename Engine Debug Symbols
+          path: export/debug/windows/obj/CodenameEngine.pdb
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:
