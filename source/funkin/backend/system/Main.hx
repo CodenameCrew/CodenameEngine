@@ -100,9 +100,15 @@ class Main extends Sprite
 
 		#if HXCPP_GC_YIELDPOINT
 		// Basically asks Garbage Collector to run during idle pause instead of every allocations.
+		var yieldpoint = true;
 		Lib.application.onFrameEnd.add(function() {
-			untyped __cpp__("__hxcpp_gc_yieldpoint()");
+			if (yieldpoint) untyped __cpp__("__hxcpp_gc_yieldpoint()");
 		});
+
+		Lib.application.onExit.add(function(_) {
+			yieldpoint = false;
+			cpp.vm.Gc.enable(false);
+		}, false, 100000);
 		#end
 
 		#if (!mobile && !web)
