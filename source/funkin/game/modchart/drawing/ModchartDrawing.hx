@@ -2,6 +2,7 @@ package funkin.game.modchart.drawing;
 
 import flixel.math.FlxAngle;
 import funkin.backend.system.Conductor;
+import funkin.game.modchart.ModchartManager;
 
 /*
 TODO:
@@ -17,6 +18,7 @@ class ModchartDrawing {
 	public var parent:ModchartManager;
 
 	public var queue:QueuedDraw = new QueuedDraw();
+	public var attachQueue:QueuedDraw = new QueuedDraw();
 	public var models:Array<ModchartModel> = [];
 	
 	public var holdSubdivisions:Int = 8;
@@ -26,6 +28,7 @@ class ModchartDrawing {
 	public var lowerHoldQueue:QueuedDraw = new QueuedDraw();
 
 	public var strumLines:FlxTypedGroup<StrumLine>;
+	public var attachLists:AttachmentLists = new AttachmentLists();
 	var __fieldsVisible:Bool = true;
 
 	public function new(parent:ModchartManager, strumLines:FlxTypedGroup<StrumLine>) {
@@ -43,6 +46,9 @@ class ModchartDrawing {
 
 
 	function drawStrum(strum:Strum, index:Int) {
+		if (!strum.visible)
+			return;
+
 		var angle = strum.getNotesAngle();
 		if (angle != Strum.__lastNoteAngle) {
 			Strum.__lastNoteAngle = angle;
@@ -65,11 +71,38 @@ class ModchartDrawing {
 				mod.edit(queue);
 		}
 		getModel(queue).buildFromQueue(queue);
+
+		inline function ratio(from:Float, to:Float)
+			return from == 0 || to == 0 ? 0 : (to / from);
+
+		for (i in 0...attachLists.objects.length) {
+			if (attachLists.strums[i] != strum)
+				return;
+			final mem = attachLists.objects[i];
+
+			attachQueue.copyFrom(queue);
+			attachQueue.position.x += (mem.x + mem.width * 0.5) - (strum.x + strum.width * 0.5);
+			attachQueue.position.y += (mem.y + mem.height * 0.5) - (strum.y + strum.height * 0.5);
+			attachQueue.position.z += 3;
+
+			attachQueue.scale.x *= ratio(strum.scale.x, mem.scale.x);
+			attachQueue.scale.y *= ratio(strum.scale.y, mem.scale.y);
+			attachQueue.rotation.z += mem.angle - strum.angle;
+
+			attachQueue.color.redMultiplier *= ratio(strum.colorTransform.redMultiplier, mem.colorTransform.redMultiplier);
+			attachQueue.color.greenMultiplier *= ratio(strum.colorTransform.greenMultiplier, mem.colorTransform.greenMultiplier);
+			attachQueue.color.blueMultiplier *= ratio(strum.colorTransform.blueMultiplier, mem.colorTransform.blueMultiplier);
+			attachQueue.color.alphaMultiplier *= ratio(strum.colorTransform.alphaMultiplier, mem.colorTransform.alphaMultiplier);
+
+			attachQueue.object = mem;
+			@:privateAccess attachQueue.frame = mem._frame;
+			getModel(attachQueue).buildFromQueue(attachQueue);
+		}
 	}
 
 	// ignoreHolds is because if there were two sustains, the lines would ping pong to each other due to reuseQueue
 	function drawNote(note:Note, index:Int, ignoreHolds:Bool) {
-		if ((note.isSustainNote && note.prevNote.exists) && ignoreHolds)
+		if (!note.visible || ((note.isSustainNote && note.prevNote.exists) && ignoreHolds))
 			return;
 
 		final strum = note.__strum;
@@ -215,6 +248,10 @@ class ModchartDrawing {
 		// store the strumlines' visibility and if this is visible, hide it internally
 		__fieldsVisible = strumLines.visible;
 		strumLines.visible = !parent.visible && __fieldsVisible;
+		
+		attachLists.reset();
+		for (func in parent.attachmentFuncs)
+			func(attachLists);
 
 		var oldDefaultCams = FlxCamera._defaultCameras;
 		if (parent._cameras != null)
@@ -259,5 +296,6 @@ class ModchartDrawing {
 	function postDraw() {
 		// i can trust you to not crash right
 		strumLines.visible = __fieldsVisible;
+		attachLists.reshowObjects();
 	}
 }

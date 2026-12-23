@@ -3,6 +3,7 @@ package funkin.game.modchart.drawing;
 import lime.utils.UInt16Array;
 import lime.graphics.opengl.GL;
 import foxlite.texture.FoxTexture;
+import foxlite.texture.FoxTextureFilter;
 import foxlite.mesh.buffer.FoxVertexBufferType;
 import foxlite.mesh.buffer.FoxVertexBuffer;
 import foxlite.mesh.buffer.FoxIndexBuffer;
@@ -69,7 +70,8 @@ class ModchartModel extends FoxModel {
 	var finalColors:Array<Float> = [];
 	var finalStealth:Array<Float> = [];
 
-	public var curTex:BitmapData;
+	public var curTex:BitmapData = null;
+	public var curAntialiasing:Bool = false;
 	// public var curShader:FoxShader;
 	// public var curField:StrumLine;
 	public var elemCount:Int = 0;
@@ -95,11 +97,22 @@ class ModchartModel extends FoxModel {
 
 	public function buildFromQueue(queue:QueuedDraw) {
 		if (vertexCount == 0) {
-			curTex = getTex(queue);
-			if (modMesh.material.textures.exists("bitmap"))
-				modMesh.material.textures.get("bitmap").take(curTex);
-			else
-				modMesh.material.textures.set("bitmap", FoxTexture.wrap(curTex));
+			var nextTex = getTex(queue);
+			if (curTex != nextTex || curAntialiasing != queue.antialiasing) {
+				curTex = nextTex;
+				curAntialiasing = queue.antialiasing;
+
+				var foxTex = modMesh.material.textures.get("bitmap");
+				if (foxTex == null) {
+					foxTex = new FoxTexture();
+					modMesh.material.textures.set("bitmap", foxTex);
+				}
+	
+				// i'm not using FoxTexture.take since that gave me black boxes on some of them
+				// i may have to bring that up with the team behind the fork
+				foxTex.takeGL(curTex.getTexture(foxTex.context));
+				foxTex.filter = curAntialiasing ? FoxTextureFilter.LINEAR : FoxTextureFilter.NEAREST;
+			}
 		}
 
 		final frame = queue.frame.frame;

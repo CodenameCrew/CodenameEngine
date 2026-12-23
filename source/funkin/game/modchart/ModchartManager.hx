@@ -18,6 +18,32 @@ typedef NodeFunc = (values:Array<Float>, Int) -> Array<Float>; // otherwise it d
 	public var alwaysRun:Bool;
 }
 
+class AttachmentLists {
+	public var objects:Array<FlxSprite> = [];
+	public var strums:Array<Strum> = [];
+
+	public function add(object:FlxSprite, associatedStrum:Strum) {
+		if (associatedStrum == null || object == null || !object.exists || !object.visible)
+			return;
+
+		objects.push(object);
+		strums.push(associatedStrum);
+		object.visible = false;
+	}
+
+	public function reshowObjects() {
+		for (obj in objects)
+			obj.visible = true;
+	}
+
+	public function reset() {
+		objects.resize(0);
+		strums.resize(0);
+	}
+
+	public function new() {}
+}
+
 // DOCUMENTATION PENDING
 class ModchartManager extends FoxScene {
 	public static var references:Map<String, Class<BaseModifier>>;
@@ -38,6 +64,7 @@ class ModchartManager extends FoxScene {
 	public var laneCount:Int = 1;
 
 	public var drawer:ModchartDrawing;
+	public var attachmentFuncs:Array<AttachmentLists->Void> = [];
 	public var strumLines(get, never):FlxTypedGroup<StrumLine>;
 	public var downscroll:Bool = false;
 
@@ -131,6 +158,37 @@ class ModchartManager extends FoxScene {
 			outputs: outputs,
 			references: references,
 			alwaysRun: alwaysRun
+		});
+	}
+
+	public function addAttachmentFunc(func:AttachmentLists->Void) {
+		if (func != null)
+			attachmentFuncs.push(func);
+	}
+	public function addAttachmentGroup<T:FlxSprite>(group:Dynamic, getStrum:Int->T->Strum) {
+		var members:Array<T> = null;
+		var object:FlxBasic = null;
+		if (group is Array) {
+			members = cast group;
+		} else if (group is FlxTypedGroup || group is FlxTypedSpriteGroup) {
+			members = group.members; // it'll reflection grab right
+			object = cast group;
+		}
+
+		if (members == null) {
+			Logs.error('AttachmentGroup: $group must be an array/group of sprites.');
+			return;
+		} else if (getStrum == null) {
+			Logs.error('AttachmentGroup: 2nd argument must be able to return an associated strum.');
+			return;
+		}
+
+		attachmentFuncs.push(function(data:AttachmentLists) {
+			if (object != null && (!object.exists || !object.visible))
+				return;
+
+			for (i in 0...members.length)
+				data.add(members[i], getStrum(i, members[i]));
 		});
 	}
 
