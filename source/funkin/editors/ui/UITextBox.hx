@@ -123,7 +123,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				curPos.put();
 			} else {
 				if (__wasFocused) {
-					// dont disable tying if another text box took focus
+					// dont disable typing if another text box took focus
 					if(!(UIState.state.currentFocus is UITextBox)) {
 						FlxG.stage.window.textInputEnabled = false;
 					}
@@ -180,7 +180,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		final index = __getIndexAtPoint(pos);
 		pos.put();
-		return index; // <3
+		return index;
 	}
 
 	function __getIndexOnLine(direction:Int):Int {
@@ -198,7 +198,6 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		);
 		final index = __getIndexAtPoint(point);
 		point.put();
-		//return __getIndexAtPoint(px, py);
 		return index;
 	}
 	#end
