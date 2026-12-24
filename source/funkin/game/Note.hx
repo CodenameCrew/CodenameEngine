@@ -206,6 +206,7 @@ class Note extends FunkinSprite
 			{
 				prevNote.nextSustain = this;
 				prevNote.playAnim('hold');
+				prevNote.updateHitbox();
 			}
 		} else {
 			playAnim("scroll");
