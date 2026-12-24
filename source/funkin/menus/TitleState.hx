@@ -161,7 +161,6 @@ class TitleState extends MusicBeatState
 		if (!force && !Flags.DISABLE_AUTOUPDATER) {
 			// if for some reason this errors out, and doesn't execute the function, we start a timer.
 			new FlxTimer().start(1, (tmr) -> {
-				trace(tmr.loopsLeft, hasCheckedUpdates);
 				if (tmr.loopsLeft >= 1) return;
 				goingToMenu = false;
 				goToMainMenu(true);
