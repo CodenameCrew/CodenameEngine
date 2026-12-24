@@ -45,11 +45,8 @@ class UpdateUtil {
 	}
 
 	private static inline function __shouldCheck(force:Bool = false):Bool {
-		#if COMPILE_EXPERIMENTAL return false;
-		#else
 		if (!Options.allowUpdates) return false;
 		return force || (Date.now().getTime() - lastUpdateCheck.date.getTime() > CHECK_UPDATES_EVERY);
-		#end
 	}
 
 	//
@@ -72,20 +69,24 @@ class UpdateUtil {
 
 			lastUpdateCheck.releases = getReleases(allowRC);
 			if (lastUpdateCheck.releases.length <= 0) return finish();
-
 			var latestRelease:GitHubRelease = lastUpdateCheck.releases[0];
-			// If our commit isn't the same commit as the release then we should update, or if it is and it's a new Tag for some reason, sure 🤷‍♂️
-			lastUpdateCheck.needsUpdate = (
-				latestRelease.target_commitish != GitCommitMacro.commitHashLong || 
-				latestRelease.tag_name != Flags.UPDATER_VERSION_TAG
-			);
+
 			lastUpdateCheck.success = true;
-			lastUpdateCheck.versionTag = latestRelease.tag_name;
 			lastUpdateCheck.error = null;
+			lastUpdateCheck.versionTag = latestRelease.tag_name;
+
+			// If we have the same commit hash as the release we are getting... safe to say we are up-to-date.
+			// We also check if the latest release tag
+			var latestTag:String = (allowRC) ? GitCommitMacro.releaseTags.pop().tag : GitCommitMacro.releaseTags.filter((data) -> return !data.tag.contains('-rc')).pop().tag;
+			lastUpdateCheck.needsUpdate = (
+				latestRelease.target_commitish != GitCommitMacro.commitHashLong &&
+				latestRelease.tag_name != latestTag
+			);
 		} catch (e:Dynamic) {
 			lastUpdateCheck.date = Date.now();
 			lastUpdateCheck.success = lastUpdateCheck.needsUpdate = false;
 			lastUpdateCheck.error = e.toString();
+			lastUpdateCheck.releases = []; // in case we had a successful check, we shouldn't keep the og reference.
 		}
 
 		finish();

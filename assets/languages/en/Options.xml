@@ -190,6 +190,8 @@
 
 		<str id="checkForUpdates-name">Check for Updates</str>
 		<str id="checkForUpdates-desc">Select this option to check for new engine updates.</str>
+		<str id="checkForUpdates-check">Checking...</str>
+		<str id="checkForUpdates-noUpdateFound">No update found.</str>
 
 		<str id="devMode-name">Developer Mode</str>
 		<str id="devMode-desc">If checked, you will be able to access developer features like certain keybinds, editors, developer options, state reloads, console and more.</str>

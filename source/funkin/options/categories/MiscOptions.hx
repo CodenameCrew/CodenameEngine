@@ -3,6 +3,7 @@ package funkin.options.categories;
 import funkin.savedata.FunkinSave;
 
 class MiscOptions extends TreeMenuScreen {
+	var checkForUpdates:TextOption;
 	public function new() {
 		super('optionsTree.miscellaneous-name', 'optionsTree.miscellaneous-desc', 'MiscOptions.');
 
@@ -11,10 +12,11 @@ class MiscOptions extends TreeMenuScreen {
 		#if UPDATE_CHECKING
 		add(new Checkbox(getNameID('allowUpdates'), getDescID('allowUpdates'), 'allowUpdates'));
 		add(new Checkbox(getNameID('allowReleaseCandidates'), getDescID('allowReleaseCandidates'), 'allowReleaseCandidates'));
-		add(new TextOption(getNameID('checkForUpdates'), getDescID('checkForUpdates'), () -> {
+		add(checkForUpdates = new TextOption(getNameID('checkForUpdates'), getDescID('checkForUpdates'), () -> {
+			checkForUpdates.rawText = getID('checkForUpdates-check');
 			funkin.backend.system.updating.UpdateUtil.check(Options.allowReleaseCandidates, true, (result) -> {
 				if (result.needsUpdate) FlxG.switchState(new funkin.backend.system.updating.UpdateAvailableScreen(result));
-				else CoolUtil.playMenuSFX(CANCEL);
+				else checkForUpdates.rawText = getID('checkForUpdates-noUpdateFound');
 			});
 		}));
 		#end
