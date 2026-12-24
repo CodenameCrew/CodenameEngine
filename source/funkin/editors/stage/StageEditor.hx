@@ -466,8 +466,8 @@ class StageEditor extends UIState {
 
 			if (mouseMode == NONE && prevMode == NONE) {
 				if (FlxG.mouse.pressed) {
-					var x = FlxG.mouse.deltaScreenX;
-					var y = FlxG.mouse.deltaScreenY;
+					var x = FlxG.mouse.deltaViewX;
+					var y = FlxG.mouse.deltaViewY;
 					movedTillRel.x += x; movedTillRel.y += y;
 					nextScroll.set(nextScroll.x - x, nextScroll.y - y);
 					currentCursor = HAND;

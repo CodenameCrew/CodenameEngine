@@ -7,12 +7,13 @@ on:
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  HXCPP_OPTIMIZE_LINK: 1
 
 jobs:
-  build:
-    name: Windows Build
+  x64_build:
+    name: Windows x64 Build
     permissions: write-all
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - name: Pulling the new commit
         uses: actions/checkout@v7
@@ -32,15 +33,13 @@ jobs:
       #       export/release/windows/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck
+          haxelib --always --quiet --global --skip-dependencies update haxelib
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
-        run: |
-          haxelib run lime setup -alias -y -nocffi
-          haxelib run lime rebuild hxcpp
-          haxelib run lime rebuild tools
-          haxelib run lime rebuild windows -nocolor -release
-          haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -DHXCPP_OPTIMIZE_LINK
+        run: haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -DHXCPP_PDB_FILE="CodenameEngine.pdb"
+      - name: Adding packaging files
+        shell: bash  # fuck the comma, at least we're sure
+        run: cp LICENSE NOTICE export/release/windows/bin/
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
         with:
@@ -53,6 +52,11 @@ jobs:
         with:
           name: Codename Engine
           path: export/release/windows/bin
+      - name: Uploading artifact (debug symbols)
+        uses: actions/upload-artifact@v7
+        with:
+          name: Codename Engine Debug Symbols
+          path: export/release/windows/obj/CodenameEngine.pdb
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:

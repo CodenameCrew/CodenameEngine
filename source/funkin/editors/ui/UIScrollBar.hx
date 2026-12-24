@@ -49,7 +49,7 @@ class UIScrollBar extends UISprite {
 
 		if (isScrolling) {
 			thumb.framesOffset = 18;
-			var mousePos = FlxG.mouse.getScreenPosition(__lastDrawCameras[0], FlxPoint.get());
+			var mousePos = FlxG.mouse.getViewPosition(__lastDrawCameras[0], FlxPoint.get());
 			var yPos = CoolUtil.bound(FlxMath.remapToRange(mousePos.y, y, y+height, -(size/2), length + size), 0, length);
 			if (yPos >= 0 && yPos < length) {
 				value = yPos;

@@ -2,9 +2,8 @@ package funkin.backend.system.updating;
 
 import funkin.backend.system.github.GitHub;
 import funkin.backend.system.github.GitHubRelease;
-#if ALLOW_MULTITHREADING
-import funkin.backend.utils.ThreadUtil;
-#end
+import funkin.backend.system.macros.GitCommitMacro;
+import funkin.backend.system.Logs;
 
 import lime.app.Application;
 
@@ -13,6 +12,9 @@ import sys.FileSystem;
 import haxe.io.Path;
 
 #if (target.threaded)
+#if ALLOW_MULTITHREADING
+import funkin.backend.utils.ThreadUtil;
+#end
 import sys.thread.Thread;
 import sys.thread.Mutex;
 #end
@@ -20,10 +22,12 @@ import sys.thread.Mutex;
 using funkin.backend.system.github.GitHub;
 
 class UpdateUtil {
-	public static var lastUpdateCheck:Null<UpdateCheckCallback>;
+	public static var CHECK_UPDATES_EVERY:Int = (60 * 60 * 1000); // 1 hour in milliseconds
+
+	public static var lastUpdateCheck:Null<UpdateCheckResult>;
 
 	#if (target.threaded)
-	private static var __waitCallbacks:Array<UpdateCheckCallback->Void>;
+	private static var __waitCallbacks:Array<UpdateCheckResult->Void>;
 	private static var __mutex:Mutex;
 	#end
 
@@ -38,42 +42,44 @@ class UpdateUtil {
 		__waitCallbacks = [];
 		__mutex = new Mutex();
 
-		#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(checkForUpdates.bind(true, false));
+		#if UPDATE_CHECKING
+		#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(true, false));
+		#end
 		#end
 	}
 
-	public static function getNameOfExecutable():String
-	{
-		return #if windows "CodenameEngine.exe" #else "CodenameEngine" #end;
-	}
-
-	public static function getNameOfUpdateExecutable():String
-	{
-		var target:String = #if windows "windows.exe" #end
-							#if mac "mac" #end
-							#if linux "linux" #end;
-		return 'update-${target}';
-	}
-
-	public static function waitForUpdates(force = false, callback:UpdateCheckCallback->Void, lazy = false) {
+	public static function check(force = false, callback:UpdateCheckResult->Void, lazy = false) {
 		#if (target.threaded)
 		if (__mutex.tryAcquire()) {
-			__mutex.release();
 			if (__shouldCheck(lazy) || force) {
 				__waitCallbacks.push(callback);
-				#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(checkForUpdates.bind(force, false));
+				__mutex.release();
+				#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(force, false));
 			}
-			else
+			else {
+				__mutex.release();
 				callback(lastUpdateCheck);
+			}
 		}
 		else
 			__waitCallbacks.push(callback);
 		#else
-		callback(checkForUpdates(true, false));
+		callback(__check(true, false));
 		#end
 	}
 
-	public static function checkForUpdates(force = false, lazy = false):UpdateCheckCallback {
+	public static function getReleases(?allowRC:Bool):Array<GitHubRelease> {
+		var releases:Array<GitHubRelease> = [];
+		try { releases = GitHub.getReleases(Flags.UPDATER_REPO_OWNER, Flags.UPDATER_REPO_NAME, (e) -> throw e); }
+		catch (e) {
+			Logs.error('Failed to get releases: ${e.details()}');
+			return releases;
+		}
+
+		return GitHub.filterReleases(releases, allowRC ?? Options.allowReleaseCandidates);
+	}
+
+	@:dox(hide) private static function __check(force = false, lazy = false):UpdateCheckResult {
 		#if (target.threaded)
 		var wasAcquired = !__mutex.tryAcquire();
 		if (wasAcquired) __mutex.acquire();
@@ -96,82 +102,67 @@ class UpdateUtil {
 	}
 
 	#if (target.threaded)
-	static function __callWaitCallbacks() {
+	@:dox(hide) private static function __callWaitCallbacks() {
 		for (callback in __waitCallbacks) callback(lastUpdateCheck);
 		__waitCallbacks.resize(0);
 	}
 	#end
 
-	static function __checkForUpdates():UpdateCheckCallback {
-		var curTag = 'v' + (Flags.VERSION == null ? Application.current.meta.get('version') : Flags.VERSION), error = false;
-		var newUpdates = __doReleaseFiltering(GitHub.getReleases(Flags.REPO_OWNER, Flags.REPO_NAME, (e) -> {
-			error = true;
-		}), curTag);
+	@:dox(hide) private static function __checkForUpdates():UpdateCheckResult {
+		var updateCheck:UpdateCheckResult;
 
-		var updateCheck:UpdateCheckCallback = {
-			success: !error,
-			newUpdate: !error && newUpdates.length > 0,
-			currentVersionTag: curTag,
-			date: Date.now()
+		try {
+			var releases = GitHub.filterReleases(GitHub.getReleases(Flags.UPDATER_REPO_OWNER, Flags.UPDATER_REPO_NAME, (e) -> throw e),
+				Options.allowReleaseCandidates);
+
+			var latestRelease = releases[0];
+
+			updateCheck = {
+				success: true,
+				needsUpdate: latestRelease != null && (latestRelease.target_commitish != GitCommitMacro.commitHashLong || latestRelease.tag_name != Flags.UPDATER_VERSION_TAG),
+				releases: releases,
+				date: Date.now(),
+				versionTag: latestRelease.tag_name,
+				error: null,
+				rcAllowed: Options.allowReleaseCandidates
+			};
+
+			lastUpdateCheck = updateCheck;
+		}
+		catch (e) {
+			Logs.error('Failed to get releases: ${e.details()}');
+
+			updateCheck = {
+				success: false,
+				needsUpdate: false,
+				releases: [],
+				date: Date.now(),
+				error: e.toString(),
+				rcAllowed: Options.allowReleaseCandidates
+			}
+
+			if (lastUpdateCheck == null) lastUpdateCheck = updateCheck;
 		}
 
-		if (updateCheck.newUpdate) updateCheck.newVersionTag = (updateCheck.updates = newUpdates).last().tag_name;
 		return updateCheck;
 	}
 
-	static function __shouldCheck(lazy:Bool):Bool
-		return lastUpdateCheck == null || !lazy && (!lastUpdateCheck.newUpdate || Date.now().getTime() - lastUpdateCheck.date.getTime() > 1800000);
-
-	static function __doReleaseFiltering(releases:Array<GitHubRelease>, currentVersionTag:String) {
-		releases = releases.filterReleases(Options.betaUpdates, false);
-
-		if (releases.length <= 0)
-			return releases;
-
-		var newArray:Array<GitHubRelease> = [], __curVersionPos = -2;
-		var thisVersionExists:Bool = false;
-		var skipNextBinaryChecks:Bool = false;
-		for(index in 0...releases.length) {
-			var i = index;
-
-			var release = releases[i];
-			var containsBinary = skipNextBinaryChecks;
-			if (!containsBinary) {
-				for(asset in release.assets) {
-					if (asset.name.toLowerCase() == AsyncUpdater.executableGitHubName.toLowerCase()) {
-						containsBinary = true;
-						break;
-					}
-				}
-			}
-			if (containsBinary) {
-				skipNextBinaryChecks = true; // no need to check for older versions
-				if (release.tag_name == currentVersionTag) {
-					__curVersionPos = -1;
-					thisVersionExists = true;
-				}
-				newArray.insert(0, release);
-				if (__curVersionPos > -2) __curVersionPos++;
-			}
-		}
-		if (!thisVersionExists) return [];
-		if (__curVersionPos < -1)
-			__curVersionPos = -1;
-
-		return newArray.length <= 0 ? newArray : newArray.splice(__curVersionPos+1, newArray.length-(__curVersionPos+1));
+	private static function __shouldCheck(lazy:Bool):Bool {
+		#if UPDATE_CHECKING
+		if (!Options.allowUpdates) return false;
+		return lastUpdateCheck == null || (Options.allowReleaseCandidates != lastUpdateCheck.rcAllowed) || !lazy && Date.now().getTime() - lastUpdateCheck.date.getTime() > CHECK_UPDATES_EVERY;
+		#else
+		return false;
+		#end
 	}
 }
 
-typedef UpdateCheckCallback = {
+typedef UpdateCheckResult = {
 	var success:Bool;
-
-	var newUpdate:Bool;
-
-	@:optional var currentVersionTag:String;
-
-	@:optional var newVersionTag:String;
-
-	@:optional var updates:Array<GitHubRelease>;
-
-	@:optional var date:Date;
+	var needsUpdate:Bool;
+	var releases:Array<GitHubRelease>;
+	var date:Date;
+	var error:Null<String>;
+	var rcAllowed:Bool;
+	@:optional var versionTag:String;
 }

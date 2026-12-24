@@ -4,6 +4,7 @@ import haxe.io.Path;
 import haxe.Exception;
 
 import hscript.IHScriptCustomBehaviour;
+import hscript.utils.UnsafeReflect;
 
 import openfl.display.BitmapData;
 import openfl.display.Shader;
@@ -102,7 +103,7 @@ class FunkinShader extends FlxRuntimeShader implements IHScriptCustomBehaviour {
 	public function hset(name:String, val:Dynamic):Dynamic {
 		final setFuncName = 'set_$name';
 		if (__instanceHasField(setFuncName)) {
-			return Reflect.callMethod(this, Reflect.field(this, setFuncName), [val]);
+			return UnsafeReflect.callMethodSafe(this, Reflect.field(this, setFuncName), [val]);
 		}
 		else if (__thisHasField(name)) {
 			Reflect.setProperty(this, name, val);

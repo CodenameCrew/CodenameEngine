@@ -49,6 +49,7 @@
 		<group name="engine" prefix="engine.">
 			<str id="switchMod">Switch Mod</str>
 			<str id="fpsCounter">FPS Counter</str>
+			<str id="fullscreen">Fullscreen</str>
 		</group>
 
 		<str id="category.volume">Volume</str>
@@ -181,12 +182,14 @@
 		<str id="forceCrash-name">Force Crash</str>
 		<str id="forceCrash-desc">Select this option to force a crash.</str>
 
-		<str id="betaUpdates-name">Nightly Updates</str>
-		<str id="betaUpdates-desc">If checked, will also include nightly builds (the engine repository's commit updates basically, using Actions' builds) in the update checking.</str>
+		<str id="allowUpdates-name">Allow Updates</str>
+		<str id="allowUpdates-desc">Should the game check for updates for you?</str>
+		
+		<str id="allowReleaseCandidates-name">Allow Pre-Releases</str>
+		<str id="allowReleaseCandidates-desc">Do you want to include Pre-Releases in the check?</str>
 
 		<str id="checkForUpdates-name">Check for Updates</str>
 		<str id="checkForUpdates-desc">Select this option to check for new engine updates.</str>
-		<str id="checkForUpdates-noUpdateFound">No update found.</str>
 
 		<str id="devMode-name">Developer Mode</str>
 		<str id="devMode-desc">If checked, you will be able to access developer features like certain keybinds, editors, developer options, state reloads, console and more.</str>
@@ -246,7 +249,7 @@
 
 		<str id="songOffsetAffectEditors-name">Offset in Charter</str>
 		<str id="songOffsetAffectEditors-desc">If checked, this will enable the Song Offset option in the Chart Editor too.</str>
-		
+
 		<str id="legacyModMenuNames-name">Legacy Mod Names</str>
 		<str id="legacyModMenuNames-desc">If checked, this will use the mod folders name for the mod.</str>
 
@@ -256,5 +259,4 @@
 		<str id="imguiMultiViewport-name">ImGui Multi Viewport</str>
 		<str id="imguiMultiViewport-desc">If checked, ImGui windows can be dragged out of the main viewport, disabled by default on Linux due to common bugs and issues.</str>
 	</group>
-
 </language>

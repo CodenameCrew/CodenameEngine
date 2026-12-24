@@ -139,27 +139,23 @@ class GitCommitMacro {
 
 	private static macro function __getCommitDate() {
 		#if display
-		return macro $v{Date.now()};
+		return macro $v{Date.fromTime(0)};
 		#else
 		try {
 			// get the time in UTC format
 			var oldTz = Sys.getEnv("TZ");
 			Sys.putEnv("TZ", "UTC0");
-			var proc = new Process('git', ['log', "--date='format-local:%Y-%m-%dT%H:%M:%SZ'", '-1', '--pretty=%cd'], false);
+			var proc = new Process('git', ['log', "--date=format-local:%Y-%m-%d %H:%M:%S", '-1', '--pretty=%cd'], false);
 			proc.exitCode(true);
 			Sys.putEnv("TZ", oldTz);
 
 			var rawDate = StringTools.trim(proc.stdout.readLine());
 
-			try {
-				Date.fromString(rawDate);
-			} catch(e) {
-				throw 'Invalid date format: $rawDate';
-			}
+			try { return macro Date.fromString($v{rawDate}); }
+			catch(e) { throw 'Invalid date format ($rawDate)'; }
+		} catch(e) { trace('Failed to get commit date: $e'); }
 
-			return macro Date.fromString($v{rawDate});
-		} catch(e) {}
-		return macro Date.fromString("1970-01-01T00:00:00"); // failed to parse date
+		return macro Date.fromTime(0); // failed to parse date
 		#end
 	}
 

@@ -75,7 +75,8 @@ class Stage extends FlxBasic implements IBeatReceiver {
 	public function loadXml(xml:Access, forceLoadAll:Bool = false) {
 		if (PlayState.instance == state) {
 			stageScript = Script.create(Paths.script('data/stages/$stageFile'));
-			PlayState.instance.scripts.add(stageScript);
+			if (!(stageScript is DummyScript))
+				PlayState.instance.scripts.add(stageScript);
 			stageScript.load();
 		}
 
@@ -142,11 +143,23 @@ class Stage extends FlxBasic implements IBeatReceiver {
 						var isSolid = node.name == "solid";
 
 						var spr = new FunkinSprite();
-						(isSolid ? spr.makeSolid : spr.makeGraphic)(
-							Std.parseInt(node.att.width),
-							Std.parseInt(node.att.height),
-							(node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1
-						);
+
+						if ((node.has.color && node.att.color.contains(",")) || (node.has.colors && node.att.colors.contains(","))) {
+							spr.loadGraphic(flixel.util.FlxGradient.createGradientBitmapData(
+								Std.parseInt(node.att.width),
+								Std.parseInt(node.att.height),
+								[for (a in (node.has.color ? node.att.color : node.att.colors).split(",")) CoolUtil.getColorFromDynamic(a)],
+								node.has.chunksize ? Std.parseInt(node.att.chunksize) : 1,
+								node.has.rotation ? Std.parseInt(node.att.rotation) : 90,
+								node.has.interpolate && node.att.interpolate != "false"
+							));
+						} else {
+							(isSolid ? spr.makeSolid : spr.makeGraphic)(
+								Std.parseInt(node.att.width),
+								Std.parseInt(node.att.height),
+								(node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1
+							);
+						}
 
 						if (isSolid) tempRemove(node.x, "updateHitbox");
 						for (a in ["width", "height", "color"]) tempRemove(node.x, a);
@@ -354,13 +367,38 @@ class Stage extends FlxBasic implements IBeatReceiver {
 	 * @param posNameFirst When true the position named `posName` takes priority over the character's own stage position (used when the position is picked explicitly, e.g. the character editor), otherwise the character's own one takes priority
 	**/
 	public function applyCharStuff(char:Character, posName:String, id:Float = 0, posNameFirst:Bool = false) {
-		var charPos = posNameFirst ? (characterPoses[posName] != null ? characterPoses[posName] : characterPoses[char.curCharacter]) : (characterPoses[char.curCharacter] != null ? characterPoses[char.curCharacter] : characterPoses[posName]);
+		var charPos = getCharPos(char, posName, posNameFirst);
 		if (charPos != null) {
 			charPos.prepareCharacter(char, id);
 			state.insert(state.members.indexOf(charPos), char);
 		} else {
 			state.add(char);
 		}
+	}
+
+	/**
+	 * Reverts the changes done by the stage position
+	 * @param char The character
+	 * @param posName The name of the character position
+	 * @param posNameFirst When true the position named `posName` takes priority over the character's own stage position (used when the position is picked explicitly, e.g. the character editor), otherwise the character's own one takes priority
+	**/
+	public function revertCharStuff(char:Character, posName:String, posNameFirst:Bool = false) {
+		var charPos = getCharPos(char, posName, posNameFirst);
+		if (charPos != null) {
+			charPos.revertCharacter(char);
+		}
+	}
+
+	/**
+	 * Gets the stage position object from a character/ID.
+	 * @param char The character
+	 * @param posName The name of the character position
+	 * @param posNameFirst When true the position named `posName` takes priority over the character's own stage position (used when the position is picked explicitly, e.g. the character editor), otherwise the character's own one takes priority
+	 * @return The character position object (may be null!!!)
+	**/
+	public function getCharPos(char:Character, posName:String, posNameFirst:Bool = false) {
+		var charPos = posNameFirst ? (characterPoses[posName] != null ? characterPoses[posName] : characterPoses[char.curCharacter]) : (characterPoses[char.curCharacter] != null ? characterPoses[char.curCharacter] : characterPoses[posName]);
+		return charPos;
 	}
 
 	/**
@@ -471,7 +509,7 @@ class StageCharPos extends FlxObject {
 		return {
 			x: char.x, y: char.y,
 			scrollX: char.scrollFactor.x, scrollY: char.scrollFactor.y,
-			scaleX: char.scale.x, scaleY: char.scale.y,
+			scaleX: char.scale.x / char.defaultScale, scaleY: char.scale.y / char.defaultScale,
 			camxoffset: char.cameraOffset.x, camyoffset: char.cameraOffset.y,
 			skewX: char.skew.x, skewY: char.skew.y,
 			alpha: char.alpha, zoomFactor: char.zoomFactor,
@@ -485,8 +523,8 @@ class StageCharPos extends FlxObject {
 			switch(field) {
 				case "scrollX": char.scrollFactor.x = oldInfo.scrollX;
 				case "scrollY": char.scrollFactor.y = oldInfo.scrollY;
-				case "scaleX": char.scale.x = oldInfo.scaleX;
-				case "scaleY": char.scale.y = oldInfo.scaleY;
+				case "scaleX": char.scale.x = oldInfo.scaleX * char.defaultScale;
+				case "scaleY": char.scale.y = oldInfo.scaleY * char.defaultScale;
 				case "camxoffset": char.cameraOffset.x = oldInfo.camxoffset;
 				case "camyoffset": char.cameraOffset.y = oldInfo.camyoffset;
 				case "skewX": char.skew.x = oldInfo.skewX;
@@ -495,6 +533,18 @@ class StageCharPos extends FlxObject {
 			}
 		}
 		oldInfo = null;
+	}
+
+	public function resetCharacter(char:Character) {
+		char.scrollFactor.set(1, 1);
+		if (!Std.isOfType(FlxG.state, CharacterEditor)) {
+			char.scale.x = char.defaultScale;
+			char.scale.y = char.defaultScale;
+		}
+		char.cameraOffset -= FlxPoint.weak(camxoffset, camyoffset);
+		char.skew.set();
+		char.angle = 0;
+		char.alpha = char.zoomFactor = 1;
 	}
 }
 typedef StageCharPosInfo = {

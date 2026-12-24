@@ -129,13 +129,20 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 		return spr;
 	}
 
+	private var oldAnimName:String = null; 
 	public override function update(elapsed:Float)
 	{
 		super.update(elapsed);
 
 		// hate how it looks like but hey at least its optimized and fast  - Nex
 		if (!debugMode && isAnimFinished()) {
-			var name = getAnimName() + '-loop';
+			var name = getAnimName();
+
+			if (name == oldAnimName) return;
+			oldAnimName = name;
+
+			name += '-loop';
+
 			if (hasAnim(name))
 				playAnim(name, null, lastAnimContext);
 		}
@@ -157,14 +164,19 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 			moves = true;
 	}
 
-	private var countedBeat = 0;
+	private var countedBeat:Int; // DEPRECATED!!!
 	public function beatHit(curBeat:Int)
 	{
 		if(!animEnabled) return;
-		if (lastAnimContext != LOCK && beatAnims.length > 0 && (curBeat + beatOffset) % beatInterval == 0)
+
+		final length = beatAnims.length;
+		final diff = (curBeat + beatOffset);
+
+		if (lastAnimContext != LOCK && length > 0 && diff % beatInterval == 0)
 		{
-			// TODO: find a solution without countedBeat
-			var anim = beatAnims[FlxMath.wrap(countedBeat++, 0, beatAnims.length - 1)];
+			final coolBeatIndex = Std.int(diff / beatInterval); // does inlining local variables even do anything performance-wise?
+			final anim = beatAnims[FlxMath.wrap(coolBeatIndex, 0, length-1)];
+
 			if (anim.name != null && anim.name != "null" && anim.name != "none")
 				playAnim(anim.name, anim.forced);
 		}

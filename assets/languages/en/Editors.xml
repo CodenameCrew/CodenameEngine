@@ -119,6 +119,7 @@
 			<str id="color">Color</str>
 			<str id="difficulties">Difficulties</str>
 			<str id="customValues">Custom Values (Advanced)</str>
+			<str id="volume">Volume</str>
 			<str id="needsVoices">Needs Voices</str>
 
 			<str id="opponentMode">Opponent Mode</str>
@@ -263,6 +264,8 @@
 					<str id="addSustainLength">Add sustain length</str>
 					<str id="subtractSustainLength">Subtract sustain length</str>
 					<str id="selectAll">Select all</str>
+					<str id="selectAllSustain">Select all Sustain Notes</str>
+					<str id="selectAllNonSustain">Select all Non-sustain Notes</str>
 					<str id="selectMeasure">Select measure</str>
 					<str id="selectStrumline">Select Strumline</str>
 					<str id="noteTypesList">Note Types List</str>
