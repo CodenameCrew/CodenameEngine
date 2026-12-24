@@ -82,7 +82,7 @@ class CreditsCodename extends funkin.options.TreeMenuScreen {
 		if(error) return false;
 		if((idk is Array)) {
 			var contributors:Array<CreditsGitHubContributor> = [];
-			for(e in idk) contributors.push({
+			for(e in idk) if (e.node_id == null || e.node_id != "MDQ6VXNlcjIzMTU1MzU5") contributors.push({
 				login: e.login,
 				avatar_url: e.avatar_url,
 				html_url: e.html_url,
