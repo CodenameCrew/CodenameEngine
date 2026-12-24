@@ -49,12 +49,13 @@ jobs:
       - name: Building the game
         run: |
           haxelib run lime build linux -DCOMPILE_EXPERIMENTAL
-      - name: Adding packaging files
-        run: |
-          mkdir -p export/release/linux/bin/packaging
-          cp -r packaging/freedesktop/. export/release/linux/bin/packaging/
-          cp packaging/icon.png export/release/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
-          cp LICENSE NOTICE export/release/linux/bin/
+      # - name: Adding packaging files  # actually its kind of useless adding them to non packages engine builds, i thought it would be nice to leave them as template but nahh
+      #   run: |
+      #   mkdir -p export/release/linux/bin/packaging
+      #   cp -r packaging/freedesktop/. export/release/linux/bin/packaging/
+      #   cp packaging/icon.png export/release/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+      - name: Adding license files
+        run: cp LICENSE NOTICE export/release/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/release/linux/bin .
       - name: Uploading artifact (executable)
@@ -137,12 +138,13 @@ jobs:
       - name: Building the game
         run: |
           haxelib run lime build linux -DCOMPILE_EXPERIMENTAL
-      - name: Adding packaging files
-        run: |
-          mkdir -p export/release/linux/bin/packaging
-          cp -r packaging/freedesktop/. export/release/linux/bin/packaging/
-          cp packaging/icon.png export/release/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
-          cp LICENSE NOTICE export/release/linux/bin/
+      # - name: Adding packaging files
+      #   run: |
+      #   mkdir -p export/release/linux/bin/packaging
+      #   cp -r packaging/freedesktop/. export/release/linux/bin/packaging/
+      #   cp packaging/icon.png export/release/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+      - name: Adding license files
+        run: cp LICENSE NOTICE export/release/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/release/linux/bin .
       - name: Uploading artifact (executable)

@@ -98,10 +98,17 @@ class Main extends Sprite
 
 		addChild(game = new FunkinGame(gameWidth, gameHeight, MainState, Options.framerate, Options.framerate, skipSplash, startFullscreen));
 
-		#if (cpp && HXCPP_GC_YIELDPOINT)
+		#if HXCPP_GC_YIELDPOINT
+		// Basically asks Garbage Collector to run during idle pause instead of every allocations.
+		var yieldpoint = true;
 		Lib.application.onFrameEnd.add(function() {
-			untyped __cpp__("__hxcpp_gc_yieldpoint()");
+			if (yieldpoint) untyped __cpp__("__hxcpp_gc_yieldpoint()");
 		});
+
+		Lib.application.onExit.add(function(_) {
+			yieldpoint = false;
+			cpp.vm.Gc.enable(false);
+		}, false, 100000);
 		#end
 
 		#if (!mobile && !web)
@@ -133,9 +140,7 @@ class Main extends Sprite
 		FunkinCache.init();
 		Paths.assetsTree = new AssetsLibraryList();
 
-		#if UPDATE_CHECKING
 		funkin.backend.system.updating.UpdateUtil.init();
-		#end
 		Paths.init();
 
 		hscript.Interp.importRedirects = funkin.backend.scripting.Script.getDefaultImportRedirects();

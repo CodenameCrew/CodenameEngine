@@ -1,7 +1,9 @@
 package funkin.backend.system.updating;
 
-import funkin.backend.system.github.*;
+import funkin.backend.system.github.GitHub;
+import funkin.backend.system.github.GitHubRelease;
 import funkin.backend.system.macros.GitCommitMacro;
+import funkin.backend.system.Logs;
 
 import lime.app.Application;
 
@@ -9,6 +11,9 @@ import haxe.io.Path;
 
 
 #if (target.threaded)
+#if ALLOW_MULTITHREADING
+import funkin.backend.utils.ThreadUtil;
+#end
 import sys.thread.Thread;
 import sys.thread.Mutex;
 #end

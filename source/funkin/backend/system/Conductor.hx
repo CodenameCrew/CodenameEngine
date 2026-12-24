@@ -370,6 +370,7 @@ final class Conductor
 	}
 	private static var __lastChange:BPMChangeEvent;
 	private static var __receiversToUpdate:Array<IBeatReceiver> = [];
+	private static var __receiversSeen:Array<IBeatReceiver> = [];
 	private static var __receiversToUpdateI:Int;
 	private static var __receiversOldBeats:haxe.ds.ObjectMap<Dynamic, Array<Int>> = new haxe.ds.ObjectMap();
 	private static var __updatedReceivers:haxe.ds.ObjectMap<Dynamic, Float> = new haxe.ds.ObjectMap();
@@ -386,21 +387,27 @@ final class Conductor
 				var st:IBeatCancellableReceiver = cast state;
 				if (st.cancelConductorUpdate) return;
 				else if (state.subState == null || state.persistentUpdate) __receiversToUpdate[__receiversToUpdateI++] = st;
+				if (__updatedReceivers.get(st) == null) __receiversSeen.push(st);
 				__updatedReceivers.set(st, ticks);
 			}
 			else if (state is IBeatReceiver) {
 				var st:IBeatReceiver = cast state;
 				if (state.subState == null || state.persistentUpdate) __receiversToUpdate[__receiversToUpdateI++] = st;
+				if (__updatedReceivers.get(st) == null) __receiversSeen.push(st);
 				__updatedReceivers.set(st, ticks);
 			}
 
 			state = state.subState;
 		}
 
-		for (receiver => receiverTicks in __updatedReceivers) {
-			if (receiverTicks != ticks) {
+		var i = __receiversSeen.length;
+		while (i-- > 0) {
+			var receiver = __receiversSeen[i];
+			if (__updatedReceivers.get(receiver) != ticks) {
 				__updatedReceivers.remove(receiver);
 				__receiversOldBeats.remove(receiver);
+				__receiversSeen[i] = __receiversSeen[__receiversSeen.length - 1];
+				__receiversSeen.pop();
 			}
 		}
 

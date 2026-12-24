@@ -10,7 +10,7 @@ class CameraHoverDummy extends UISprite {
 	}
 
 	public override function updateButton() {
-		camera.getViewRect(__rect);
+		camera.getViewMarginRect(__rect);
 		UIState.state.updateRectButtonHandler(this, __rect, onHovered);
 	}
 

@@ -244,7 +244,7 @@ class CharterEventScreenNew extends MusicBeatSubstate {
 	@:noCompletion var __ignoreLastClick:Bool = false;
 	var sinner:Float = 0;
 	override public function update(elapsed:Float) {
-		var mousepoint = FlxG.mouse.getPositionInCameraView(cam);
+		var mousepoint = FlxG.mouse.getViewPosition(cam);
 		boundWindow();
 
 		if (FlxG.mouse.justPressed && (FlxMath.inBounds(mousepoint.x, 0, bg.bWidth) && FlxMath.inBounds(mousepoint.y, 0, bg.bHeight))) __clickedWhileHovering = true;

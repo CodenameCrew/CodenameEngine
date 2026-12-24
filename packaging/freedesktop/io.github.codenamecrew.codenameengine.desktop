@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=Codename Engine
-Comment=A moddable port of Friday Night Funkin' focused on softcoding
+GenericName=Friday Night Funkin' Engine
+Comment=A moddable Friday Night Funkin' engine focused on softcoding
+Exec=codenameengine
 Icon=io.github.codenamecrew.codenameengine
-Exec=CodenameEngine
-Categories=Game;
 Terminal=false
-StartupNotify=false
+Categories=Game;ArcadeGame;
+Keywords=funkin;fnf;rhythm;mod;engine;cne;

@@ -1,6 +1,7 @@
 package funkin.game.cutscenes.dialogue;
 
 import flixel.addons.text.FlxTypeText;
+import flixel.sound.FlxSoundData;
 import flixel.sound.FlxSound;
 import funkin.backend.scripting.Script;
 import funkin.backend.scripting.events.sprite.*;
@@ -92,7 +93,7 @@ class DialogueBox extends FunkinSprite {
 		}
 
 		defaultTextTypeSFX = [FlxG.sound.load(textTypeSFX)];
-		FlxG.sound.cache(nextSFX);
+		FlxSoundData.fromAsset(nextSFX);
 		dialogueBoxScript.call("postCreate");
 	}
 
@@ -143,11 +144,11 @@ class DialogueBox extends FunkinSprite {
 		var anim:String = event.bubble + event.suffix;
 		if(hasAnimation(anim)) playAnim(anim, true);
 		if(!event.setTextAfter) idk();
-		else animation.finishCallback = (name:String) -> {
+		else animation.onFinish.add((name:String) -> {
 			if(name != anim) return;
 			playAnim(event.bubble);
-			idk(); animation.finishCallback = null;
-		}
+			idk(); animation.onFinish.removeAll();
+		});
 
 		visible = true;
 		dialogueBoxScript.call("postPlayBubbleAnim", [event]);

@@ -82,7 +82,7 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 <details>
   <summary><h2>Credits</h2></summary>
 
-  - All main Credits can be seen inside the Engine and specifically [HERE](https://github.com/CodenameCrew/CodenameEngine/graphs/contributors)
+  - All main Credits can be seen inside the Engine and specifically [HERE](https://github.com/CodenameCrew/CodenameEngine/graphs/contributors?all=1)
   - Credits to MaybeMaru for [flixel-animate](https://github.com/MaybeMaru/flixel-animate) (Animate Atlas support)
   - Credits to Smokey555 for the backup Animate Atlas to spritesheet code
   - Credits to MAJigsaw77 for [hxvlc](https://github.com/MAJigsaw77/hxvlc) (video cutscene/mp4 support) and [hxdiscord_rpc](https://github.com/MAJigsaw77/hxdiscord_rpc) (discord rpc integration)

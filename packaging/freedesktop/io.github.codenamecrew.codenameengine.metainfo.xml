@@ -2,7 +2,7 @@
 <component type="desktop-application">
 	<id>io.github.codenamecrew.codenameengine</id>
 	<name>Codename Engine</name>
-	<summary>A moddable port of Friday Night Funkin' focused on softcoding</summary>
+	<summary>A moddable Friday Night Funkin' engine focused on softcoding</summary>
 
 	<metadata_license>CC0-1.0</metadata_license>
 	<project_license>Apache-2.0</project_license>
@@ -36,11 +36,22 @@
 	<url type="homepage">https://codename-engine.com/</url>
 	<url type="vcs-browser">https://github.com/CodenameCrew/CodenameEngine</url>
 	<url type="bugtracker">https://github.com/CodenameCrew/CodenameEngine/issues</url>
+	<url type="contribute">https://github.com/CodenameCrew/CodenameEngine/blob/main/CONTRIBUTING.md</url>
 	<url type="contact">https://discord.gg/Y7hCgb27zm</url>
 
 	<categories>
 		<category>Game</category>
+		<category>ArcadeGame</category>
 	</categories>
+
+	<keywords>
+		<keyword>funkin</keyword>
+		<keyword>fnf</keyword>
+		<keyword>rhythm</keyword>
+		<keyword>mod</keyword>
+		<keyword>engine</keyword>
+		<keyword>cne</keyword>
+	</keywords>
 
 	<screenshots>
 		<screenshot type="default">
@@ -72,6 +83,26 @@
 			<caption>GameOver Screen</caption>
 		</screenshot>
 	</screenshots>
+
+	<languages>
+		<lang>en</lang>
+		<lang>es</lang>
+		<lang>it</lang>
+		<lang>pl</lang>
+		<lang>pt</lang>
+	</languages>
+
+	<requires>
+		<display_length compare="ge">768</display_length>
+	</requires>
+	<recommends>
+		<display_length compare="ge">1280</display_length>
+		<control>keyboard</control>
+		<control>pointing</control>
+	</recommends>
+	<supports>
+		<control>gamepad</control>
+	</supports>
 
 	<content_rating type="oars-1.1">
 		<content_attribute id="violence-cartoon">moderate</content_attribute>

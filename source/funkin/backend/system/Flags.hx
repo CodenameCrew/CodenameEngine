@@ -22,7 +22,7 @@ import lime.utils.AssetType;
 class Flags {
 	// -- Codename's Addon Config --
 	@:bypass public static var addonFlags:Map<String, Dynamic> = [];
-	public static var CURRENT_API_VERSION:Int = 3;
+	public static var CURRENT_API_VERSION:Int = 4;
 
 	// -- Codename's ZipFolderLibrary Config --
 	public static var ALLOWED_ZIP_EXTENSIONS:Array<String> = ["zip"];
@@ -88,10 +88,11 @@ class Flags {
 
 	/**
 	 * Preferred file extensions for the game's audio files.
+	 * NOTE: Having a fuckton of extensions can slow down the game, so i recommend override these with the types you actually use.
 	 */
 	public static var SOUND_EXTS:Array<String> = [#if web "mp3", "ogg", #else "ogg", "mp3", #end "flac", "opus", "wav"];
 	public static var VIDEO_EXTS:Array<String> = ["mp4", "webm", "mkv", "mov"]; // is there any more? // yes frakits
-	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg", "bmp", "dib", "svg", "gif", "webp"];
+	public static var IMAGE_EXTS:Array<String> = ["png", "jpg", "jpeg", "bmp", "svg", "gif", "webp"];
 
 	// DEPRECATED (Remove these later probably 5 API VERSION)
 	@:lazy public static var SOUND_EXT:Null<String> = null;
@@ -180,6 +181,7 @@ class Flags {
 
 	public static var USE_LEGACY_CENTER_CAM:Null<Bool> = null;
 	public static var USE_LEGACY_FLXANIMATE_STAGE_MATRIX:Null<Bool> = null;
+	public static var USE_LEGACY_CAMERA_CANVAS_MATRIX:Null<Bool> = null;
 
 	public static var CHANGE_WINDOW_TITLE_PLAYSTATE:Bool = true;
 
@@ -396,9 +398,11 @@ class Flags {
 		if (USE_FLXTRAIL_FRAMES == null) USE_FLXTRAIL_FRAMES = MOD_API_VERSION < 2;
 		if (USE_LEGACY_CENTER_CAM == null) USE_LEGACY_CENTER_CAM = MOD_API_VERSION < 3;
 		if (USE_LEGACY_FLXANIMATE_STAGE_MATRIX == null) USE_LEGACY_FLXANIMATE_STAGE_MATRIX = MOD_API_VERSION < 3;
+		if (USE_LEGACY_CAMERA_CANVAS_MATRIX == null) USE_LEGACY_CAMERA_CANVAS_MATRIX = MOD_API_VERSION < 4;
 
 		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
 		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;
+		flixel.FlxCamera.defaultLegacyCanvasMatrix = cast USE_LEGACY_CAMERA_CANVAS_MATRIX;
 
 		FlxG.stage.color = GAME_TRANSPARENT ? null : 0;
 

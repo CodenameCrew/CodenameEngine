@@ -84,22 +84,22 @@ class SplashGroup extends FlxTypedGroup<Splash> {
 				a.push(anim.att.name);
 			}
 		}
-		splash.animation.finishCallback = function(name:String) {
+		splash.animation.onFinish.add(_ -> {
 			splash.active = splash.visible = false;
 			splash.strum = null;
 			splash.strumID = null;
-		};
+		});
 	}
 
 	function pregenerateSplashes(splash:Splash) {
 		// TODO: Fix a crash somewhere here https://github.com/CodenameCrew/CodenameEngine/pull/963
 		for (i in 0...Flags.MAX_SPLASHES - 1) {
 			var spr = Splash.copyFrom(splash);
-			spr.animation.finishCallback = function(name:String) {
+			spr.animation.onFinish.add(_ -> {
 				spr.active = spr.visible = false;
 				spr.strum = null;
 				spr.strumID = null;
-			};
+			});
 			add(spr);
 		}
 	}

@@ -39,7 +39,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	public override function update(elapsed:Float) {
 		if (selectable && hovered && FlxG.mouse.justReleased && __lastDrawCameras.length > 0) {
 			// get caret pos
-			var pos = FlxG.mouse.getScreenPosition(__lastDrawCameras[0], FlxPoint.get());
+			var pos = FlxG.mouse.getViewPosition(__lastDrawCameras[0], FlxPoint.get());
 			pos.x -= label.x;
 			pos.y -= label.y;
 

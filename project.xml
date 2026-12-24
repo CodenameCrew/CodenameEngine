@@ -35,15 +35,6 @@
 		<define name="VIDEO_CUTSCENES" if="desktop || mobile"/>
 	</section>
 
-	<!-- Compile with tracy, use to catch memory leaks, generally, don't use this, inflates memory usages by 16gb~ -->
-	<section if="TRACY">
-		<haxedef name="HXCPP_TELEMETRY"/>
-		<haxedef name="HXCPP_TRACY"/>
-		<haxedef name="HXCPP_TRACY_MEMORY"/>
-		<haxedef name="HXCPP_TRACY_ON_DEMAND"/>
-		<haxedef name="HXCPP_TRACY_INCLUDE_CALLSTACKS"/>
-	</section>
-
 	<!-- Uncomment this to achive faster compile times, will strip extraneous and commonly unused features. -->
 	<!-- <define name="STRIPPED_COMPILE" unless="debug"/> -->
 
@@ -120,9 +111,10 @@
 
 	<!-- ____________________________ Window Settings ___________________________ -->
 
-	<window hardware="true" color-depth="32" transparent="true" fps="0" orientation="landscape"/>
+	<!-- Remove transparent="true" if you are not planning to use window per-pixel transparency -->
+	<window hardware="true" fps="0" orientation="landscape"/>
 	<window unless="desktop" width="0" height="0" vsync="true" fullscreen="true"/>
-	<window if="desktop" type="opengl" width="1280" height="720" fullscreen="false" resizable="true" vsync="false" allowHighDPI="true"/>
+	<window if="desktop" transparent="true" width="1280" height="720" resizable="true" allowHighDPI="true"/>
 	<window if="mobile" resizable="false"/>
 	<window if="html5 || switch" resizable="true"/>
 
@@ -195,7 +187,7 @@
 	<haxedef name="USE_ADAPTED_ASSETS" if="USE_ADAPTED_ASSETS"/>
 
 	<haxedef name="FLX_NO_FOCUS_LOST_SCREEN"/>
-	<haxedef name="FLX_NO_DEBUG" unless="debug"/>
+	<haxedef name="FLX_NO_DEBUG"/>
 
 	<haxedef name="DISCORD_DISABLE_IO_THREAD" if="DISCORD_RPC"/>
 
@@ -229,26 +221,40 @@
 	<haxedef name="openfl-enable-handle-error"/>
 	<haxedef name="lime_disable_assets_version"/>
 
-	<haxedef name="HXCPP_M32" if="32bit"/>
-	<haxedef name="HXCPP_DEBUG_LINK" if="debug"/>
-	<!--C++20 seems doesn't seem to do anything but causes compile warnings-->
-	<!--<haxedef name="HXCPP_CPP20"/>-->
-	<!--<haxedef name="HXCPP_CLANG"/>-->
-	<!--<haxedef name="HXCPP_MSVC"/>-->
-	<haxedef name="HXCPP_GC_BLOCK_16K"/>
-	<!-- It should be good to use now (maybe? I've tested quite a few scenarios, and it should be fine.). -->
-	<haxedef name="HXCPP_GC_GENERATIONAL"/>
-	<!-- Requires the hxcpp fork that exports __hxcpp_gc_yieldpoint -->
-	<haxedef name="HXCPP_GC_YIELDPOINT" if="cpp"/>
-	<!-- This seems to causes more harm, but to be fair, its mostly because of text rendering -->
-	<!-- This is really important to fix honestly, try to get cairo text rendering not memory leak in the future -->
-	<!--<haxedef name="HXCPP_GC_DYNAMIC_SIZE"/>-->
-	<haxedef name="HXCPP_CHECK_POINTER"/>
-	<haxedef name="HXCPP_STACK_LINE"/>
-	<haxedef name="HXCPP_STACK_TRACE"/>
-	<!--<haxedef name="HXCPP_CATCH_SEGV"/>-->
-	<haxedef name="HXCPP_FAST_LINK" unless="debug || HXCPP_OPTIMIZE_LINK"/>
-	<!--<haxedef name="HXCPP_ALIGN_ALLOC"/>--> <!--hxcpp.h(71): warning C4005: 'HXCPP_ALIGN_ALLOC': macro redefinition-->
+	<section if="cpp">
+		<!-- Compile with tracy, use to catch memory leaks, generally, don't use this, inflates memory usages by 16gb~ -->
+		<!-- To be honest, you might not need tracy at all in windows if you have Visual Studio already-->
+		<section if="TRACY">
+			<haxedef name="HXCPP_TELEMETRY"/>
+			<haxedef name="HXCPP_TRACY"/>
+			<haxedef name="HXCPP_TRACY_MEMORY"/>
+			<haxedef name="HXCPP_TRACY_ON_DEMAND"/>
+			<haxedef name="HXCPP_TRACY_INCLUDE_CALLSTACKS"/>
+		</section>
+
+		<haxedef name="HXCPP_M32" if="32bit"/>
+		<!--C++20 seems doesn't seem to do anything but causes compile warnings-->
+		<!--<haxedef name="HXCPP_CPP20"/>-->
+		<!--<haxedef name="HXCPP_CLANG"/>-->
+		<!--<haxedef name="HXCPP_MSVC"/>-->
+		<haxedef name="HXCPP_GC_BLOCK_16K"/>
+		<!-- Reduces GC Overhead, fast bump allocation -->
+		<haxedef name="HXCPP_GC_NURSERY"/>
+		<!-- Requires the hxcpp fork that exports __hxcpp_gc_yieldpoint, requests GC to run after frame has rendered instead of every allocs -->
+		<haxedef name="HXCPP_GC_YIELDPOINT"/>
+		<haxedef name="HXCPP_CHECK_POINTER"/>
+		<haxedef name="HXCPP_STACK_LINE"/>
+		<haxedef name="HXCPP_STACK_TRACE"/>
+		<!--<haxedef name="HXCPP_CATCH_SEGV"/>-->
+		<section if="debug">
+			<!-- in Windows, it uses pdb instead of debug linking, although pdb file aren't meant to shared, only stored in developers -->
+			<!-- CodenameEngine.pdb are created in export/debug/platform/obj -->
+			<haxedef name="HXCPP_DEBUG_LINK" unless="windows"/>
+			<haxedef name="HXCPP_PDB_FILE" value="CodenameEngine.pdb" if="windows"/>
+		</section>
+		<haxedef name="HXCPP_FAST_LINK" unless="debug || HXCPP_OPTIMIZE_LINK"/>
+		<!--<haxedef name="HXCPP_ALIGN_ALLOC"/>--> <!--hxcpp.h(71): warning C4005: 'HXCPP_ALIGN_ALLOC': macro redefinition-->
+	</section>
 
 	<haxedef name="analyzer-optimize" unless="debug"/>
 </project>
