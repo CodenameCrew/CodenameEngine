@@ -196,14 +196,11 @@ class Note extends FunkinSprite
 			}
 		}
 
-		updateHitbox();
 
 		if (isSustainNote && prevNote != null)
 		{
 			alpha = 0.6;
 			playAnim('holdend');
-
-			updateHitbox();
 
 			if (prevNote.isSustainNote)
 			{
@@ -213,6 +210,8 @@ class Note extends FunkinSprite
 		} else {
 			playAnim("scroll");
 		}
+
+		updateHitbox();
 
 		if (PlayState.instance != null) {
 			PlayState.instance.splashHandler.getSplashGroup(splash);
