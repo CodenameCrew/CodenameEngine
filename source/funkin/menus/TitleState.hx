@@ -160,16 +160,22 @@ class TitleState extends MusicBeatState
 		#if UPDATE_CHECKING
 		if (!force && !Flags.DISABLE_AUTOUPDATER) {
 			// if for some reason this errors out, and doesn't execute the function, we start a timer.
-			new FlxTimer().start(Flags.UPDATE_TIMEOUT, (tmr) -> {
-				if (tmr.loopsLeft > 0 || hasCheckedUpdates) return;
+			new FlxTimer().start(1, (tmr) -> {
+				trace(tmr.loopsLeft, hasCheckedUpdates);
+				if (tmr.loopsLeft >= 1) return;
+				goingToMenu = false;
 				goToMainMenu(true);
-			}, 5);
+			}, Flags.UPDATE_TIMEOUT);
 			funkin.backend.system.updating.UpdateUtil.check(Options.allowReleaseCandidates, false, (result) -> {
+				trace(result, (FlxG.state == this));
 				hasCheckedUpdates = true;
 				if (FlxG.state != this) return;
 
 				if (result.needsUpdate) FlxG.switchState(new funkin.backend.system.updating.UpdateAvailableScreen(result));
-				else goToMainMenu(true);
+				else {
+					goingToMenu = false;
+					goToMainMenu(true);
+				}
 			});
 		}
 		else #end FlxG.switchState(new MainMenuState());
