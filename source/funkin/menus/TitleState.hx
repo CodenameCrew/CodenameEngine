@@ -167,7 +167,6 @@ class TitleState extends MusicBeatState
 				goToMainMenu(true);
 			}, Flags.UPDATE_TIMEOUT);
 			funkin.backend.system.updating.UpdateUtil.check(Options.allowReleaseCandidates, false, (result) -> {
-				trace(result, (FlxG.state == this));
 				hasCheckedUpdates = true;
 				if (FlxG.state != this) return;
 
