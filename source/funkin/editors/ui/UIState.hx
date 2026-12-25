@@ -27,6 +27,7 @@ class UIState extends MusicBeatState {
 	public var buttonHandler:Void->Void = null;
 	public var hoveredSprite:UISprite = null;
 	public var currentFocus:IUIFocusable = null;
+	public var dragFocus:IUIFocusable = null;
 
 	public var currentCursor:CodeCursor = ARROW;
 
@@ -111,8 +112,11 @@ class UIState extends MusicBeatState {
 			playEditorSound(Flags.DEFAULT_EDITOR_CLICK_SOUND);
 		}
 
-		if (FlxG.mouse.justReleased)
-			currentFocus = (hoveredSprite is IUIFocusable) ? (cast hoveredSprite) : null;
+		if(FlxG.mouse.justReleased) {
+			// a drag that started inside of a text box keeps it focused
+			currentFocus = dragFocus != null ? dragFocus : ((hoveredSprite is IUIFocusable) ? (cast hoveredSprite) : null);
+			dragFocus = null;
+		}
 
 		FlxG.sound.keysAllowed = currentFocus != null ? !(currentFocus is UITextBox) : true;
 

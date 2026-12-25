@@ -2,6 +2,24 @@
 
 ![Animated-Banner](art/branding/animated-keyart.gif)
 
+<div align="center">
+
+[![Release](https://img.shields.io/github/v/release/CodenameCrew/CodenameEngine?logo=github)](https://github.com/CodenameCrew/CodenameEngine/releases/latest)
+[![New Commits](https://img.shields.io/github/commits-since/CodenameCrew/CodenameEngine/latest)](https://github.com/CodenameCrew/CodenameEngine/commits)
+[![License](https://img.shields.io/github/license/CodenameCrew/CodenameEngine)](https://github.com/CodenameCrew/CodenameEngine/blob/main/LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/CodenameCrew/CodenameEngine/total)](https://github.com/CodenameCrew/CodenameEngine/releases)
+[![Stars](https://img.shields.io/github/stars/CodenameCrew/CodenameEngine)](https://github.com/CodenameCrew/CodenameEngine/stargazers)
+[![Issues](https://img.shields.io/github/issues/CodenameCrew/CodenameEngine)](https://github.com/CodenameCrew/CodenameEngine/issues)
+[![Discord](https://img.shields.io/discord/860561967383445535?logo=discord&logoColor=white&label=Discord)](https://discord.gg/Y7hCgb27zm)<br>
+[![Windows](https://img.shields.io/badge/Windows-x64-0078D4?labelColor=24292F)](https://github.com/CodenameCrew/CodenameEngine/releases)
+[![MacOS](https://img.shields.io/badge/macOS-Universal-000000?logo=apple&logoColor=white&labelColor=24292F)](https://github.com/CodenameCrew/CodenameEngine/releases)
+[![Linux](https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-FCC624?logo=linux&logoColor=white&labelColor=24292F)](https://github.com/CodenameCrew/CodenameEngine/releases)
+[![GameBanana](https://img.shields.io/badge/GameBanana-Page-FFCD00?labelColor=24292F)](https://gamebanana.com/mods/598553)
+[![GameJolt](https://img.shields.io/badge/GameJolt-Page-CCFF00?logo=gamejolt&logoColor=white&labelColor=24292F)](https://gamejolt.com/games/codename-engine/1135720)
+[![itch.io](https://img.shields.io/badge/itch.io-Page-FA5C5C?logo=itchdotio&logoColor=white&labelColor=24292F)](https://nex-isdumb.itch.io/codename-engine)
+
+</div>
+
 Codename Engine is a cross platform [Friday Night Funkin'](https://github.com/FunkinCrew/Funkin) Engine aimed at simplifying modding focusing on softcoding, along with extensibility and ease of use.<br>
 It is the the official successor of the previously well known [Yoshi Engine](https://github.com/CodenameCrew/YoshiCrafterEngine).
 
@@ -46,7 +64,9 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 <img width="1280" height="720" alt="immagine" src="art/screenshots/editors-switcher.png" />
 <img width="1280" height="720" alt="immagine" src="art/screenshots/charter.png" />
 <img width="1280" height="720" alt="immagine" src="art/screenshots/options.png" />
+<img width="1280" height="720" alt="immagine" src="art/screenshots/softcoded-options.png" />
 <img width="1280" height="720" alt="immagine" src="art/screenshots/credits.png" />
+<img width="1280" height="720" alt="immagine" src="art/screenshots/imgui.png" />
 <img width="1280" height="720" alt="immagine" src="art/screenshots/gameplay.png" />
 <img width="1280" height="720" alt="immagine" src="art/screenshots/gameover.png" />
 
@@ -61,7 +81,7 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 <details>
   <summary><h2>How to download</h2></summary>
 
-  - Stable builds of the engine can be found on our [Website](https://codename-engine.com/), [GameBanana](https://gamebanana.com/mods/598553) or our [itch.io](https://nex-isdumb.itch.io/codename-engine) pages.
+  - Stable builds of the engine can be found on our [Website](https://codename-engine.com/), [GameBanana](https://gamebanana.com/mods/598553), [Game Jolt](https://gamejolt.com/games/codename-engine/1135720) or our [itch.io](https://nex-isdumb.itch.io/codename-engine) pages.
   - Latest *EXPERIMENTAL* builds of the engine can be found in the [Actions](https://github.com/CodenameCrew/CodenameEngine/actions) tab (**REQUIRES A GITHUB ACCOUNT!!**) or on our [Website](https://codename-engine.com/) (**DOES NOT REQUIRE A GITHUB ACCOUNT**).
 
   If you don't have a GitHub account to download experimental builds, you can also go onto our [official website](https://codename-engine.com/) and click the download button for the respective operating system under the **Experimental** section.
