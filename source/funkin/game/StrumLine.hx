@@ -473,7 +473,7 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		if((data != null) && (data.scrollSpeed != null))
 			babyArrow.scrollSpeed = data.scrollSpeed;
 
-		var event = EventManager.get(StrumCreationEvent).recycle(babyArrow, (PlayState.instance != null) ? (PlayState.instance.strumLines.members.indexOf(this)) : ID, i, animPrefix);
+		var event = EventManager.get(StrumCreationEvent).recycle(babyArrow, (PlayState.instance != null) ? (PlayState.instance.strumLines.members.indexOf(this)) : ID, i, animPrefix, 24, true, false, false);
 		event.__doAnimation = playIntroAnimation == null ? (!MusicBeatState.skipTransIn && ((PlayState.instance != null) ? (PlayState.instance.introLength > 0) : true)) : playIntroAnimation;
 		if (spritePath != null) event.sprite = spritePath;
 		if (PlayState.instance != null) event = PlayState.instance.gameAndCharsEvent("onStrumCreation", event);
@@ -481,18 +481,12 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		if (!event.cancelled) {
 			babyArrow.loadSprite(Paths.image(event.sprite));
 
-			// do we even need these
-			babyArrow.addAnim('green', 'arrowUP');
-			babyArrow.addAnim('blue', 'arrowDOWN');
-			babyArrow.addAnim('purple', 'arrowLEFT');
-			babyArrow.addAnim('red', 'arrowRIGHT');
-
 			babyArrow.antialiasing = true;
 			babyArrow.setGraphicSize(Std.int((babyArrow.width * Flags.DEFAULT_NOTE_SCALE) * strumScale));
 
-			babyArrow.addAnim('static', 'arrow${event.animPrefix.toUpperCase()}', 24, true);
-			babyArrow.addAnim('pressed', '${event.animPrefix} press', 24, false);
-			babyArrow.addAnim('confirm', '${event.animPrefix} confirm', 24, false);
+			babyArrow.addStrumAnim('static', event.animPrefix, event.strumFPS, event.staticLooped);
+			babyArrow.addStrumAnim('pressed', event.animPrefix, event.strumFPS, event.pressedLooped);
+			babyArrow.addStrumAnim('confirm', event.animPrefix, event.strumFPS, event.confirmLooped);
 		}
 
 		babyArrow.cpu = cpu;
