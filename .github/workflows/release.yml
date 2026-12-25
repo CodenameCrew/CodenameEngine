@@ -2,6 +2,7 @@ name: Create Release Builds
 
 permissions:
   contents: write
+  actions: read
 
 on:
   workflow_dispatch:
@@ -13,13 +14,19 @@ on:
         description: "Is this a prerelease?"
         required: true
         type: boolean
+        default: false
+      draft:
+        description: "Create as a draft?"
+        required: true
+        type: boolean
+        default: false
       custom_message:
         description: "Optional pre-changelog message"
         required: false
 
 jobs:
   collect-release:
-    name: Release ${{ github.event.inputs.tag_name }} Builds
+    name: Release ${{ inputs.tag_name }} Builds
     runs-on: ubuntu-latest
 
     steps:
@@ -28,197 +35,157 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download Windows Full Build
+      - name: Download Windows x64 Full Build
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: windows.yml
+          workflow_conclusion: success
+          commit: ${{ github.sha }}
           name: Codename Engine
           path: artifacts/windows/full_build
-          allow_forks: false
-
-      - name: Download Windows Executable
-        uses: dawidd6/action-download-artifact@v28
-        with:
-          workflow: windows.yml
-          name: Codename Engine (Executable Only)
-          path: artifacts/windows/executable
           allow_forks: false
 
       - name: Download Mac OS Universal Full Build
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: macos.yml
+          workflow_conclusion: success
+          commit: ${{ github.sha }}
           name: Codename Engine
           path: artifacts/macos/full_build
-          allow_forks: false
-
-      - name: Download Mac OS Universal Executable
-        uses: dawidd6/action-download-artifact@v28
-        with:
-          workflow: macos.yml
-          name: Codename Engine (Executable Only)
-          path: artifacts/macos/executable
           allow_forks: false
 
       - name: Download Linux x64 Full Build
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
+          workflow_conclusion: success
+          commit: ${{ github.sha }}
           name: Codename Engine
           path: artifacts/linux/full_build
-          allow_forks: false
-
-      - name: Download Linux x64 Executable
-        uses: dawidd6/action-download-artifact@v28
-        with:
-          workflow: linux.yml
-          name: Codename Engine (Executable Only)
-          path: artifacts/linux/executable
           allow_forks: false
 
       - name: Download Linux ARM64 Full Build
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
+          workflow_conclusion: success
+          commit: ${{ github.sha }}
           name: Codename Engine-ARM64
           path: artifacts/linux/full_build-arm64
-          allow_forks: false
-
-      - name: Download Linux ARM64 Executable
-        uses: dawidd6/action-download-artifact@v28
-        with:
-          workflow: linux.yml
-          name: Codename Engine-ARM64 (Executable Only)
-          path: artifacts/linux/executable-arm64
           allow_forks: false
 
       - name: Prepare artifacts
         run: |
           mkdir -p renamed
 
-          # Windows
-          mv artifacts/windows/executable/CodenameEngine.exe renamed/update-windows.exe
-          cd artifacts/windows/full_build
-          zip -r ../../../renamed/"Codename Engine-Windows.zip" *
-          cd -
+          # perms for unix builds
+          chmod +x \
+            artifacts/linux/full_build/CodenameEngine \
+            artifacts/linux/full_build-arm64/CodenameEngine
 
-          # Mac OS
-          mv artifacts/macos/executable/CodenameEngine renamed/update-mac
-          cd artifacts/macos/full_build
-          if [ -f CodenameEngine.tar.gz ]; then
-            # Keep tar.gz as-is
-            cp CodenameEngine.tar.gz ../../../renamed/"Codename Engine-Mac.tar.gz"
-          else
-            # Zip contents at root
-            zip -r ../../../renamed/"Codename Engine-Mac.zip" *
-          fi
-          cd -
+          # update-os.zip (EVERYTHING next to executable): <zip name> <folder of the build> <executable name>
+          update_zip() {
+            local out="$PWD/renamed/$1" dir="$2" f
+            for f in "$3" lime.ndll; do
+              if [ ! -f "$dir/$f" ]; then
+                echo "::error::Missing $f in $dir"
+                exit 1
+              fi
+            done
+            (cd "$dir" && zip -qr "$out" . -x "assets/*" "mods/*" "addons/*")
+          }
 
-          # Linux
-          mv artifacts/linux/executable/CodenameEngine renamed/update-linux
-          mv artifacts/linux/executable-arm64/CodenameEngine renamed/update-linux-arm64
-          cd artifacts/linux/full_build
-          zip -r ../../../renamed/"Codename Engine-Linux.zip" *
-          cd -
-          cd artifacts/linux/full_build-arm64
-          zip -r ../../../renamed/"Codename Engine-Linux-ARM64.zip" *
-          cd -
+          update_zip update-windows.zip artifacts/windows/full_build CodenameEngine.exe
+          update_zip update-linux.zip artifacts/linux/full_build CodenameEngine
+          update_zip update-linux-arm64.zip artifacts/linux/full_build-arm64 CodenameEngine
 
-      - name: Find Base Release
-        id: get_base_release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "Looking for base release..."
-          PRERELEASE="${{ github.event.inputs.prerelease }}"
+          mkdir -p artifacts/macos/extracted
+          tar -xzf artifacts/macos/full_build/CodenameEngine.tar.gz -C artifacts/macos/extracted ./CodenameEngine.app/Contents/MacOS
+          update_zip update-mac.zip artifacts/macos/extracted/CodenameEngine.app/Contents/MacOS CodenameEngine
 
-          if [[ "$PRERELEASE" == "true" ]]; then
-            BASE=$(gh release list --repo ${{ github.repository }} --json tagName,isPrerelease,isDraft \
-              -L 50 -q '.[] | select(.isPrerelease==false and .isDraft==false) | .tagName' | head -n 1)
-
-            if [ -z "$BASE" ]; then
-              echo "No stable release found, resorting to prereleases."
-              BASE=$(gh release list --repo ${{ github.repository }} --json tagName,isDraft \
-                -L 1 -q '.[] | select(.isDraft==false) | .tagName')
-            fi
-          else
-            BASE=$(gh release list --repo ${{ github.repository }} --json tagName,isPrerelease,isDraft \
-              -L 50 -q '.[] | select(.isPrerelease==false and .isDraft==false) | .tagName' | head -n 1)
-          fi
-
-          if [ -z "$BASE" ]; then
-            echo "No older release found; please make sure to have at least one older release containing the 'update-assets.zip' file in order to generate the differences."
-            exit 1
-          else
-            echo "Base release: $BASE"
-            echo "base_release=$BASE" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Prepare update-assets.zip
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "Looking for 'update-assets.zip' from release '${{ steps.get_base_release.outputs.base_release }}'"
-          ASSETS=$(gh release view "${{ steps.get_base_release.outputs.base_release }}" \
-            --repo "${{ github.repository }}" \
-            --json assets \
-            | jq -r '.assets[].name')
-
-          if echo "$ASSETS" | grep -xq "update-assets.zip"; then
-            mkdir -p update_assets_temp renamed
-            echo "Downloading assets from release '${{ steps.get_base_release.outputs.base_release }}'"
-            gh release download "${{ steps.get_base_release.outputs.base_release }}" \
-              --repo ${{ github.repository }} \
-              --pattern "update-assets.zip" \
-              -D update_assets_temp
-
-            unzip -q update_assets_temp/update-assets.zip -d update_assets_temp
-            cd update_assets_temp
-            zip -r ../renamed/update-assets.zip . -i assets
-          else
-            echo "No 'update-assets.zip' file found in release '${{ steps.get_base_release.outputs.base_release }}'; please make sure to have this file in that older release in order to generate the differences."
+          # assets (taken from the windows build, idc)
+          if [ ! -d artifacts/windows/full_build/assets ]; then  # better safe than sorry
+            echo "::error::Missing assets/ folder in full build!"
             exit 1
           fi
+          (cd artifacts/windows/full_build && zip -r ../../../renamed/update-assets.zip assets)
+
+          # full builds
+          (cd artifacts/windows/full_build && zip -r ../../../renamed/"Codename Engine-Windows.zip" .)
+          cp artifacts/macos/full_build/CodenameEngine.tar.gz renamed/"Codename Engine-Mac.tar.gz"
+          (cd artifacts/linux/full_build && zip -r ../../../renamed/"Codename Engine-Linux.zip" .)
+          (cd artifacts/linux/full_build-arm64 && zip -r ../../../renamed/"Codename Engine-Linux-ARM64.zip" .)
 
       - name: Prepare pre-changelog message
         id: pre_changelog_message
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CUSTOM_MESSAGE: ${{ inputs.custom_message }}
+          TAG: ${{ inputs.tag_name }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          RELEASED_BY: ${{ github.triggering_actor }}
         run: |
-          echo "Preparing a pre-changelog message..."
+          BODY="If you would like to download the full builds of the engine from this release, please ignore the files starting with 'update-' as they're needed for the engine's internal autoupdater."
 
-          BODY="If you would like to download the full builds of the engine from this release, please ignore the files starting with 'update-' as they're needed for the engine's internal autoupdater.\n\n"
+          if [ "$PRERELEASE" = "true" ]; then
+            filter='map(select(.tagName != $tag))'
+          else
+            filter='map(select(.tagName != $tag and (.isPrerelease | not)))'
+          fi
+          prev=$(gh release list --exclude-drafts --limit 100 --json tagName,isPrerelease | jq -r --arg tag "$TAG" "$filter | .[0].tagName // empty")
 
-          if [ -n "${{ github.event.inputs.custom_message }}" ]; then
-            BODY="${{ github.event.inputs.custom_message }}\n${BODY}"
+          args=(-f tag_name="$TAG" -f target_commitish="$GITHUB_SHA")
+          if [ -n "$prev" ]; then
+            args+=(-f previous_tag_name="$prev")
+          fi
+          auto_notes=false
+          if notes=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" "${args[@]}" --jq .body); then
+            notes=$(printf '%s\n' "$notes" | grep -v '^\*\*Full Changelog\*\*:' || true)  # mainly doing this step so it can be above
+          else
+            echo "::warning::Could not generate the release notes, letting the release step do it"  # just in case, for WHATEVER reason, but its going to be at the bottom then
+            notes=""
+            auto_notes=true
           fi
 
+          delim="EOF_$(openssl rand -hex 8)"
           {
-            echo "body<<EOF"
-            echo -e "$BODY"
-            echo "EOF"
-          } >> $GITHUB_OUTPUT
-          echo -e "Final pre-changelog message:\n\n$BODY"
+            echo "auto_notes=$auto_notes"
+            echo "body<<$delim"
+            if [ -n "$CUSTOM_MESSAGE" ]; then
+              printf '%s\n\n' "$CUSTOM_MESSAGE"
+            fi
+            printf '%s\n\n' "$BODY"
+            if [ -n "$prev" ] && [ "$auto_notes" = false ]; then
+              printf '**Full Changelog**: %s/%s/compare/%s...%s\n\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$prev" "$TAG"
+            fi
+            printf 'Released by @%s\n\n' "$RELEASED_BY"
+            if [ -n "$notes" ]; then
+              printf '%s\n' "$notes"
+            fi
+            echo "$delim"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release with Assets
         uses: softprops/action-gh-release@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tag_name: ${{ github.event.inputs.tag_name }}
-          name: Release ${{ github.event.inputs.tag_name }}
-          draft: true
-          prerelease: ${{ github.event.inputs.prerelease }}
-          body: ${{ steps.build_body.outputs.body }}
-          generate_release_notes: true
+          tag_name: ${{ inputs.tag_name }}
+          name: Release ${{ inputs.tag_name }}
+          prerelease: ${{ inputs.prerelease }}
+          draft: ${{ inputs.draft }}
+          target_commitish: ${{ github.sha }}  # DO NOT remove: itch.yml, gamejolt.yml or whatever is based on this
+          body: ${{ steps.pre_changelog_message.outputs.body }}
+          generate_release_notes: ${{ steps.pre_changelog_message.outputs.auto_notes }}
           files: |
             renamed/Codename Engine-Windows.zip
-            renamed/Codename Engine-Mac.zip
             renamed/Codename Engine-Mac.tar.gz
             renamed/Codename Engine-Linux.zip
             renamed/Codename Engine-Linux-ARM64.zip
             renamed/update-assets.zip
-            renamed/update-windows.exe
-            renamed/update-mac
-            renamed/update-linux
-            renamed/update-linux-arm64
+            renamed/update-windows.zip
+            renamed/update-mac.zip
+            renamed/update-linux.zip
+            renamed/update-linux-arm64.zip

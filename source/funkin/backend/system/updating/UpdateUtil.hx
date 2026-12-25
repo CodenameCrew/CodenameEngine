@@ -23,18 +23,24 @@ import funkin.backend.system.Logs;
 
 class UpdateUtil {
 	public static var CHECK_UPDATES_EVERY:Int = (60 * 60 * 1000); // 1 hour in milliseconds
-	
 	private static var lastUpdateCheck:UpdateCheckResult = null;
+	public static var disabled:Bool = false;
 
 	#if (target.threaded)
 	private static var mutex:Mutex;
 	#end
 
 	public static function init() {
-		// deletes old bak file if it exists
+		// deletes what the last update left behind
 		#if sys
-		var bakPath = '${Path.withoutExtension(Sys.programPath())}.bak';
-		if (FileSystem.exists(bakPath)) FileSystem.deleteFile(bakPath);
+		var progPath = Sys.programPath();
+		for (leftover in [Path.join([Path.directory(progPath), AsyncUpdater.BACKUP_FOLDER]), '${Path.withoutExtension(progPath)}.bak']) try {  // windows processes are slow to close, so in case
+			if (!FileSystem.exists(leftover)) continue;
+			if (FileSystem.isDirectory(leftover)) {
+				CoolUtil.deleteFolder(leftover);
+				FileSystem.deleteDirectory(leftover);
+			} else FileSystem.deleteFile(leftover);
+		} catch (e) Logs.warn('Could not delete $leftover: $e');
 		#end
 		lastUpdateCheck = {
 			success: false,
@@ -50,11 +56,10 @@ class UpdateUtil {
 	}
 
 	private static inline function __shouldCheck(force:Bool = false):Bool {
-		if (!Options.allowUpdates) return false;
+		if (disabled || !Options.allowUpdates) return false;
 		return force || (Date.now().getTime() - lastUpdateCheck.date.getTime() > CHECK_UPDATES_EVERY);
 	}
 
-	//
 	@:dox(hide) private static function __checkForUpdates(allowRC:Bool = false, force:Bool = false, ?callback:UpdateCheckResult -> Void):Void {
 		inline function finish() {
 			if (callback != null) callback(lastUpdateCheck);
@@ -69,7 +74,7 @@ class UpdateUtil {
 				lastUpdateCheck.needsUpdate = false;
 				return finish();
 			}
-			
+
 			lastUpdateCheck.date = Date.now();
 
 			lastUpdateCheck.releases = getReleases(allowRC);
@@ -81,11 +86,13 @@ class UpdateUtil {
 			lastUpdateCheck.versionTag = latestRelease.tag_name;
 
 			// If we have the same commit hash as the release we are getting... safe to say we are up-to-date.
-			// We also check if the latest release tag
-			var latestTag:String = (allowRC) ? GitCommitMacro.releaseTags.pop().tag : GitCommitMacro.releaseTags.filter((data) -> return !data.tag.contains('-rc')).pop().tag;
+			// We also check if this build already knew the tag of that release: if it did, it is that release or a newer build.
+			// fuck git ls-remote sorting tags by name bruh
+			var knownTags:Array<String> = [for (data in GitCommitMacro.releaseTags) data.tag];
 			lastUpdateCheck.needsUpdate = (
+				knownTags.length > 0 && // no tags = compiled offline, so idk???
 				latestRelease.target_commitish != GitCommitMacro.commitHashLong &&
-				latestRelease.tag_name != latestTag
+				!knownTags.contains(latestRelease.tag_name)
 			);
 		} catch (e:Dynamic) {
 			lastUpdateCheck.date = Date.now();

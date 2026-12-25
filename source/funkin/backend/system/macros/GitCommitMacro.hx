@@ -64,7 +64,7 @@ class GitCommitMacro {
 		return __getCurrentBranch();
 	private static inline function get_hasUncommittedChanges()
 		return __getHasUncommittedChanges();
-	
+
 	private static inline function get_releaseTags()
 		return __getReleaseTags();
 	#end
@@ -196,7 +196,7 @@ class GitCommitMacro {
 		return macro $v{false}
 		#end
 	}
-	
+
 	private static macro function __getReleaseTags() {
 		#if display
 		return macro $v{[]};
