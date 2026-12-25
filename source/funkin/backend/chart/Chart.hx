@@ -353,7 +353,8 @@ class Chart {
 
 	public static inline function filterMetaForSaving(meta:ChartMetaData):ChartMetaData {
 		var data:Dynamic = Reflect.copy(meta);
-		if (data.color != null) data.color = FlxColor.fromInt(data.color).toWebString(); // dont even ask me  - Nex
+		if (data.color != null && (data.color is Int))
+			data.color = FlxColor.fromInt(data.color).toWebString(); // dont even ask me  - Nex
 		Reflect.deleteField(data, "name");
 		Reflect.deleteField(data, 'parsedColor');
 		Reflect.deleteField(data, 'metas');
