@@ -94,7 +94,7 @@ class GitCommitMacro {
 			proc.exitCode(true);
 
 			return macro $v{Std.parseInt(proc.stdout.readLine())};
-		} catch(e) { trace('Failed to get tge Commit Number (this is outdated why is this even here lmao): $e'); }
+		} catch(e) { trace('Failed to get the Commit Number (this is outdated why is this even here lmao): $e'); }
 		return macro $v{0}
 		#end
 	}
