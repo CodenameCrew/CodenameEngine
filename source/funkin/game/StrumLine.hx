@@ -481,6 +481,13 @@ class StrumLine extends FlxTypedGroup<Strum> {
 		if (!event.cancelled) {
 			babyArrow.loadSprite(Paths.image(event.sprite));
 
+			if (Flags.USE_LEGACY_NOTE_ANIM_CREATION) {
+				babyArrow.addAnim('purple', 'arrowLEFT');
+				babyArrow.addAnim('blue', 'arrowDOWN');
+				babyArrow.addAnim('green', 'arrowUP');
+				babyArrow.addAnim('red', 'arrowRIGHT');
+			}
+
 			babyArrow.antialiasing = true;
 			babyArrow.setGraphicSize(Std.int((babyArrow.width * Flags.DEFAULT_NOTE_SCALE) * strumScale));
 

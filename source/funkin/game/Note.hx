@@ -174,8 +174,24 @@ class Note extends FunkinSprite
 			}
 		}
 
-		if (isSustainNote && prevNote != null)
-		{
+		if (Flags.USE_LEGACY_NOTE_ANIM_CREATION) {
+			addNoteAnim('scroll', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+			addNoteAnim('hold', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+			addNoteAnim('holdend', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+
+			if (isSustainNote && prevNote != null) {
+				alpha = 0.6;
+				playAnim('holdend');
+				if (prevNote.isSustainNote)
+				{
+					prevNote.nextSustain = this;
+					prevNote.playAnim('hold');
+					prevNote.updateHitbox();
+				}
+			} else {
+				playAnim('scroll');
+			}
+		} else if (isSustainNote && prevNote != null) {
 			alpha = 0.6;
 
 			var isTail = noteData.sLen.getDefault(0) - sustainOffset - sustainLength <= 10;
@@ -185,12 +201,8 @@ class Note extends FunkinSprite
 			playAnim(anim);
 
 			if (prevNote.isSustainNote)
-			{
 				prevNote.nextSustain = this;
-			}
-		}
-		else
-		{
+		} else {
 			addNoteAnim('scroll', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
 			playAnim('scroll');
 		}
