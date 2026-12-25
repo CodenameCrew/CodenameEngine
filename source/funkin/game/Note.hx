@@ -155,12 +155,13 @@ class Note extends FunkinSprite
 
 		var customType = this.noteType != null ? Paths.image('game/notes/${this.noteType}') : null;
 		var event = EventManager.get(NoteCreationEvent).recycle(this, strumID, this.noteType, noteTypeID, (PlayState.instance != null) ? (PlayState.instance.strumLines.members.indexOf(strumLine)) : strumLine.ID, mustPress,
-			(this.noteType != null && customTypePathExists(customType)) ? 'game/notes/${this.noteType}' : 'game/notes/default', @:privateAccess strumLine.strumScale * Flags.DEFAULT_NOTE_SCALE, animSuffix);
+			(this.noteType != null && customTypePathExists(customType)) ? 'game/notes/${this.noteType}' : 'game/notes/default', @:privateAccess strumLine.strumScale * Flags.DEFAULT_NOTE_SCALE, null, 24, true, animSuffix);
 
 		if (PlayState.instance != null)
 			event = PlayState.instance.gameAndCharsEvent("onNoteCreation", event);
 
 		this.animSuffix = event.animSuffix;
+
 		if (!event.cancelled) {
 			switch (event.noteType)
 			{
@@ -168,48 +169,30 @@ class Note extends FunkinSprite
 				default:
 					loadSprite(Paths.image(event.noteSprite));
 
-					// you have to name your head note anims "color0" if using a texture atlas
-					// .....because i'm not gonna bother adding support for both schemes
-					switch(event.strumID % 4) {
-						case 0:
-							addAnim('scroll', 'purple0', 24, true);
-							addAnim('hold', 'purple hold piece', 24, true);
-							addAnim("holdend", "pruple end hold", 24, true);
-							if (animation.exists("holdend") != true) // null or false
-								addAnim('holdend', 'purple hold end', 24, true);
-						case 1:
-							addAnim('scroll', 'blue0', 24, true);
-							addAnim('hold', 'blue hold piece', 24, true);
-							addAnim('holdend', 'blue hold end', 24, true);
-						case 2:
-							addAnim('scroll', 'green0', 24, true);
-							addAnim('hold', 'green hold piece', 24, true);
-							addAnim('holdend', 'green hold end', 24, true);
-						case 3:
-							addAnim('scroll', 'red0', 24, true);
-							addAnim('hold', 'red hold piece', 24, true);
-							addAnim('holdend', 'red hold end', 24, true);
-					}
-
 					scale.set(event.noteScale, event.noteScale);
 					antialiasing = true;
 			}
 		}
 
-
 		if (isSustainNote && prevNote != null)
 		{
 			alpha = 0.6;
-			playAnim('holdend');
+
+			var isTail = noteData.sLen.getDefault(0) - sustainOffset - sustainLength <= 10;
+			var anim = isTail ? 'holdend' : 'hold';
+
+			addNoteAnim(anim, event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+			playAnim(anim);
 
 			if (prevNote.isSustainNote)
 			{
 				prevNote.nextSustain = this;
-				prevNote.playAnim('hold');
-				prevNote.updateHitbox();
 			}
-		} else {
-			playAnim("scroll");
+		}
+		else
+		{
+			addNoteAnim('scroll', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+			playAnim('scroll');
 		}
 
 		updateHitbox();
@@ -218,6 +201,37 @@ class Note extends FunkinSprite
 			PlayState.instance.splashHandler.getSplashGroup(splash);
 			PlayState.instance.gameAndCharsEvent("onPostNoteCreation", event);
 		}
+	}
+
+	// you have to name your head note anims "color0" if using a texture atlas
+	// .....because i'm not gonna bother adding support for both schemes
+	public function addNoteAnim(name:String, id:Int, ?skin:String, ?fps:Float, ?looped:Bool)
+	{
+		var base = skin;
+		if (base == null)
+			base = switch (id & 3)
+			{
+				case 0: 'purple';
+				case 1: 'blue';
+				case 2: 'green';
+				default: 'red';
+			}
+
+		var suffix = switch (name)
+		{
+			case 'scroll': '0';
+			case 'hold': ' hold piece';
+			case 'holdend': ' hold end';
+			default: return;
+		}
+
+		var frameRate = fps == null ? 24 : fps;
+		var loop = looped == null ? true : looped;
+
+		addAnim(name, base + suffix, frameRate, loop);
+
+		if (name == 'holdend' && base == 'purple' && !animation.exists('holdend'))
+			addAnim('holdend', 'pruple end hold', frameRate, loop);
 	}
 
 	public var lastScrollSpeed:Null<Float> = null;
