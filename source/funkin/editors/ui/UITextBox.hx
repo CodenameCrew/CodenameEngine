@@ -106,31 +106,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 					}
 				}
 
-				this.__recordChange();
-				caretSpr.alpha = !hasSelection() && (FlxG.game.ticks % 666) >= 333 ? 1 : 0;
-				
 				position = Std.int(FlxMath.bound(position, 0, label.text.length));
+				this.__recordChange();
 				
-				final text:String = label.text; // cache
-				final curPos = FlxPoint.get(2, 2);
+				caretSpr.alpha = !hasSelection() && (FlxG.game.ticks % 666) >= 333 ? 1 : 0; // so fast
 
-				if (position > 0) {
-					final previous = text.charAt(position - 1);
-					if (previous == '\n' || previous == '\r') {
-						final row = text.substr(0, position).split(previous).length - 1;
-						curPos.set(2, 2 + row * label.textField.getLineMetrics(0).height);
-					} else {
-						final next = text.charAt(position);
-						if (next != "" && next != '\n' && next != '\r' && __getCharacterRect(position)) {
-							curPos.set(cacheRect.x, cacheRect.y);
-						} else if (__getCharacterRect(position - 1)) {
-							curPos.set(cacheRect.right, cacheRect.y);
-						}
-					}
-				}
-
-				caretSpr.follow(this, 4 + curPos.x, off + curPos.y);
-				curPos.put();
+				final caretRect = __getCaretRects()[Std.int(FlxMath.bound(position, 0, label.text.length))];
+				caretSpr.follow(this, 4 + caretRect.x, off + caretRect.y);
 			} else {
 				if (__wasFocused) {
 					// dont disable typing if another text box took focus
@@ -211,23 +193,53 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		return cacheRect.height > 0;
 	}
 
+	inline function __isNewline(char:String):Bool {
+		return char == "\n" || char == "\r"; // yes
+	}
+
+	// one rect per caret pos (including empty lines)
+	function __getCaretRects():Array<Rectangle> {
+		final text = label.text;
+		final metrics = text.length > 0 ? label.textField.getLineMetrics(0) : null;
+		final lineHeight:Float = metrics != null ? metrics.height : label.size + 4;
+
+		final rects = new Array<Rectangle>(); // oopsie
+
+		var cx = 2.0, cy = 2.0;
+
+		for(i in 0...text.length+1) {
+			if(i < text.length && !__isNewline(text.charAt(i)) && __getCharacterRect(i)) {
+				cx = cacheRect.x;
+				cy = cacheRect.y;
+			} else if (i > 0) if(__isNewline(text.charAt(i-1))) {
+				//start of empty line
+				cx = 2; // the funi 2 offset
+				cy += lineHeight;
+			} else if (__getCharacterRect(i -1)) {
+				// the end of theline
+				cx = cacheRect.right;
+				cy = cacheRect.y;
+			}
+			rects.push(new Rectangle(cx, cy, 0, lineHeight));
+		}
+
+		return rects;
+	}
+
 	// tHe closest caret position to the given point (relative to label)
 	function __getIndexAtPoint(point:FlxPoint):Int {
-		var closestIndex = point.x < 0 ? 0 : label.text.length;
+		var closestIndex = 0;
 		var closestDistX = Math.POSITIVE_INFINITY, closestDistY = Math.POSITIVE_INFINITY;
 
-		for (i in 0...label.text.length) {
-			if (!__getCharacterRect(i)) continue;
-
+		for(i => rect in __getCaretRects()) {
 			// THIS TOOK ME LIKE 2 FREAKIN' HOURS
-			final dy = Math.max(0, Math.max(cacheRect.y - point.y, point.y - cacheRect.bottom));
-			for (side in 0...2) {
-				final dx = Math.abs(point.x - (side == 0 ? cacheRect.x : cacheRect.right));
-				if (dy < closestDistY || (dy == closestDistY && dx < closestDistX)) {
-					closestIndex = i + side;
-					closestDistX = dx;
-					closestDistY = dy;
-				}
+			final dy = Math.max(0, Math.max(rect.y - point.y, point.y - rect.bottom));
+			final dx = Math.abs(point.x - rect.x);
+
+			if(dy < closestDistY || (dy == closestDistY && dx < closestDistX)) {
+				closestIndex = i;
+				closestDistX = dx;
+				closestDistY = dy;
 			}
 		}
 
@@ -247,18 +259,22 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	}
 
 	function __getIndexOnLine(direction:Int):Int {
-		if (label.text.length == 0) return 0;
+		final rects = __getCaretRects();
+		final rect = rects[Std.int(FlxMath.bound(position, 0, label.text.length))];
 		
-		final atEnd = position >= label.text.length;
-		if (!__getCharacterRect(atEnd ? label.text.length - 1 : position))
-		{
-			return position;
+		#if REGION // UP on anywhere on the first line puts you at the start
+		if(direction < 0 && rect.y <= rects[0].y) {
+			return 0;// start
 		}
+		#end
 
-		final point = FlxPoint.get(
-			atEnd ? cacheRect.right : cacheRect.x,
-			cacheRect.y + cacheRect.height * (0.5 + direction)
-		);
+		#if REGION // DOWN anywhere on the final lind puts you at the end.
+		if(direction > 0 && rect.y >= rects[rects.length - 1].y) {
+			return label.text.length; // end
+		}
+		#end
+		
+		final point = FlxPoint.get(rect.x, rect.y + rect.height * (.5 + direction));
 		final index = __getIndexAtPoint(point);
 		point.put();
 		return index;
@@ -377,8 +393,6 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				}
 
 				focused = false;
-				if (onChange != null)
-					onChange(label.text);
 			case A:
 				if (!modifier.ctrlKey || modifier.altKey) {
 					UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
