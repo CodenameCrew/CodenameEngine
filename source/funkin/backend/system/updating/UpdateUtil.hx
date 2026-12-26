@@ -117,6 +117,7 @@ class UpdateUtil {
 				allowRC);
 
 			var latestRelease = releases[0];
+			if (latestRelease == null) throw "There's no releases??";
 
 			// We also check if this build already knew the tag of that release: if it did, it is that release or a newer build.
 			// fuck git ls-remote sorting tags by name bruh
@@ -124,14 +125,12 @@ class UpdateUtil {
 
 			updateCheck = {
 				success: true,
-				needsUpdate: latestRelease != null && (
-					knownTags.length > 0 // no tags = compiled offline, so idk???
-						&& latestRelease.target_commitish != GitCommitMacro.commitHashLong
-						&& !knownTags.contains(latestRelease.tag_name)
-					),
+				needsUpdate: knownTags.length > 0 // no tags = compiled offline, so idk???
+					&& latestRelease.target_commitish != GitCommitMacro.commitHashLong
+					&& !knownTags.contains(latestRelease.tag_name),
 				releases: releases,
 				date: Date.now(),
-				versionTag: (latestRelease == null) ? "???" : latestRelease.tag_name,
+				versionTag: latestRelease.tag_name,
 				error: null,
 				rcAllowed: allowRC
 			};
