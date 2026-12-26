@@ -97,26 +97,36 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				if (!__wasFocused) {
 					FlxG.stage.window.textInputEnabled = true;
 					__wasFocused = true;
+
+					// if a state changes the text,clear the histroy
+					if(label.text != __textBefore) {
+						changeHistory.clear();
+						__textBefore = label.text;
+						__lastDelta = 0;
+					}
 				}
+
+				this.__recordChange();
 				caretSpr.alpha = !hasSelection() && (FlxG.game.ticks % 666) >= 333 ? 1 : 0;
+				
+				position = Std.int(FlxMath.bound(position, 0, label.text.length));
+				
+				final text:String = label.text; // cache
+				final curPos = FlxPoint.get(2, 2);
 
-				var curPos = switch (position) {
-					case 0: FlxPoint.get(2, 2);
-					default:
-						if (position >= label.text.length) {
-							label.textField.__getCharBoundaries(label.text.length - 1, cacheRect);
-							FlxPoint.get(cacheRect.x + cacheRect.width, cacheRect.y);
-						} else {
-							label.textField.__getCharBoundaries(position, cacheRect);
-							FlxPoint.get(cacheRect.x, cacheRect.y);
+				if (position > 0) {
+					final previous = text.charAt(position - 1);
+					if (previous == '\n' || previous == '\r') {
+						final row = text.substr(0, position).split(previous).length - 1;
+						curPos.set(2, 2 + row * label.textField.getLineMetrics(0).height);
+					} else {
+						final next = text.charAt(position);
+						if (next != "" && next != '\n' && next != '\r' && __getCharacterRect(position)) {
+							curPos.set(cacheRect.x, cacheRect.y);
+						} else if (__getCharacterRect(position - 1)) {
+							curPos.set(cacheRect.right, cacheRect.y);
 						}
-				};
-
-				final previous = label.text.charAt(position - 1);
-				if (previous == '\n' || previous == '\r'){
-					final row = label.text.substr(0, position).split(previous).length - 1;
-					//row--;
-					curPos.set(2, 2 + row * label.textField.getLineMetrics(0).height);
+					}
 				}
 
 				caretSpr.follow(this, 4 + curPos.x, off + curPos.y);
@@ -138,6 +148,59 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		__updateSelectionSprite();
 	}
+
+	#if REGION // redo/undo stuffs
+	public var changeHistory = new UndoList<TextChange>();
+
+	var __textBefore:String = null;
+	var __caretBefore:Int = 0;
+	var __anchorBefore:Int = -1;
+	// how much (length) the label has changed since the last recorded change
+	var __lastDelta:Int = 0;
+
+	function __recordChange() {
+		final anchor = hasSelection() ? __anchor : -1;
+		
+		if(__textBefore == null) {
+			__textBefore = label.text;
+			__caretBefore = position;
+			__anchorBefore = anchor;
+			return;
+		}
+
+		if(label.text != __textBefore) {
+			final delta = label.text.length - __textBefore.length;
+			final change:Null<TextChange> = changeHistory.undoList[0];
+
+			// group stuffs
+			if (change != null
+				&& __anchorBefore < 0
+				&& change.anchorBefore < 0
+				&& Math.abs(delta) == 1 // yo, i keep accidentally typing `Maths` instead of `Math` QwQ - orbl
+				&& delta == __lastDelta
+				&& change.caretAfter == __caretBefore
+				&& !(delta == 1 && label.text.charAt(position - 1) == " "))
+			{
+				change.textAfter = label.text;
+				change.caretAfter = position;
+			} else {
+				changeHistory.addToUndo({
+					textBefore: __textBefore,
+					caretBefore: __caretBefore,
+					anchorBefore: __anchorBefore,
+					textAfter: label.text,
+					caretAfter: position
+				});
+			}
+
+			__lastDelta = delta;
+			__textBefore = label.text;
+		}
+		
+		__caretBefore = position;
+		__anchorBefore = anchor;
+	}
+	#end
 
 	#if REGION // caret positioning
 	// updates `cacheRect` with the bounds of the character at
@@ -269,6 +332,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			return false;
 		}
 
+		__recordChange(); // remember the selection
 		final start = __selectionStart();
 		label.text = label.text.substr(0, start) + label.text.substr(__selectionEnd());
 		position = start;
@@ -322,6 +386,26 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				}
 
 				selectAll();
+			case Z | Y if(modifier.ctrlKey):
+				__recordChange();
+				final undo = (e == Z) && !modifier.shiftKey;
+				final change:TextChange = undo ? changeHistory.undo() : changeHistory.redo();
+
+				if(change != null) {
+					label.text = __textBefore = undo ? change.textBefore : change.textAfter;
+					
+					var caret = undo ? change.caretBefore : change.caretAfter;
+					var anchor = undo ? change.anchorBefore : -1;
+
+					if(anchor >= 0 && Math.abs(anchor - caret) == 1) {
+						caret = Std.int(Math.max(anchor, caret));
+						anchor = -1;
+					}
+
+					position = __caretBefore = Std.int(FlxMath.bound(caret, 0, label.text.length));
+					__anchor = __anchorBefore = anchor;
+					__lastDelta = 0;
+				}
 			case LEFT:
 				if (hasSelection() && !modifier.shiftKey) {
 					__moveCaret(__selectionStart(), false);
@@ -453,6 +537,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	public function onKeyUp(e:KeyCode, modifier:KeyModifier) {}
 
 	public function onTextInput(text:String):Void {
+		// windows pastes \r\n for some freakin' reason
+		text = StringTools.replace(text, "\r\n", "\n"); // regex instead?
+		text = StringTools.replace(text, "\r", "\n");
+
+		// non-multiline boxes cannot have newlines
+		if(!multiline) text = StringTools.replace(text, "\n", ' ');
+
 		__deleteSelectedText();
 		label.text = label.text.substr(0, position) + text + label.text.substr(position);
 		position += text.length;
@@ -464,4 +555,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		label.text = label.text.substr(0, position) + text + label.text.substr(position);
 		position += text.length;
 	}
+}
+
+@:publicFields @:structInit
+final class TextChange {
+	var textBefore:String;
+	var textAfter:String;
+	var caretBefore:Int;
+	var anchorBefore:Int;
+	var caretAfter:Int;
 }
