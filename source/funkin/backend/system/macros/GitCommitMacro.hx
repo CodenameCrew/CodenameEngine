@@ -191,7 +191,8 @@ class GitCommitMacro {
 		#else
 		try {
 			var process = new Process("git", ["status", "--porcelain"], false);
-			var output = process.stdout.readLine().toString();
+			var output:String = "";
+			try { output = process.stdout.readLine().toString(); } catch(e) {}
 
 			if (process.exitCode() != 0) throw "Failed to check current branch";
 			

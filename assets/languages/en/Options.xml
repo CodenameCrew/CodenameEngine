@@ -189,7 +189,7 @@
 		<str id="allowReleaseCandidates-desc">Do you want to include Pre-Releases in the check?</str>
 
 		<str id="checkForUpdates-name">Check for Updates</str>
-		<str id="checkForUpdates-desc">Select this option to check for new engine updates.</str>
+		<str id="checkForUpdates-desc">Select this option to check for new engine updates. Holding shift will forcefully check and update.</str>
 		<str id="checkForUpdates-check">Checking...</str>
 		<str id="checkForUpdates-noUpdateFound">No update found.</str>
 

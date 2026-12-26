@@ -19,8 +19,9 @@ class MiscOptions extends TreeMenuScreen {
 			add(new Checkbox(getNameID('allowReleaseCandidates'), getDescID('allowReleaseCandidates'), 'allowReleaseCandidates'));
 			add(checkForUpdates = new TextOption(getNameID('checkForUpdates'), getDescID('checkForUpdates'), () -> {
 				checkForUpdates.rawText = getID('checkForUpdates-check');
+				var holdingShift:Bool = FlxG.keys.pressed.SHIFT;
 				UpdateUtil.check(Options.allowReleaseCandidates, true, (result) -> {
-					if (result.needsUpdate) FlxG.switchState(new UpdateAvailableScreen(result));
+					if (result.needsUpdate || holdingShift) FlxG.switchState(new UpdateAvailableScreen(result));
 					else checkForUpdates.rawText = getID('checkForUpdates-noUpdateFound');
 				});
 			}));
