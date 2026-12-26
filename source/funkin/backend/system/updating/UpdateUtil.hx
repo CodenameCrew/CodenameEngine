@@ -73,16 +73,6 @@ class UpdateUtil {
 		#end
 	}
 
-	public static function getReleases(?allowRC:Bool):Array<GitHubRelease> {
-		var releases:Array<GitHubRelease> = [];
-		try { releases = GitHub.getReleases(Flags.UPDATER_REPO_OWNER, Flags.UPDATER_REPO_NAME, (e) -> throw e); }
-		catch (e) {
-			Logs.error('Failed to get releases: ${e.details()}');
-			return releases;
-		}
-		return GitHub.filterReleases(releases, allowRC ?? Options.allowReleaseCandidates);
-	}
-
 	@:dox(hide) private static function __check(allowRC:Bool, force:Bool, lazy:Bool):UpdateCheckResult {
 		#if (target.threaded)
 		var wasAcquired = !__mutex.tryAcquire();
@@ -141,7 +131,7 @@ class UpdateUtil {
 					),
 				releases: releases,
 				date: Date.now(),
-				versionTag: latestRelease.tag_name,
+				versionTag: (latestRelease == null) ? "???" : latestRelease.tag_name,
 				error: null,
 				rcAllowed: allowRC
 			};

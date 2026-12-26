@@ -21,7 +21,7 @@ class MiscOptions extends TreeMenuScreen {
 				checkForUpdates.rawText = getID('checkForUpdates-check');
 				var holdingShift:Bool = FlxG.keys.pressed.SHIFT;
 				UpdateUtil.check(Options.allowReleaseCandidates, true, (result) -> {
-					if (result.needsUpdate || holdingShift) FlxG.switchState(new UpdateAvailableScreen(result));
+					if (result.needsUpdate || (holdingShift && result.releases.length > 0)) FlxG.switchState(new UpdateAvailableScreen(result));
 					else checkForUpdates.rawText = getID('checkForUpdates-noUpdateFound');
 				});
 			}));
