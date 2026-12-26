@@ -246,6 +246,12 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 		if (AnimName == null || (!hasAnim(AnimName) && !debugMode))
 			return;
 
+		/*
+		fixes a bug where playing an anim with a -loop variant
+		would only play its -loop once if base anim was restarted
+		*/
+		if (AnimName == oldAnimName) oldAnimName = null;
+
 		if (Force == null) {
 			var anim = animDatas.get(AnimName);
 			Force = anim != null && anim.forced;
