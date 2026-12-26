@@ -5,6 +5,9 @@ import sys.io.Process;
 #end
 
 class GitCommitMacro {
+	/**
+	 * This is only here for latest release tags, modify this only when changing repository links 
+	 */
 	inline public static var __GITHUB_URL:String = "https://github.com/CodenameCrew/CodenameEngine.git";
 	/**
 	 * Returns the current commit number
