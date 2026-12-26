@@ -193,7 +193,7 @@ class GitCommitMacro {
 			if (process.exitCode() != 0) throw "Failed to check current branch";
 			
 			return macro $v{output != ""};
-		} catch(e) {}
+		} catch(e) { trace('Failed to check for Uncommited Changes: $e'); }
 		return macro $v{false}
 		#end
 	}
