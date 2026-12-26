@@ -46,7 +46,7 @@ class UpdateUtil {
 		__mutex = new Mutex();
 
 		#if UPDATE_CHECKING
-		if (!UpdateUtil.disabled) #if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(null, true, false));
+		if (!UpdateUtil.disabled) #if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(Options.allowReleaseCandidates, true, false));
 		#end
 		#end
 	}
@@ -58,7 +58,7 @@ class UpdateUtil {
 		if (__mutex.tryAcquire()) {
 			if (__shouldCheck(allowRC, lazy) || force) {
 				__waitCallbacks.push(callback);
-				#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(allowRC, true, true));
+				#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(cast allowRC, true, true));
 				__mutex.release();
 			}
 			else {
@@ -69,7 +69,7 @@ class UpdateUtil {
 		else
 			__waitCallbacks.push(callback);
 		#else
-		callback(__check(allowRC, true, false));
+		callback(__check(cast allowRC, true, false));
 		#end
 	}
 
