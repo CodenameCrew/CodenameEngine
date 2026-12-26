@@ -27,6 +27,26 @@ final class StrumCreationEvent extends CancellableEvent {
 	public var animPrefix:String;
 
 	/**
+	 * Frame rate used by the strum animations. Defaults to 24.
+	 */
+	public var strumFPS:Float;
+
+	/**
+	 * Whether the `static` animation loops. Defaults to true.
+	 */
+	public var staticLooped:Bool;
+
+	/**
+	 * Whether the `pressed` animation loops. Defaults to false.
+	 */
+	public var pressedLooped:Bool;
+
+	/**
+	 * Whether the `confirm` animation loops. Defaults to false.
+	 */
+	public var confirmLooped:Bool;
+
+	/**
 	 * Sprite path, in case you only want to change the sprite.
 	 */
 	public var sprite:String = "game/notes/default";

@@ -44,6 +44,23 @@ final class NoteCreationEvent extends CancellableEvent {
 	public var noteScale:Float;
 
 	/**
+	 * Note skin base name used to build animation prefixes:
+	 * `<noteSkin>0`, `<noteSkin> hold piece`, `<noteSkin> hold end`.
+	 * Leave null to use the default colors [purple, blue, green, red] by strumID.
+	 */
+	public var noteSkin:String;
+
+	/**
+	 * Frame rate used by note animations. Defaults to 24.
+	 */
+	public var noteFPS:Float;
+
+	/**
+	 * Whether note animations loop. Defaults to true.
+	 */
+	public var noteLooped:Bool;
+
+	/**
 	 * Sing animation suffix. "-alt" for alt anim or "" for normal notes.
 	 */
 	public var animSuffix:String;
