@@ -177,13 +177,13 @@ jobs:
           cp LICENSE NOTICE macosUniversal
       - name: Tar files
         run: tar -zcvf CodenameEngine.tar.gz -C macosUniversal .
-      - name: Uploading Universal Mac OS bundle (executable)
-        uses: actions/upload-artifact@v7
-        with:
-          name: Codename Engine (Executable Only)
-          path: |
-            macosUniversal/CodenameEngine.app/Contents/MacOS/CodenameEngine
-            macosUniversal/CodenameEngine.app/Contents/MacOS/lime.ndll
+      # - name: Uploading Universal Mac OS bundle (executable)
+      # uses: actions/upload-artifact@v7
+      # with:
+      #   name: Codename Engine (Executable Only)
+      #   path: |
+      #     macosUniversal/CodenameEngine.app/Contents/MacOS/CodenameEngine
+      #     macosUniversal/CodenameEngine.app/Contents/MacOS/lime.ndll
       - name: Uploading Universal Mac OS bundle (entire build)
         uses: actions/upload-artifact@v7
         with:

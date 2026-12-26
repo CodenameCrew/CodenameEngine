@@ -1,97 +1,126 @@
 package funkin.backend.system.updating;
 
-import funkin.backend.system.net.FileDownloaderURL;
-
 import funkin.backend.system.github.GitHubAsset;
 import funkin.backend.system.github.GitHubRelease;
+import funkin.backend.system.net.FileDownloaderURL;
 import funkin.backend.utils.ZipUtil;
-
-import openfl.Lib;
-import openfl.events.Event;
-import openfl.events.ProgressEvent;
-import openfl.net.URLLoader;
-import openfl.net.URLRequest;
+import haxe.io.Path;
 import openfl.utils.ByteArray;
-
 import sys.FileSystem;
 import sys.io.File;
 import sys.io.FileOutput;
 
-import haxe.io.Path;
-
 
 class AsyncUpdater {
+	
+	private var path:String = #if windows '${Sys.getEnv("TEMP")}\\Codename Engine\\Updater\\'; #else '.temp/updater/'; #end
+
 	public function new(release:GitHubRelease, ?file_names:Array<UpdaterExport>) {
 		this.release = release;
 		this.files_to_download = file_names ?? [{
 				assetName: '${Flags.UPDATER_FILE_NAME}-assets.zip',
-				func: updateAssets
+				extractTo: "./",
+				func: null
 			}, {
 				assetName: executableGitHubName,
-				func: (_path:String, name:String) -> {
-					if (!FileSystem.exists('$_path$name')) return;
-					var progPath = Sys.programPath();
-					var bakFile = '${Path.withoutExtension(progPath)}.bak';
-					if (FileSystem.exists(bakFile)) FileSystem.deleteFile(bakFile);
-					FileSystem.rename(progPath, bakFile);
-					FileSystem.rename('$_path$name', progPath);
-					executableReplaced = true;
-				}
+				extractTo: '$path${Path.withoutExtension(executableGitHubName)}/',
+				func: replaceBins
 			}
 		];
 
 		for (i in files_to_download) downloaders.push(new FileDownloaderURL());
 
+		// whatever is left from a previous update that failed or was interrupted (%TEMP% is never cleaned on windows)
+		// would be extracted and applied as if it came from this release  - Nex
+		CoolUtil.deleteFolder(path);
 		FileSystem.createDirectory(path);
 	}
 
-	private function updateAssets(_path:String, name:String) {
-		var updatePath:String = './${Path.withoutExtension(name)}/';
-		if (!FileSystem.exists(updatePath)) return;
-		function daFolder(source:String, dest:String):Void {
-			if (!FileSystem.exists(dest)) FileSystem.createDirectory(dest);
-			
-			for (item in FileSystem.readDirectory(source)) {
-				var src = '$source/$item'; 
-				var dst = '$dest/$item'; 
+	public static inline var BACKUP_FOLDER:String = ".update-backup";
+	public static var PROTECTED_FOLDERS:Array<String> = ["mods", "addons"];
 
-				if (FileSystem.isDirectory(src)) {
-					daFolder(src, dst);
+	private function replaceBins(_path:String, name:String) {
+		var extractedDir = '$_path${Path.withoutExtension(name)}/';
+		if (!FileSystem.exists(extractedDir)) return;
 
-					FileSystem.deleteDirectory(src);
-				} else {
-					FileSystem.rename(src, dst);
-					if (FileSystem.exists(dst)) FileSystem.deleteFile(dst);
+		var progPath = Sys.programPath();
+		var progDir = Path.directory(progPath);
+
+		var swaps:Array<UpdateSwap> = [];
+		var hasExe = false;
+		for (rel in listFiles(extractedDir)) {
+			if (PROTECTED_FOLDERS.contains(rel.split("/")[0])) continue;
+
+			var isExe = (rel == #if windows "CodenameEngine.exe" #else "CodenameEngine" #end);
+			if (isExe) hasExe = true;
+			swaps.push({src: Path.join([extractedDir, rel]), dst: isExe ? progPath : Path.join([progDir, rel]), rel: rel});
+		}
+
+		var backupDir = Path.join([Path.directory(Sys.programPath()), BACKUP_FOLDER]);
+		var backedUp:Array<UpdateSwap> = [];
+		var touched:Array<String> = [];  // destinations
+		try {
+			CoolUtil.deleteFolder(backupDir);  // leftovers, again, in case  - Nex
+
+			for (swap in swaps) {
+				if (!FileSystem.exists(swap.dst)) continue;
+				var bak = Path.join([backupDir, swap.rel]);
+				var dir = Path.directory(bak);
+				if (dir != "" && !FileSystem.exists(dir)) FileSystem.createDirectory(dir);
+				FileSystem.rename(swap.dst, bak);
+				backedUp.push(swap);
+			}
+			for (swap in swaps) {
+				var dir = Path.directory(swap.dst);
+				if (dir != "" && !FileSystem.exists(dir)) FileSystem.createDirectory(dir);  // my head is starting to hurt, god fucking shit  - Nex
+				touched.push(swap.dst);
+				try FileSystem.rename(swap.src, swap.dst)
+				catch (_) {  // whether %TEMP% or .temp are on a different drive than the game  - Nex
+					File.copy(swap.src, swap.dst);
+					FileSystem.deleteFile(swap.src);
 				}
 			}
+
+			executableReplaced = hasExe;
+		} catch (e) {  // in whatever fucking case  - Nex
+			Logs.error('Could not install the update, restoring the old files: $e');
+			for (dst in touched) try if (FileSystem.exists(dst)) FileSystem.deleteFile(dst)
+			catch (err) Logs.error('Could not remove $dst: $err');
+			for (swap in backedUp) try FileSystem.rename(Path.join([backupDir, swap.rel]), swap.dst)
+			catch (err) Logs.error('Could not restore ${swap.dst}: $err');
+			executableReplaced = false;
 		}
-		daFolder(updatePath, "./assets/");
-		FileSystem.deleteFile(updatePath);
+	}
+
+	private function listFiles(root:String, rel:String = ""):Array<String> {
+		var files:Array<String> = [];
+		for (name in FileSystem.readDirectory(rel == "" ? root : Path.join([root, rel]))) {
+			var relPath = (rel == "") ? name : '$rel/$name';
+			if (FileSystem.isDirectory(Path.join([root, relPath]))) for (f in listFiles(root, relPath)) files.push(f);
+			else files.push(relPath);
+		}
+		return files;
 	}
 
 	public var executableReplaced:Bool = false;
 
 	public static var target(get, never):String;
 	public static function get_target():String {
-		var target:String = #if windows "windows.exe" #end
-							#if mac "mac" #end
-							#if linux "linux" #end;
-		#if HXCPP_ARM64 
+		var target:String = #if windows "windows" #elseif mac "mac" #elseif linux "linux" #end;
+		#if (!mac && HXCPP_ARM64)  // mac doesnt need the arm64 one as it has the universal one  - Nex
 		return '$target-arm64';
 		#else
 		return target;
 		#end
 	}
 	public static var executableGitHubName(get, never):String;
-	public static function get_executableGitHubName():String { return '${Flags.UPDATER_FILE_NAME}-$target'; }
+	public static function get_executableGitHubName():String return '${Flags.UPDATER_FILE_NAME}-$target.zip';
 
 	public var files_to_download:Array<UpdaterExport>;
 	public var release:GitHubRelease;
 	public var assets(get, never):Array<GitHubAsset>;
 	public function get_assets():Array<GitHubAsset> { return release.assets; }
 
-	private var path:String = #if windows '${Sys.getEnv("TEMP")}\\Codename Engine\\Updater\\'; #else '.temp/updater/'; #end
-	
 	public var downloaders:Array<FileDownloaderURL> = [];
 	public var zipProgress:Array<ZipProgress> = [];
 
@@ -100,10 +129,17 @@ class AsyncUpdater {
 	public function execute() {
 		var names:Array<String> = [for (i in files_to_download) i.assetName];
 		var download_assets:Array<GitHubAsset> = assets.filter((e) -> return names.contains(e.name));
-		
+
 		var completed:Int = 0;
 		updateStep = DOWNLOADING;
-		for (idx=>asset in download_assets) {
+
+		if (download_assets.length <= 0) {
+			Logs.warn('The release has none of the update files (${names.join(", ")}), nothing to download.');
+			extract();
+			return;
+		}
+
+		for (idx => asset in download_assets) {
 			var url = asset.browser_download_url;
 			var download:FileDownloaderURL = downloaders[idx];
 			download.onComplete.add((data:ByteArray) -> {
@@ -122,11 +158,13 @@ class AsyncUpdater {
 	public function extract() {
 		for (data in files_to_download) {
 			if (Path.extension(data.assetName) != "zip") continue;
-			zipProgress.push(ZipUtil.uncompressZipAsync(ZipUtil.openZip('$path${data.assetName}'), "./"));
+			var zipPath = '$path${data.assetName}';
+			if (!FileSystem.exists(zipPath)) continue;
+			zipProgress.push(ZipUtil.uncompressZipAsync(ZipUtil.openZip(zipPath), data.extractTo ?? '$path${Path.withoutExtension(data.assetName)}/'));
 		}
 		updateStep = EXTRACTING;
 	}
-	
+
 	public function update(elapsed:Float) {
 		switch(updateStep) {
 			case UpdateStep.EXTRACTING: if (![for (i in zipProgress) i.done].contains(false)) finish();
@@ -135,14 +173,15 @@ class AsyncUpdater {
 	}
 
 	public function finish() {
-		for (data in files_to_download) data?.func(this.path, data.assetName);
+		for (data in files_to_download) if (data?.func != null) data.func(this.path, data.assetName);
 		updateStep = COMPLETE;
 	}
 }
 
 typedef UpdaterExport = {
 	var assetName:String;
-	var func:String -> String -> Void;
+	@:optional var extractTo:String;
+	var func:Null<String -> String -> Void>;
 }
 
 enum abstract UpdateStep(Int) {
@@ -150,4 +189,10 @@ enum abstract UpdateStep(Int) {
 	var DOWNLOADING = 1;
 	var EXTRACTING = 2;
 	var COMPLETE = 3;
+}
+
+typedef UpdateSwap = {
+	var src:String;  // the new extracted files
+	var dst:String;  // destination
+	var rel:String;  // its path inside the zip
 }

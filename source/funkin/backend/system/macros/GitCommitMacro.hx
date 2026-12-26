@@ -6,6 +6,10 @@ import sys.io.Process;
 
 class GitCommitMacro {
 	/**
+	 * This is only here for latest release tags, modify this only when changing repository links 
+	 */
+	inline public static var __GITHUB_URL:String = "https://github.com/CodenameCrew/CodenameEngine.git";
+	/**
 	 * Returns the current commit number
 	 */
 	public static var commitNumber(get, never):Int;
@@ -37,6 +41,10 @@ class GitCommitMacro {
 	 * Returns if there are uncommitted changes
 	**/
 	public static var hasUncommittedChanges(get, never):Bool;
+	/**
+	 * Returns all release tags from oldest to newest.
+	**/
+	public static var releaseTags(get, never):Array<ReleaseTagData>;
 
 	// GETTERS
 	#if REGION
@@ -59,6 +67,9 @@ class GitCommitMacro {
 		return __getCurrentBranch();
 	private static inline function get_hasUncommittedChanges()
 		return __getHasUncommittedChanges();
+
+	private static inline function get_releaseTags()
+		return __getReleaseTags();
 	#end
 
 	// INTERNAL MACROS
@@ -72,7 +83,7 @@ class GitCommitMacro {
 			proc.exitCode(true);
 
 			return macro $v{proc.stdout.readLine()};
-		} catch(e) {}
+		} catch(e) { trace('Failed to get Commit Hash (Short): $e'); }
 		return macro $v{"-"}
 		#end
 	}
@@ -86,7 +97,7 @@ class GitCommitMacro {
 			proc.exitCode(true);
 
 			return macro $v{Std.parseInt(proc.stdout.readLine())};
-		} catch(e) {}
+		} catch(e) { trace('Failed to get the Commit Number (this is outdated why is this even here lmao): $e'); }
 		return macro $v{0}
 		#end
 	}
@@ -100,7 +111,7 @@ class GitCommitMacro {
 			proc.exitCode(true);
 
 			return macro $v{proc.stdout.readLine()};
-		} catch(e) {}
+		} catch(e) { trace('Failed to get the Commit Hash (Long): $e'); }
 		return macro $v{"-"}
 		#end
 	}
@@ -118,7 +129,7 @@ class GitCommitMacro {
 			while(StringTools.endsWith(all, "\r")) all = all.substr(0, all.length - 1);
 
 			return macro $v{all};
-		} catch(e) {}
+		} catch(e) { trace('Failed to get Commit Message: $e'); }
 		return macro $v{"-"}
 		#end
 	}
@@ -132,7 +143,7 @@ class GitCommitMacro {
 			proc.exitCode(true);
 
 			return macro $v{StringTools.trim(proc.stdout.readLine())};
-		} catch(e) {}
+		} catch(e) { trace('Failed to get Commit Author: $e'); }
 		return macro $v{"-"}
 		#end
 	}
@@ -153,7 +164,7 @@ class GitCommitMacro {
 
 			try { return macro Date.fromString($v{rawDate}); }
 			catch(e) { throw 'Invalid date format ($rawDate)'; }
-		} catch(e) { trace('Failed to get commit date: $e'); }
+		} catch(e) { trace('Failed to get Commit Date: $e'); }
 
 		return macro Date.fromTime(0); // failed to parse date
 		#end
@@ -169,7 +180,7 @@ class GitCommitMacro {
 				throw 'Could not fetch current branch';
 
 			return macro $v{process.stdout.readLine().toString()};
-		} catch(e) {}
+		} catch(e) { trace('Failed to generate Current Branch: $e'); }
 		return macro $v{"-"}
 		#end
 	}
@@ -180,13 +191,49 @@ class GitCommitMacro {
 		#else
 		try {
 			var process = new Process("git", ["status", "--porcelain"], false);
-			if (process.exitCode() != 0)
-				throw 'Could not fetch current branch';
+			var output:String = "";
+			try { output = process.stdout.readLine().toString(); } catch(e) {}
 
-			return macro $v{process.stdout.readLine().toString() != ""};
-		} catch(e) {}
+			if (process.exitCode() != 0) throw "Failed to check current branch";
+			
+			return macro $v{output != ""};
+		} catch(e) { trace('Failed to check for Uncommited Changes: $e'); }
 		return macro $v{false}
 		#end
 	}
+
+	private static macro function __getReleaseTags() {
+		#if display
+		return macro $v{[]};
+		#else
+		try {
+			// using `Flags` class not so you can change this in runtime, but to those modding the engine and changing the data associated with this will not worry about this failing.
+			var process = new Process("git", ["ls-remote", "--tags", "--refs", __GITHUB_URL]);
+			process.exitCode(true);
+
+			var output:String = process.stdout.readAll().toString();
+
+			var tags:Array<ReleaseTagData> = [];
+			for (line in output.split("\n")) {
+				var parts = line.split("\t");
+				if (parts.length < 2) continue;
+				var tag:String = parts.pop();
+				var hash:String = parts.pop();
+
+				tags.push({
+					commitHashLong: hash,
+					tag: tag.substr("refs/tags/".length)
+				});
+			}
+			return macro $v{tags};
+		} catch(e) { trace('Failed to generate Release Tags: $e'); }
+		return macro $v{[]};
+		#end
+	}
 	#end
+}
+
+typedef ReleaseTagData = {
+	var commitHashLong:String;
+	var tag:String;
 }
