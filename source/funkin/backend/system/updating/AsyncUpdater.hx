@@ -12,7 +12,6 @@ import sys.io.FileOutput;
 
 
 class AsyncUpdater {
-	
 	private var path:String = #if windows '${Sys.getEnv("TEMP")}\\Codename Engine\\Updater\\'; #else '.temp/updater/'; #end
 
 	public function new(release:GitHubRelease, ?file_names:Array<UpdaterExport>) {
@@ -32,7 +31,7 @@ class AsyncUpdater {
 
 		// whatever is left from a previous update that failed or was interrupted (%TEMP% is never cleaned on windows)
 		// would be extracted and applied as if it came from this release  - Nex
-		CoolUtil.deleteFolder(path);
+		CoolUtil.deleteFolder(path, true);
 		FileSystem.createDirectory(path);
 	}
 
@@ -59,11 +58,17 @@ class AsyncUpdater {
 		var backupDir = Path.join([Path.directory(Sys.programPath()), BACKUP_FOLDER]);
 		var backedUp:Array<UpdateSwap> = [];
 		var touched:Array<String> = [];  // destinations
+		#if !windows
+		var executables:Array<String> = [];
+		#end
 		try {
 			CoolUtil.deleteFolder(backupDir);  // leftovers, again, in case  - Nex
 
 			for (swap in swaps) {
 				if (!FileSystem.exists(swap.dst)) continue;
+				#if !windows
+				if (isExecutable(swap.dst)) executables.push(swap.dst);
+				#end
 				var bak = Path.join([backupDir, swap.rel]);
 				var dir = Path.directory(bak);
 				if (dir != "" && !FileSystem.exists(dir)) FileSystem.createDirectory(dir);
@@ -79,6 +84,11 @@ class AsyncUpdater {
 					File.copy(swap.src, swap.dst);
 					FileSystem.deleteFile(swap.src);
 				}
+				#if !windows
+				// fuckass haxe can't read executable bits ofc  - Nex
+				if ((swap.dst == progPath || executables.contains(swap.dst)) && !isExecutable(swap.dst) && Sys.command("chmod", ["+x", path]) != 0)  // drives like exfat have no permissions  - Nex
+					throw 'chmod +x failed for $path';
+				#end
 			}
 
 			executableReplaced = hasExe;
@@ -91,6 +101,10 @@ class AsyncUpdater {
 			executableReplaced = false;
 		}
 	}
+
+	#if !windows
+	private function isExecutable(path:String):Bool return (FileSystem.stat(path).mode & 0x49) != 0;  // 0o111 means executable by anyone  - Nex
+	#end
 
 	private function listFiles(root:String, rel:String = ""):Array<String> {
 		var files:Array<String> = [];
