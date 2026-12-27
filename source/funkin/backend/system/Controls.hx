@@ -7,6 +7,10 @@ import flixel.input.actions.FlxActionManager;
 import flixel.input.actions.FlxActionSet;
 import flixel.input.gamepad.FlxGamepadInputID;
 import flixel.input.keyboard.FlxKey;
+#if TOUCH_CONTROLS
+import mobile.funkin.backend.system.input.MobileInputID;
+import mobile.funkin.backend.system.input.MobileInputManager;
+#end
 
 enum Control
 {
@@ -203,6 +207,69 @@ class Controls extends FlxActionSet
 
 	public var gamepadsAdded:Array<Int> = [];
 	public var keyboardScheme:KeyboardScheme = None;
+
+	public function mobileControlCheck(control:String, inputState:String):Bool
+	{
+		#if TOUCH_CONTROLS
+		final id:MobileInputID = switch (control)
+		{
+			case "UP": MobileInputID.UP;
+			case "LEFT": MobileInputID.LEFT;
+			case "RIGHT": MobileInputID.RIGHT;
+			case "DOWN": MobileInputID.DOWN;
+			case "NOTE_UP": MobileInputID.HITBOX_UP;
+			case "NOTE_LEFT": MobileInputID.HITBOX_LEFT;
+			case "NOTE_RIGHT": MobileInputID.HITBOX_RIGHT;
+			case "NOTE_DOWN": MobileInputID.HITBOX_DOWN;
+			case "ACCEPT": MobileInputID.A;
+			case "BACK": MobileInputID.B;
+			case "PAUSE": MobileInputID.P;
+			default: MobileInputID.NONE;
+		};
+		if (id == MobileInputID.NONE)
+			return false;
+
+		var current:Dynamic = FlxG.state;
+		while (current != null)
+		{
+			if (Std.isOfType(current, MusicBeatState))
+			{
+				final state:MusicBeatState = cast current;
+				if (checkMobileManager(state.touchPad, id, inputState) || checkMobileManager(state.hitbox, id, inputState))
+					return true;
+				current = state.subState;
+			}
+			else if (Std.isOfType(current, MusicBeatSubstate))
+			{
+				final state:MusicBeatSubstate = cast current;
+				if (checkMobileManager(state.touchPad, id, inputState) || checkMobileManager(state.hitbox, id, inputState))
+					return true;
+				current = state.subState;
+			}
+			else
+				break;
+		}
+		return false;
+		#else
+		return false;
+		#end
+	}
+
+	#if TOUCH_CONTROLS
+	private static function checkMobileManager(manager:Null<MobileInputManager>, id:MobileInputID, inputState:String):Bool
+	{
+		if (manager == null || !manager.exists || !manager.active)
+			return false;
+		return switch (inputState)
+		{
+			case "PRESSED": manager.buttonPressed(id);
+			case "JUST_PRESSED": manager.buttonJustPressed(id);
+			case "RELEASED": manager.buttonReleased(id);
+			case "JUST_RELEASED": manager.buttonJustReleased(id);
+			default: false;
+		};
+	}
+	#end
 
 	public function new(name, scheme = None)
 	{

@@ -14,6 +14,10 @@ import funkin.backend.system.framerate.Framerate;
 import funkin.backend.system.interfaces.IBeatReceiver;
 import funkin.backend.system.interfaces.IBeatCancellableReceiver;
 import funkin.options.PlayerSettings;
+#if TOUCH_CONTROLS
+import mobile.objects.Hitbox;
+import mobile.objects.TouchPad;
+#end
 
 /**
  * Base class for all the states.
@@ -116,6 +120,73 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 	inline function get_controlsP2():Controls
 		return PlayerSettings.player2.controls;
 
+	#if TOUCH_CONTROLS
+	public var touchPad:TouchPad;
+	public var hitbox:Hitbox;
+	public var hboxCam:FlxCamera;
+	public var tpadCam:FlxCamera;
+
+	public function addTouchPad(dpad:String, action:String):Void
+	{
+		removeTouchPad();
+		touchPad = new TouchPad(dpad, action);
+		add(touchPad);
+	}
+
+	public function removeTouchPad():Void
+	{
+		if (touchPad != null)
+		{
+			remove(touchPad);
+			touchPad = FlxDestroyUtil.destroy(touchPad);
+		}
+
+		if (tpadCam != null)
+		{
+			FlxG.cameras.remove(tpadCam);
+			tpadCam = FlxDestroyUtil.destroy(tpadCam);
+		}
+	}
+
+	public function addHitbox(?defaultDrawTarget:Bool = false):Void
+	{
+		removeHitbox();
+		hitbox = new Hitbox(Options.extraHints);
+		hboxCam = new FlxCamera();
+		hboxCam.bgColor.alpha = 0;
+		FlxG.cameras.add(hboxCam, defaultDrawTarget);
+		hitbox.cameras = [hboxCam];
+		hitbox.visible = false;
+		add(hitbox);
+	}
+
+	public function removeHitbox():Void
+	{
+		if (hitbox != null)
+		{
+			remove(hitbox);
+			hitbox = FlxDestroyUtil.destroy(hitbox);
+		}
+
+		if (hboxCam != null)
+		{
+			FlxG.cameras.remove(hboxCam);
+			hboxCam = FlxDestroyUtil.destroy(hboxCam);
+		}
+	}
+
+	public function addTouchPadCamera(?defaultDrawTarget:Bool = false):Void
+	{
+		if (touchPad != null && tpadCam == null)
+		{
+			tpadCam = new FlxCamera();
+			tpadCam.bgColor.alpha = 0;
+			FlxG.cameras.add(tpadCam, defaultDrawTarget);
+			touchPad.cameras = [tpadCam];
+		}
+	}
+	#end
+
 	public function new(scriptsAllowed:Bool = true, ?scriptName:String) {
 		super();
 		this.scriptsAllowed = #if SOFTCODED_STATES scriptsAllowed #else false #end;
@@ -176,6 +247,11 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 		loadScript();
 		Framerate.offset.y = 0;
 		super.create();
+		#if TOUCH_CONTROLS
+		if (touchPad == null)
+			addTouchPad("LEFT_FULL", "A_B");
+		addTouchPadCamera();
+		#end
 		call("create");
 	}
 
@@ -322,6 +398,10 @@ class MusicBeatState extends FlxState implements IBeatCancellableReceiver
 	}
 
 	public override function destroy() {
+		#if TOUCH_CONTROLS
+		removeTouchPad();
+		removeHitbox();
+		#end
 		super.destroy();
 		graphicCache.destroy();
 		call("destroy");

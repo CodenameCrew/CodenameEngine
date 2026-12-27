@@ -12,6 +12,11 @@ import funkin.backend.system.Controls;
 import funkin.backend.system.interfaces.IBeatReceiver;
 import funkin.backend.system.interfaces.IBeatCancellableReceiver;
 import funkin.options.PlayerSettings;
+#if TOUCH_CONTROLS
+import mobile.funkin.backend.system.input.MobileInputID;
+import mobile.objects.Hitbox;
+import mobile.objects.TouchPad;
+#end
 
 /**
  * Base class for all the sub states.
@@ -106,6 +111,73 @@ class MusicBeatSubstate extends FlxSubState implements IBeatCancellableReceiver
 	inline function get_controlsP2():Controls
 		return PlayerSettings.player2.controls;
 
+	#if TOUCH_CONTROLS
+	public var touchPad:TouchPad;
+	public var hitbox:Hitbox;
+	public var hboxCam:FlxCamera;
+	public var tpadCam:FlxCamera;
+
+	public function addTouchPad(dpad:String, action:String):Void
+	{
+		removeTouchPad();
+		touchPad = new TouchPad(dpad, action);
+		add(touchPad);
+	}
+
+	public function removeTouchPad():Void
+	{
+		if (touchPad != null)
+		{
+			remove(touchPad);
+			touchPad = FlxDestroyUtil.destroy(touchPad);
+		}
+
+		if (tpadCam != null)
+		{
+			FlxG.cameras.remove(tpadCam);
+			tpadCam = FlxDestroyUtil.destroy(tpadCam);
+		}
+	}
+
+	public function addHitbox(?defaultDrawTarget:Bool = false):Void
+	{
+		removeHitbox();
+		hitbox = new Hitbox(Options.extraHints);
+		hboxCam = new FlxCamera();
+		hboxCam.bgColor.alpha = 0;
+		FlxG.cameras.add(hboxCam, defaultDrawTarget);
+		hitbox.cameras = [hboxCam];
+		hitbox.visible = false;
+		add(hitbox);
+	}
+
+	public function removeHitbox():Void
+	{
+		if (hitbox != null)
+		{
+			remove(hitbox);
+			hitbox = FlxDestroyUtil.destroy(hitbox);
+		}
+
+		if (hboxCam != null)
+		{
+			FlxG.cameras.remove(hboxCam);
+			hboxCam = FlxDestroyUtil.destroy(hboxCam);
+		}
+	}
+
+	public function addTouchPadCamera(?defaultDrawTarget:Bool = false):Void
+	{
+		if (touchPad != null && tpadCam == null)
+		{
+			tpadCam = new FlxCamera();
+			tpadCam.bgColor.alpha = 0;
+			FlxG.cameras.add(tpadCam, defaultDrawTarget);
+			touchPad.cameras = [tpadCam];
+		}
+	}
+	#end
+
 
 	public function new(scriptsAllowed:Bool = true, ?scriptName:String) {
 		super();
@@ -170,8 +242,33 @@ class MusicBeatSubstate extends FlxSubState implements IBeatCancellableReceiver
 	{
 		loadScript();
 		super.create();
+		#if TOUCH_CONTROLS
+		var parentHasMenuTouchControls = false;
+		if (parent is MusicBeatState)
+		{
+			final parentState:MusicBeatState = cast parent;
+			parentHasMenuTouchControls = hasMenuTouchControls(parentState.touchPad);
+		}
+		else if (parent is MusicBeatSubstate)
+		{
+			final parentState:MusicBeatSubstate = cast parent;
+			parentHasMenuTouchControls = hasMenuTouchControls(parentState.touchPad);
+		}
+
+		if (touchPad == null && !parentHasMenuTouchControls)
+			addTouchPad("LEFT_FULL", "A_B");
+		addTouchPadCamera();
+		#end
 		call("create");
 	}
+
+	#if TOUCH_CONTROLS
+	private static function hasMenuTouchControls(touchPad:TouchPad):Bool
+		return touchPad != null
+			&& touchPad.trackedButtons.exists(MobileInputID.UP)
+			&& touchPad.trackedButtons.exists(MobileInputID.A)
+			&& touchPad.trackedButtons.exists(MobileInputID.B);
+	#end
 
 	public override function createPost() {
 		super.createPost();
@@ -282,6 +379,10 @@ class MusicBeatSubstate extends FlxSubState implements IBeatCancellableReceiver
 	}
 
 	public override function destroy() {
+		#if TOUCH_CONTROLS
+		removeTouchPad();
+		removeHitbox();
+		#end
 		super.destroy();
 		call("destroy");
 		stateScripts = FlxDestroyUtil.destroy(stateScripts);

@@ -31,7 +31,7 @@
 		<define name="DISCORD_RPC" if="desktop"/>
 
 		<!-- Compile with video support (hxvlc) -->
-		<define name="VIDEO_CUTSCENES" if="desktop || mobile"/>
+		<define name="VIDEO_CUTSCENES" if="desktop"/>
 	</section>
 
 	<!-- Uncomment this to achive faster compile times, will strip extraneous and commonly unused features. -->
@@ -62,6 +62,7 @@
 
 	<!-- Comment this out to disable global scripts !-->
 	<haxedef name="GLOBAL_SCRIPT"/>
+	<haxedef name="TOUCH_CONTROLS" if="android"/>
 
 	<!-- Comment this out to disable softcoded states and state scripting !-->
 	<haxedef name="SOFTCODED_STATES"/>

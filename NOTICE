@@ -32,3 +32,12 @@ proprietary (All Rights Reserved, The Funkin' Crew Inc.).
 Branding and Original Assets
 Codename Engine's name, logo, icon, and original branding artwork are not
 covered by the Apache License, Version 2.0.
+
+---
+
+Android Touch Controls
+The touch-control implementation and layouts in source/mobile and assets/mobile
+are adapted from Codename Engine Mobile by Homura Akemi (HomuHomu833) and Karim
+Akra:
+https://github.com/HomuHomu833-haxe-stuff/CodenameEngine-Mobile
+Those contributions are distributed under the Apache License, Version 2.0.

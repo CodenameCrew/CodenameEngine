@@ -983,6 +983,16 @@ class PlayState extends MusicBeatState
 		#end
 
 		startingSong = true;
+		#if TOUCH_CONTROLS
+		addHitbox();
+		addTouchPad("NONE", "P");
+		hitbox.visible = true;
+		hitbox.forEachAlive((button) ->
+		{
+			if (touchPad.buttonP != null)
+				button.deadZones.push(touchPad.buttonP);
+		});
+		#end
 
 		super.create();
 
@@ -1986,6 +1996,9 @@ class PlayState extends MusicBeatState
 		if (gameAndCharsEvent("onSongEnd", new CancellableEvent()).cancelled) return;
 		endingSong = true;
 		canPause = false;
+		#if TOUCH_CONTROLS
+		hitbox.visible = false;
+		#end
 
 		for (strumLine in strumLines.members) strumLine.vocals.stop();
 		inst.stop();
@@ -2019,6 +2032,9 @@ class PlayState extends MusicBeatState
 	 * Immediately switches to the next song, or goes back to the Story/Freeplay menu.
 	 */
 	public function nextSong() {
+		#if TOUCH_CONTROLS
+		hitbox.visible = false;
+		#end
 		if (isStoryMode) {
 			campaignScore += songScore;
 			campaignMisses += misses;

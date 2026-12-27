@@ -1,0 +1,77 @@
+name: Android Debug Build
+
+on:
+  pull_request:
+    branches:
+      - main
+      - tune-engine/branding-and-test-builds
+    paths:
+      - ".github/workflows/android.yml"
+      - "assets/mobile/**"
+      - "building/**"
+      - "project.xml"
+      - "source/**"
+  push:
+    branches:
+      - main
+      - tune-engine/android-port
+    paths:
+      - ".github/workflows/android.yml"
+      - "assets/mobile/**"
+      - "building/**"
+      - "project.xml"
+      - "source/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HAXE_VERSION: 4.3.7
+  HAXELIB_PATH: ${{ github.workspace }}/.haxelib
+
+jobs:
+  android-debug:
+    name: Android debug APK
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK components
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+
+      - name: Install engine libraries
+        run: haxe -cp commandline -D analyzer-optimize --run Main setup -s --no-vscheck --no-gitcheck
+
+      - name: Configure Lime Android toolchain
+        run: |
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
+          haxelib run lime config ANDROID_NDK_ROOT "$ANDROID_HOME/ndk/27.2.12479018"
+          haxelib run lime config JAVA_HOME "$JAVA_HOME"
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Build debug APK
+        run: haxelib run lime build android -debug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tune Engine Android Debug APK
+          path: export/debug/android/bin/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

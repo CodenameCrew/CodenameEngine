@@ -71,7 +71,7 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 ---
 
 > [!NOTE]
-> Current CI test targets are **Windows x86 and x64**, **macOS Universal**, and **Linux x64 and ARM64**.<br>
+> Current CI test targets are **Windows x86 and x64**, **macOS Universal**, **Linux x64 and ARM64**, plus an **experimental Android debug APK**.<br>
 > Release availability is listed on the [Tune Engine releases page](https://github.com/SpadeArcade/TuneEngine/releases).
 
 <details>

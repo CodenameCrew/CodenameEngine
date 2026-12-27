@@ -263,6 +263,7 @@ class ControlsMacro
 
 		var keyset: Null<String> = null;
 		var expr: Expr = null;
+		var mobileState:String = null;
 		var metasToRemove = [];
 		for (meta in field.meta)
 		{
@@ -282,15 +283,19 @@ class ControlsMacro
 					}
 				case ":pressed":
 					keyset = extractString(meta.params[0]);
+					mobileState = "PRESSED";
 					expr = macro func($i{internalName}, PRESSED);
 				case ":justPressed":
 					keyset = extractString(meta.params[0]);
+					mobileState = "JUST_PRESSED";
 					expr = macro func($i{internalName}, JUST_PRESSED);
 				case ":released":
 					keyset = extractString(meta.params[0]);
+					mobileState = "RELEASED";
 					expr = macro func($i{internalName}, RELEASED);
 				case ":justReleased":
 					keyset = extractString(meta.params[0]);
+					mobileState = "JUST_RELEASED";
 					expr = macro func($i{internalName}, JUST_RELEASED);
 				case ":devModeOnly":
 					if (!_allDevModeOnlyControls.contains(shortName))
@@ -333,6 +338,16 @@ class ControlsMacro
 		// Generated Code:
 		// inline function get_UI_UP(): Bool
 		//     return _uiUp.check(); or return Options.devMode && _uiUp.check(); depending if its dev mode
+		var mobileControl = switch (shortName)
+		{
+			case "UP" | "LEFT" | "RIGHT" | "DOWN" | "NOTE_UP" | "NOTE_LEFT" | "NOTE_RIGHT" | "NOTE_DOWN" | "ACCEPT" | "BACK" | "PAUSE":
+				shortName;
+			default: null;
+		};
+		var inputCheck:Expr = macro $i{internalName}.check();
+		if (mobileControl != null && mobileState != null)
+			inputCheck = macro $i{internalName}.check() || mobileControlCheck($v{mobileControl}, $v{mobileState});
+
 		var getField: Field = {
 			name: "get_" + name,
 			access: [APrivate, AInline],
@@ -340,8 +355,8 @@ class ControlsMacro
 				ret: macro : Bool,
 				params: [],
 				expr: _allDevModeOnlyControls.contains(shortName) ?
-					(macro return Options.devMode && $i{internalName}.check()) :
-					(macro return $i{internalName}.check()),
+					(macro return Options.devMode && $inputCheck) :
+					(macro return $inputCheck),
 				args: []
 			}),
 			pos: field.pos,

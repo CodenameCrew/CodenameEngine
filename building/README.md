@@ -67,6 +67,25 @@ Compiling to another platform is going to be another full build and rounds of te
 
 If it compiles, you're all set up! You may now begin editing.
 
+## Experimental Android test builds
+
+Tune Engine includes an experimental Android target based on the
+[Codename Engine Mobile port](https://github.com/HomuHomu833-haxe-stuff/CodenameEngine-Mobile).
+The Android workflow builds a debug APK for testing; it is not a signed release
+or a guarantee that every desktop feature/mod works on mobile. Android builds
+disable VLC video cutscenes and keep mods/settings in the app-specific storage
+directory. Install the APK on a test device with Android's package installer.
+
+To build locally, install the Android SDK, Android NDK, and Java 21, configure
+Lime's `ANDROID_SDK`, `ANDROID_NDK_ROOT`, and `JAVA_HOME` settings, then run:
+
+```sh
+export HAXELIB_PATH="$PWD/.haxelib"
+haxelib run lime build android -debug
+```
+
+The resulting debug APK is written under `export/debug/android/`.
+
 
 # Generating Tune Engine's API documentation
 

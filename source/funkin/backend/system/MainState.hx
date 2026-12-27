@@ -31,6 +31,9 @@ class MainState extends FlxState {
 	public override function create() {
 		super.create();
 		if (!initiated) Main.loadGameSettings();
+		#if TOUCH_CONTROLS
+		mobile.funkin.backend.utils.MobileData.init();
+		#end
 
 		#if sys
 		CoolUtil.deleteFolder('./.temp/'); // delete temp folder

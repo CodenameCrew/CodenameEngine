@@ -68,6 +68,15 @@ class Options
 	public static var lastLoadedMod:String = null;
 	public static var disabledAddons:Array<String> = [];
 
+	#if TOUCH_CONTROLS
+	public static var touchPadAlpha:Float = 0.6;
+	public static var hitboxAlpha:Float = 0.6;
+	public static var hitboxType:String = "gradient";
+	public static var hitboxPos:Bool = true;
+	public static var extraHints:String = "NONE";
+	public static var oldPadTexture:Bool = false;
+	#end
+
 	/**
 	 * UPDATER SETTINGS
 	 */
