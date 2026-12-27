@@ -1,6 +1,6 @@
-# Compiling Codename Engine
+# Compiling Tune Engine
 
-Do note that compiling is ***NOT*** the intended manner of modding with Codename Engine, as the softcoding system is designed in your favor. The exception to this is if you want to contribute to CNE's development by making a pull request, instructions on how to do so are shown [here](../CONTRIBUTING.md).
+Do note that compiling is ***NOT*** the intended manner of modding with Tune Engine, as the softcoding system is designed in your favor. The exception to this is if you want to contribute to Tune Engine's development by making a pull request, instructions on how to do so are shown [here](../CONTRIBUTING.md).
 
 <details>
 	<summary>"Why not?"</summary>
@@ -68,7 +68,7 @@ Compiling to another platform is going to be another full build and rounds of te
 If it compiles, you're all set up! You may now begin editing.
 
 
-# Generating Codename Engine's API documentation
+# Generating Tune Engine's API documentation
 
 **Mainly recommended if you intend to fork the engine and make your own custom version to publish.**<br>Do you want to generate an API documentation so people can understand and mod your playable build? This documentation can be uploaded to your website.<br>If you just want to compile the engine normally for your hardcoded mod or for yourself you can skip this step.
 

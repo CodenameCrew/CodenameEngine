@@ -92,7 +92,7 @@
 		<str id="week6PixelPerfect-desc">Se attivato, la Week 6 o altri palcoscenici pixel avranno ogni pixel allineato con i pixel sullo schermo.</str>
 
 		<str id="discordRPC-name">Discord RPC</str>
-		<str id="discordRPC-desc">Se disattivato, Codename Engine e le sue mod non saranno mostrate nel widget "Sta giocando".</str>
+		<str id="discordRPC-desc">Se disattivato, Tune Engine e le sue mod non saranno mostrate nel widget "Sta giocando".</str>
 
 		<group name="AppearanceOptionsAdvanced" prefix="Advanced.">
 			<str id="quality-name">Qualita'</str>

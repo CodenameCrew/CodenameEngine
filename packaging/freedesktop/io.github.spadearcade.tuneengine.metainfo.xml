@@ -1,23 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-	<id>io.github.codenamecrew.codenameengine</id>
-	<name>Codename Engine</name>
+	<id>io.github.spadearcade.tuneengine</id>
+	<name>Tune Engine</name>
 	<summary>A moddable Friday Night Funkin' engine focused on softcoding</summary>
 
 	<metadata_license>CC0-1.0</metadata_license>
 	<project_license>Apache-2.0</project_license>
 
-	<developer id="io.github.codenamecrew">
-		<name>Codename Crew</name>
+	<developer id="io.github.spadearcade">
+		<name>SpadeArcade</name>
 	</developer>
 
 	<description>
 		<p>
-			Codename Engine is an open-source Friday Night Funkin' engine built with
-			HaxeFlixel and the official successor to Yoshi Engine. It focuses on
-			softcoding, modularity, and optimization so creators can build mods
-			without hitting artificial limits.
+			Tune Engine is a community fork of Codename Engine, an open-source
+			Friday Night Funkin' engine built with HaxeFlixel and the official
+			successor to Yoshi Engine. Tune Engine continues its focus on
+			softcoding, modularity, and optimization for mod creators.
 		</p>
+		<p>Codename Engine was created by Codename Crew; see the repository NOTICE for attribution.</p>
 		<p>Key features:</p>
 		<ul>
 			<li>Full scripting system powered by HScript Improved, an optimized fork of HScript</li>
@@ -31,13 +32,13 @@
 		</ul>
 	</description>
 
-	<launchable type="desktop-id">io.github.codenamecrew.codenameengine.desktop</launchable>
+	<launchable type="desktop-id">io.github.spadearcade.tuneengine.desktop</launchable>
 
-	<url type="homepage">https://codename-engine.com/</url>
-	<url type="vcs-browser">https://github.com/CodenameCrew/CodenameEngine</url>
-	<url type="bugtracker">https://github.com/CodenameCrew/CodenameEngine/issues</url>
-	<url type="contribute">https://github.com/CodenameCrew/CodenameEngine/blob/main/CONTRIBUTING.md</url>
-	<url type="contact">https://discord.gg/Y7hCgb27zm</url>
+	<url type="homepage">https://github.com/SpadeArcade/TuneEngine</url>
+	<url type="vcs-browser">https://github.com/SpadeArcade/TuneEngine</url>
+	<url type="bugtracker">https://github.com/SpadeArcade/TuneEngine/issues</url>
+	<url type="contribute">https://github.com/SpadeArcade/TuneEngine/blob/main/CONTRIBUTING.md</url>
+	<url type="contact">https://github.com/SpadeArcade/TuneEngine/issues</url>
 
 	<categories>
 		<category>Game</category>
@@ -55,39 +56,39 @@
 
 	<screenshots>
 		<screenshot type="default">
-			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/charter.png</image>
+			<image>https://raw.githubusercontent.com/SpadeArcade/TuneEngine/main/art/screenshots/charter.png</image>
 			<caption>Chart Editor Menu</caption>
 		</screenshot>
 		<screenshot>
-			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/mods-switcher.png</image>
+			<image>https://raw.githubusercontent.com/SpadeArcade/TuneEngine/main/art/screenshots/mods-switcher.png</image>
 			<caption>Mods Menu</caption>
 		</screenshot>
 		<screenshot>
-			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/editors-switcher.png</image>
+			<image>https://raw.githubusercontent.com/SpadeArcade/TuneEngine/main/art/screenshots/editors-switcher.png</image>
 			<caption>Editors Picker</caption>
 		</screenshot>
 		<screenshot>
-			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/options.png</image>
+			<image>https://raw.githubusercontent.com/SpadeArcade/TuneEngine/main/art/screenshots/options.png</image>
 			<caption>Options Menu</caption>
 		</screenshot>
 		<screenshot>
-			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/softcoded-options.png</image>
+			<image>https://raw.githubusercontent.com/SpadeArcade/TuneEngine/main/art/screenshots/softcoded-options.png</image>
 			<caption>Softcoded and Modded Options Menu</caption>
 		</screenshot>
 		<screenshot>
-			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/credits.png</image>
+			<image>https://raw.githubusercontent.com/SpadeArcade/TuneEngine/main/art/screenshots/credits.png</image>
 			<caption>Credits Menu</caption>
 		</screenshot>
 		<screenshot>
-			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/imgui.png</image>
+			<image>https://raw.githubusercontent.com/SpadeArcade/TuneEngine/main/art/screenshots/imgui.png</image>
 			<caption>Imgui</caption>
 		</screenshot>
 		<screenshot>
-			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/gameplay.png</image>
+			<image>https://raw.githubusercontent.com/SpadeArcade/TuneEngine/main/art/screenshots/gameplay.png</image>
 			<caption>Gameplay</caption>
 		</screenshot>
 		<screenshot>
-			<image>https://raw.githubusercontent.com/CodenameCrew/CodenameEngine/main/art/screenshots/gameover.png</image>
+			<image>https://raw.githubusercontent.com/SpadeArcade/TuneEngine/main/art/screenshots/gameover.png</image>
 			<caption>GameOver Screen</caption>
 		</screenshot>
 	</screenshots>
@@ -120,24 +121,4 @@
 		<content_attribute id="language-humor">moderate</content_attribute>
 	</content_rating>
 
-	<releases>
-		<release version="1.0.1" date="2025-08-10">
-			<url type="details">https://github.com/CodenameCrew/CodenameEngine/releases/tag/v1.0.1</url>
-			<description>
-				<p>The autoupdater patch.</p>
-			</description>
-		</release>
-		<release version="1.0.0" date="2025-08-04">
-			<url type="details">https://github.com/CodenameCrew/CodenameEngine/releases/tag/v1.0.0</url>
-			<description>
-				<p>First stable release out of beta.</p>
-			</description>
-		</release>
-		<release version="0.1.0-legacy" date="2025-06-05">
-			<url type="details">https://github.com/CodenameCrew/CodenameEngine/releases/tag/v0.1.0-legacy</url>
-			<description>
-				<p>Legacy oldest build for oldest mods.</p>
-			</description>
-		</release>
-	</releases>
 </component>

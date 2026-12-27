@@ -60,7 +60,7 @@
 
 	<group name="BetaWarning">
 		<str id="betaWarning.title">ADVERTENCIA</str>
-		<str id="betaWarning.desc">Este Engine todavía está en estado *{0}*. Esto significa que *la mayoría de las funciones no funcionan correctamente* o *no están terminadas*. Si encuentras cualquier error, por favor repórtalo al GitHub de Codename Engine.</str>
+		<str id="betaWarning.desc">Este Engine todavía está en estado *{0}*. Esto significa que *la mayoría de las funciones no funcionan correctamente* o *no están terminadas*. Si encuentras cualquier error, por favor repórtalo al GitHub de Tune Engine.</str>
 		<str id="betaWarning.proceed">Presiona {0} para continuar</str>
 	</group>
 

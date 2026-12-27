@@ -53,7 +53,7 @@ class MainState extends FlxState {
 			return str.substr(prefix.length).ltrim();
 
 		inline function loadLib(path:String, name:String)
-			Paths.assetsTree.addLibrary(ModsFolder.loadModLib(path, name));
+			Paths.assetsTree.addLibrary(ModsFolder.loadModLib(path, false, name));
 
 		var _lowPriorityAddons:Array<AddonInfo> = [];
 		var _highPriorityAddons:Array<AddonInfo> = [];

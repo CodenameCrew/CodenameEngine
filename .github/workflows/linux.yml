@@ -53,22 +53,22 @@ jobs:
       #   run: |
       #   mkdir -p export/release/linux/bin/packaging
       #   cp -r packaging/freedesktop/. export/release/linux/bin/packaging/
-      #   cp packaging/icon.png export/release/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+      #   cp packaging/icon.png export/release/linux/bin/packaging/io.github.spadearcade.tuneengine.png
       - name: Adding license files
         run: cp LICENSE NOTICE export/release/linux/bin/
       # - name: Tar files
-      #   run: tar -zcvf CodenameEngine.tar.gz -C export/release/linux/bin .
+      #   run: tar -zcvf TuneEngine.tar.gz -C export/release/linux/bin .
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine (Executable Only)
+          name: Tune Engine (Executable Only)
           path: |
-            export/release/linux/bin/CodenameEngine
+            export/release/linux/bin/TuneEngine
             export/release/linux/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
+          name: Tune Engine
           path: export/release/linux/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
@@ -142,22 +142,22 @@ jobs:
       #   run: |
       #   mkdir -p export/release/linux/bin/packaging
       #   cp -r packaging/freedesktop/. export/release/linux/bin/packaging/
-      #   cp packaging/icon.png export/release/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+      #   cp packaging/icon.png export/release/linux/bin/packaging/io.github.spadearcade.tuneengine.png
       - name: Adding license files
         run: cp LICENSE NOTICE export/release/linux/bin/
       # - name: Tar files
-      #   run: tar -zcvf CodenameEngine.tar.gz -C export/release/linux/bin .
+      #   run: tar -zcvf TuneEngine.tar.gz -C export/release/linux/bin .
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64 (Executable Only)
+          name: Tune Engine-ARM64 (Executable Only)
           path: |
-            export/release/linux/bin/CodenameEngine
+            export/release/linux/bin/TuneEngine
             export/release/linux/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64
+          name: Tune Engine-ARM64
           path: export/release/linux/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9

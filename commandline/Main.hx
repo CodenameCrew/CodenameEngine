@@ -175,7 +175,7 @@ class Main {
 			return;
 		}
 		// shows help
-		Sys.println("Codename Engine Command Line utility");
+		Sys.println("Tune Engine Command Line utility");
 		Sys.println('Available commands (${commands.length}):\n');
 		for(line in commands) {
 			if(line.names.contains(null)) line.names.remove(null);

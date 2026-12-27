@@ -62,17 +62,18 @@ class Flags {
 	@:lazy public static var TITLE:String = Application.current.meta.get('name');
 	@:lazy public static var VERSION:String = Application.current.meta.get('version');
 
-	@:lazy public static var VERSION_MESSAGE:String = 'Codename Engine v$VERSION';
+	@:lazy public static var VERSION_MESSAGE:String = 'Tune Engine v$VERSION';
 
+	// Legacy REPO_* fields point upstream for contributor credits; updater fields below target this fork.
 	public static var REPO_OWNER:String = "CodenameCrew";
 	public static var REPO_NAME:String = "CodenameEngine";
 	public static var REPO_URL(get, never):String;
 	public static function get_REPO_URL():String { return 'https://github.com/$REPO_OWNER/$REPO_NAME'; }
 
-	public static var UPDATER_REPO_OWNER:String = "CodenameCrew";
-	public static var UPDATER_REPO_NAME:String = "CodenameEngine";
+	public static var UPDATER_REPO_OWNER:String = "SpadeArcade";
+	public static var UPDATER_REPO_NAME:String = "TuneEngine";
 	
-	// -- Codename Engine's Release Asset File Names --
+	// -- Tune Engine's Release Asset File Names --
 	@:lazy public static var UPDATER_VERSION_TAG:String = 'v${Application.current.meta.get('version')}';
 	public static var UPDATER_FILE_NAME:String = "update";
 
@@ -99,7 +100,7 @@ class Flags {
 
 	public static var DEFAULT_DISCORD_LOGO_KEY:String = "icon";
 	public static var DEFAULT_DISCORD_CLIENT_ID:String = "1383853614589673472";
-	public static var DEFAULT_DISCORD_LOGO_TEXT:String = "Codename Engine";
+	public static var DEFAULT_DISCORD_LOGO_TEXT:String = "Tune Engine";
 
 	@:also(funkin.game.Character.FALLBACK_CHARACTER)
 	public static var DEFAULT_CHARACTER:String = "bf";
@@ -280,7 +281,7 @@ class Flags {
 	@:also(funkin.menus.ui.FunkinSoundTray.scriptPath)
 	public static var DEFAULT_SOUNDTRAY_SCRIPT:String = "data/soundTray";
 
-	public static var URL_WIKI:String = "https://codename-engine.com/";
+	public static var URL_WIKI:String = "https://github.com/SpadeArcade/TuneEngine";
 	public static var URL_EDITOR_FALLBACK:String = "https://www.youtube.com/watch?v=9Youam7GYdQ";
 	public static var URL_FNF_ITCH:String = "https://ninja-muffin24.itch.io/funkin";
 

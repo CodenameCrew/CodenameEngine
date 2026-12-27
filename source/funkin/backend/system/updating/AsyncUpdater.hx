@@ -90,7 +90,7 @@ class AsyncUpdater {
 	public var assets(get, never):Array<GitHubAsset>;
 	public function get_assets():Array<GitHubAsset> { return release.assets; }
 
-	private var path:String = #if windows '${Sys.getEnv("TEMP")}\\Codename Engine\\Updater\\'; #else '.temp/updater/'; #end
+	private var path:String = #if windows '${Sys.getEnv("TEMP")}\\Tune Engine\\Updater\\'; #else '.temp/updater/'; #end
 	
 	public var downloaders:Array<FileDownloaderURL> = [];
 	public var zipProgress:Array<ZipProgress> = [];

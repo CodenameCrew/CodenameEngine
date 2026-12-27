@@ -232,7 +232,7 @@ class VSliceParser {
 			artist: "",
 			timeChanges: defTimeCh,
 			looped: false,
-			generatedBy: 'V-Slice Chart Importer (Codename Engine)',
+			generatedBy: 'V-Slice Chart Importer (Tune Engine)',
 			version: Flags.VSLICE_SONG_METADATA_VERSION,
 			playData: {
 				stage: defStage,

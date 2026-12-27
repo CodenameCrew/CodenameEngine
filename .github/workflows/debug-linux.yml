@@ -50,22 +50,22 @@ jobs:
       #   run: |
       #   mkdir -p export/debug/linux/bin/packaging
       #   cp -r packaging/freedesktop/. export/debug/linux/bin/packaging/
-      #   cp packaging/icon.png export/debug/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+      #   cp packaging/icon.png export/debug/linux/bin/packaging/io.github.spadearcade.tuneengine.png
       - name: Adding license files
         run: cp LICENSE NOTICE export/debug/linux/bin/
       # - name: Tar files
-      #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
+      #   run: tar -zcvf TuneEngine.tar.gz -C export/debug/linux/bin .
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine (Executable Only)
+          name: Tune Engine (Executable Only)
           path: |
-            export/debug/linux/bin/CodenameEngine
+            export/debug/linux/bin/TuneEngine
             export/debug/linux/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine Debug
+          name: Tune Engine Debug
           path: export/debug/linux/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
@@ -138,15 +138,15 @@ jobs:
       #   run: |
       #   mkdir -p export/debug/linux/bin/packaging
       #   cp -r packaging/freedesktop/. export/debug/linux/bin/packaging/
-      #   cp packaging/icon.png export/debug/linux/bin/packaging/io.github.codenamecrew.codenameengine.png
+      #   cp packaging/icon.png export/debug/linux/bin/packaging/io.github.spadearcade.tuneengine.png
       - name: Adding license files
         run: cp LICENSE NOTICE export/debug/linux/bin/
       # - name: Tar files
-      #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
+      #   run: tar -zcvf TuneEngine.tar.gz -C export/debug/linux/bin .
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64 Debug
+          name: Tune Engine-ARM64 Debug
           path: export/debug/linux/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9

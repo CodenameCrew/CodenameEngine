@@ -8,8 +8,18 @@ env:
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
 
 jobs:
-  x64_debug_build:
-    name: Windows x64 Debug Build
+  windows_debug_build:
+    name: Windows ${{ matrix.arch }} Debug Test Build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            define: ""
+            output_dir: debug
+          - arch: x86
+            define: "-D32bit"
+            output_dir: debug-32bit
     permissions: write-all
     runs-on: windows-2022
     steps:
@@ -34,28 +44,24 @@ jobs:
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime rebuild windows -nocolor -debug
-          haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -debug
+          haxelib run lime rebuild windows -nocolor -debug ${{ matrix.define }}
+          haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -debug ${{ matrix.define }}
       - name: Adding packaging files
         shell: bash
-        run: cp LICENSE NOTICE export/debug/windows/bin/
-      - name: Uploading artifact (executable)
+        run: cp LICENSE NOTICE export/${{ matrix.output_dir }}/windows/bin/
+      - name: Uploading test build artifact
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine Debug (Executable Only)
+          name: Tune Engine Windows ${{ matrix.arch }} Test Build
           path: |
-            export/debug/windows/bin/CodenameEngine.exe
-            export/debug/windows/bin/lime.ndll
-      - name: Uploading artifact (entire build)
+            export/${{ matrix.output_dir }}/windows/bin
+          if-no-files-found: error
+      - name: Uploading debug symbols
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine Debug
-          path: export/debug/windows/bin
-      - name: Uploading artifact (debug symbols)
-        uses: actions/upload-artifact@v7
-        with:
-          name: Codename Engine Debug Symbols
-          path: export/debug/windows/obj/CodenameEngine.pdb
+          name: Tune Engine Windows ${{ matrix.arch }} Debug Symbols
+          path: export/${{ matrix.output_dir }}/windows/obj/TuneEngine.pdb
+          if-no-files-found: warn
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:

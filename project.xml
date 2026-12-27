@@ -2,7 +2,7 @@
 <project xmlns="http://lime.software/project/1.0.4" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://lime.software/project/1.0.4 http://lime.software/xsd/project-1.0.4.xsd">
 	<!-- ____________________________ Window Settings ___________________________ -->
 
-	<!-- CHANGE THE SAVE PATH & NAME FOR YOUR MOD HERE! -->
+	<!-- Keep the legacy CodenameEngine paths so existing users retain their saves and settings. -->
 	<haxedef name="SAVE_PATH" value="CodenameEngine"/>
 	<haxedef name="SAVE_NAME" value="save-default"/>
 
@@ -82,11 +82,12 @@
 	<define name="FLX_NO_GENERIC"/>
 
 	<!-- _________________________ Application Settings _________________________ -->
+	<!-- Keep package IDs stable for install compatibility with existing users. -->
 	<app
-		title="Friday Night Funkin' - Codename Engine"
-		file="CodenameEngine" packageName="com.yoshman29.codenameengine"
+		title="Friday Night Funkin' - Tune Engine"
+		file="TuneEngine" packageName="com.yoshman29.codenameengine"
 		package="com.yoshman29.codenameengine"
-		version="1.1.0" company="Yoshman29"/>
+		version="1.1.0" company="SpadeArcade"/>
 
 	<!--Switch Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000"/>
@@ -248,9 +249,9 @@
 		<!--<haxedef name="HXCPP_CATCH_SEGV"/>-->
 		<section if="debug">
 			<!-- in Windows, it uses pdb instead of debug linking, although pdb file aren't meant to shared, only stored in developers -->
-			<!-- CodenameEngine.pdb are created in export/debug/platform/obj -->
+			<!-- TuneEngine.pdb are created in export/debug/platform/obj -->
 			<haxedef name="HXCPP_DEBUG_LINK" unless="windows"/>
-			<haxedef name="HXCPP_PDB_FILE" value="CodenameEngine.pdb" if="windows"/>
+			<haxedef name="HXCPP_PDB_FILE" value="TuneEngine.pdb" if="windows"/>
 		</section>
 		<haxedef name="HXCPP_FAST_LINK" unless="debug || HXCPP_OPTIMIZE_LINK"/>
 		<!--<haxedef name="HXCPP_ALIGN_ALLOC"/>--> <!--hxcpp.h(71): warning C4005: 'HXCPP_ALIGN_ALLOC': macro redefinition-->

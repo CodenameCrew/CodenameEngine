@@ -93,7 +93,7 @@
 		<str id="week6PixelPerfect-desc">If checked, Week 6 or other pixel stages will have a pixel perfect effect to it enabled, aligning every pixel on the screen.</str>
 
 		<str id="discordRPC-name">Discord RPC</str>
-		<str id="discordRPC-desc">If unchecked, Codename Engine and its mods are not displayed under the "Playing" widget.</str>
+		<str id="discordRPC-desc">If unchecked, Tune Engine and its mods are not displayed under the "Playing" widget.</str>
 
 		<group name="AppearanceOptionsAdvanced" prefix="Advanced.">
 			<str id="quality-name">Quality</str>

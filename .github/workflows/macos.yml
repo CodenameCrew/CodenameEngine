@@ -41,7 +41,7 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-x64
+          name: Tune Engine-x64
           path: export/release/macos/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
@@ -102,7 +102,7 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64
+          name: Tune Engine-ARM64
           path: export/release/macos/bin/
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
@@ -151,41 +151,41 @@ jobs:
       - name: Download Mac OS x64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-x64
+          name: Tune Engine-x64
           path: intel
       - name: Download Mac OS ARM64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-ARM64
+          name: Tune Engine-ARM64
           path: arm
       - name: Removing ARM64 and x64 artifacts
         uses: geekyeggo/delete-artifact@v6
         with:
-          name: Codename Engine-*
+          name: Tune Engine-*
       - name: Creating Universal App Bundle
         shell: bash
         run: |
-          BIN="CodenameEngine.app/Contents/MacOS"
-          INTEL="intel/CodenameEngine.app/Contents/MacOS"
-          ARM="arm/CodenameEngine.app/Contents/MacOS"
-          cp -R intel/CodenameEngine.app CodenameEngine.app
-          lipo -create "$INTEL/CodenameEngine" "$ARM/CodenameEngine" -output "$BIN/CodenameEngine"
+          BIN="TuneEngine.app/Contents/MacOS"
+          INTEL="intel/TuneEngine.app/Contents/MacOS"
+          ARM="arm/TuneEngine.app/Contents/MacOS"
+          cp -R intel/TuneEngine.app TuneEngine.app
+          lipo -create "$INTEL/TuneEngine" "$ARM/TuneEngine" -output "$BIN/TuneEngine"
           lipo -create "$INTEL/lime.ndll" "$ARM/lime.ndll" -output "$BIN/lime.ndll"
           mkdir macosUniversal
-          cp -R CodenameEngine.app macosUniversal
+          cp -R TuneEngine.app macosUniversal
           cp packaging/mac/crash_guide.txt "macosUniversal/IF IT CRASHES AT STARTUP.txt"
           cp LICENSE NOTICE macosUniversal
       - name: Tar files
-        run: tar -zcvf CodenameEngine.tar.gz -C macosUniversal .
+        run: tar -zcvf TuneEngine.tar.gz -C macosUniversal .
       - name: Uploading Universal Mac OS bundle (executable)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine (Executable Only)
+          name: Tune Engine (Executable Only)
           path: |
-            macosUniversal/CodenameEngine.app/Contents/MacOS/CodenameEngine
-            macosUniversal/CodenameEngine.app/Contents/MacOS/lime.ndll
+            macosUniversal/TuneEngine.app/Contents/MacOS/TuneEngine
+            macosUniversal/TuneEngine.app/Contents/MacOS/lime.ndll
       - name: Uploading Universal Mac OS bundle (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
-          path: CodenameEngine.tar.gz
+          name: Tune Engine
+          path: TuneEngine.tar.gz

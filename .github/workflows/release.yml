@@ -32,7 +32,7 @@ jobs:
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: windows.yml
-          name: Codename Engine
+          name: Tune Engine
           path: artifacts/windows/full_build
           allow_forks: false
 
@@ -40,7 +40,7 @@ jobs:
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: windows.yml
-          name: Codename Engine (Executable Only)
+          name: Tune Engine (Executable Only)
           path: artifacts/windows/executable
           allow_forks: false
 
@@ -48,7 +48,7 @@ jobs:
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: macos.yml
-          name: Codename Engine
+          name: Tune Engine
           path: artifacts/macos/full_build
           allow_forks: false
 
@@ -56,7 +56,7 @@ jobs:
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: macos.yml
-          name: Codename Engine (Executable Only)
+          name: Tune Engine (Executable Only)
           path: artifacts/macos/executable
           allow_forks: false
 
@@ -64,7 +64,7 @@ jobs:
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
-          name: Codename Engine
+          name: Tune Engine
           path: artifacts/linux/full_build
           allow_forks: false
 
@@ -72,7 +72,7 @@ jobs:
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
-          name: Codename Engine (Executable Only)
+          name: Tune Engine (Executable Only)
           path: artifacts/linux/executable
           allow_forks: false
 
@@ -80,7 +80,7 @@ jobs:
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
-          name: Codename Engine-ARM64
+          name: Tune Engine-ARM64
           path: artifacts/linux/full_build-arm64
           allow_forks: false
 
@@ -88,7 +88,7 @@ jobs:
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
-          name: Codename Engine-ARM64 (Executable Only)
+          name: Tune Engine-ARM64 (Executable Only)
           path: artifacts/linux/executable-arm64
           allow_forks: false
 
@@ -97,31 +97,31 @@ jobs:
           mkdir -p renamed
 
           # Windows
-          mv artifacts/windows/executable/CodenameEngine.exe renamed/update-windows.exe
+          mv artifacts/windows/executable/TuneEngine.exe renamed/update-windows.exe
           cd artifacts/windows/full_build
-          zip -r ../../../renamed/"Codename Engine-Windows.zip" *
+          zip -r ../../../renamed/"Tune Engine-Windows.zip" *
           cd -
 
           # Mac OS
-          mv artifacts/macos/executable/CodenameEngine renamed/update-mac
+          mv artifacts/macos/executable/TuneEngine renamed/update-mac
           cd artifacts/macos/full_build
-          if [ -f CodenameEngine.tar.gz ]; then
+          if [ -f TuneEngine.tar.gz ]; then
             # Keep tar.gz as-is
-            cp CodenameEngine.tar.gz ../../../renamed/"Codename Engine-Mac.tar.gz"
+            cp TuneEngine.tar.gz ../../../renamed/"Tune Engine-Mac.tar.gz"
           else
             # Zip contents at root
-            zip -r ../../../renamed/"Codename Engine-Mac.zip" *
+            zip -r ../../../renamed/"Tune Engine-Mac.zip" *
           fi
           cd -
 
           # Linux
-          mv artifacts/linux/executable/CodenameEngine renamed/update-linux
-          mv artifacts/linux/executable-arm64/CodenameEngine renamed/update-linux-arm64
+          mv artifacts/linux/executable/TuneEngine renamed/update-linux
+          mv artifacts/linux/executable-arm64/TuneEngine renamed/update-linux-arm64
           cd artifacts/linux/full_build
-          zip -r ../../../renamed/"Codename Engine-Linux.zip" *
+          zip -r ../../../renamed/"Tune Engine-Linux.zip" *
           cd -
           cd artifacts/linux/full_build-arm64
-          zip -r ../../../renamed/"Codename Engine-Linux-ARM64.zip" *
+          zip -r ../../../renamed/"Tune Engine-Linux-ARM64.zip" *
           cd -
 
       - name: Find Base Release
@@ -212,11 +212,11 @@ jobs:
           body: ${{ steps.build_body.outputs.body }}
           generate_release_notes: true
           files: |
-            renamed/Codename Engine-Windows.zip
-            renamed/Codename Engine-Mac.zip
-            renamed/Codename Engine-Mac.tar.gz
-            renamed/Codename Engine-Linux.zip
-            renamed/Codename Engine-Linux-ARM64.zip
+            renamed/Tune Engine-Windows.zip
+            renamed/Tune Engine-Mac.zip
+            renamed/Tune Engine-Mac.tar.gz
+            renamed/Tune Engine-Linux.zip
+            renamed/Tune Engine-Linux-ARM64.zip
             renamed/update-assets.zip
             renamed/update-windows.exe
             renamed/update-mac

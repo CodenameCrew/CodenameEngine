@@ -1,5 +1,5 @@
-# Codename Engine features
-This markdown file contains most of the main features Codename has, separated into multiple categories.
+# Tune Engine features
+This markdown file contains most of Tune Engine's main features, separated into multiple categories.
 
 _**QOL = Quality of Life**_
 

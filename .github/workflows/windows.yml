@@ -36,27 +36,27 @@ jobs:
           haxelib --always --quiet --global --skip-dependencies update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
-        run: haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -DHXCPP_PDB_FILE="CodenameEngine.pdb"
+        run: haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -DHXCPP_PDB_FILE="TuneEngine.pdb"
       - name: Adding packaging files
         shell: bash  # fuck the comma, at least we're sure
         run: cp LICENSE NOTICE export/release/windows/bin/
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine (Executable Only)
+          name: Tune Engine (Executable Only)
           path: |
-            export/release/windows/bin/CodenameEngine.exe
+            export/release/windows/bin/TuneEngine.exe
             export/release/windows/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
+          name: Tune Engine
           path: export/release/windows/bin
       - name: Uploading artifact (debug symbols)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine Debug Symbols
-          path: export/release/windows/obj/CodenameEngine.pdb
+          name: Tune Engine Debug Symbols
+          path: export/release/windows/obj/TuneEngine.pdb
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:

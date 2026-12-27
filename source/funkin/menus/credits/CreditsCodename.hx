@@ -77,7 +77,7 @@ class CreditsCodename extends funkin.options.TreeMenuScreen {
 			error = true;
 			var errMsg:String = 'Error while trying to download contributors list:\n${CoolUtil.removeIP(e.message)}';
 			Logs.error(errMsg.replace('\n', ' '));
-			funkin.backend.utils.NativeAPI.showMessageBox("Codename Engine Warning", errMsg, MSG_WARNING);
+			funkin.backend.utils.NativeAPI.showMessageBox("Tune Engine Warning", errMsg, MSG_WARNING);
 		});
 		if(error) return false;
 		if((idk is Array)) {
@@ -98,7 +98,7 @@ class CreditsCodename extends funkin.options.TreeMenuScreen {
 			errorOnMain = true;
 			var errMsg:String = 'Error while trying to download ${Flags.REPO_OWNER} members list:\n${CoolUtil.removeIP(e.message)}';
 			Logs.error(errMsg.replace('\n', ' '));
-			funkin.backend.utils.NativeAPI.showMessageBox("Codename Engine Warning", errMsg, MSG_WARNING);
+			funkin.backend.utils.NativeAPI.showMessageBox("Tune Engine Warning", errMsg, MSG_WARNING);
 		});
 		if(!errorOnMain) {
 			Options.mainDevs = [for(m in idk2) m.id];
