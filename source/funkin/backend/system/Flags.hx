@@ -70,8 +70,8 @@ class Flags {
 	public static var REPO_URL(get, never):String;
 	public static function get_REPO_URL():String { return 'https://github.com/$REPO_OWNER/$REPO_NAME'; }
 
-	public static var UPDATER_REPO_OWNER:String = "CodenameCrew";
-	public static var UPDATER_REPO_NAME:String = "CodenameEngine";
+	public static var UPDATER_REPO_OWNER:String = REPO_OWNER;
+	public static var UPDATER_REPO_NAME:String = REPO_NAME;
 	
 	// -- Codename Engine's Updater Information --
 	@:lazy public static var UPDATER_VERSION_TAG:String = 'v${Application.current.meta.get('version')}';
