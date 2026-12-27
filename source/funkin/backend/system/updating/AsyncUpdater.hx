@@ -86,8 +86,8 @@ class AsyncUpdater {
 				}
 				#if !windows
 				// fuckass haxe can't read executable bits ofc  - Nex
-				if ((swap.dst == progPath || executables.contains(swap.dst)) && !isExecutable(swap.dst) && Sys.command("chmod", ["+x", path]) != 0)  // drives like exfat have no permissions  - Nex
-					throw 'chmod +x failed for $path';
+				if ((swap.dst == progPath || executables.contains(swap.dst)) && !isExecutable(swap.dst) && Sys.command("chmod", ["+x", swap.dst]) != 0)  // drives like exfat have no permissions  - Nex
+					throw 'chmod +x failed for ${swap.dst}';
 				#end
 			}
 

@@ -101,8 +101,9 @@ class UpdateUtil {
 	@:dox(hide) private static function __updateCheckUpdates() {
 		var acquired = __mutex.tryAcquire();
 		if (acquired || (FlxG.game.ticks - __lastUpdateTicks) * 0.001 >= Flags.UPDATE_TIMEOUT) {
+			var callbacks = __waitCallbacks.copy();
 			__waitCallbacks.resize(0);
-			for (callback in __waitCallbacks.copy()) callback(lastUpdateCheck ?? __noUpdate(Options.allowReleaseCandidates, "The update check timed out"));
+			for (callback in callbacks) callback(lastUpdateCheck ?? __noUpdate(Options.allowReleaseCandidates, "The update check timed out"));
 
 			FlxG.signals.preUpdate.remove(__updateCheckUpdates);
 			if (acquired) __mutex.release();
