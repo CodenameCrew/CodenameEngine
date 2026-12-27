@@ -5,6 +5,9 @@ permissions:
 on:
   release:
     types: [published]
+  workflow_run:
+    workflows: ["Create Release Builds"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       tag_name:
@@ -20,7 +23,9 @@ jobs:
   push:
     name: Push to itch.io
     environment: itch
-    if: ${{ github.event_name != 'release' || !github.event.release.prerelease }}
+    if: >-
+      ${{ (github.event_name != 'release' || !github.event.release.prerelease) &&
+          (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     concurrency:
       group: itch-publish
@@ -37,6 +42,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           INPUT_TAG: ${{ inputs.tag_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
           FORCE: ${{ inputs.force }}
         run: |
           set -euo pipefail
@@ -54,6 +60,11 @@ jobs:
           case "$EVENT" in
             release)
               tag="$RELEASE_TAG"
+              ;;
+            workflow_run)
+              tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" | jq -r --arg sha "$RUN_SHA" '
+                [.[] | select(.target_commitish == $sha and .draft == false and .prerelease == false)]
+                | sort_by(.published_at) | last | .tag_name // empty')
               ;;
             *)
               tag="$INPUT_TAG"
@@ -171,8 +182,8 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           set -euo pipefail
-          : "${ITCH_GAME:?Set the repository variable ITCH_GAME (user/game)}"
-          : "${BUTLER_API_KEY:?Set the repository secret BUTLER_API_KEY}"
+          : "${ITCH_GAME:?Set the variable ITCH_GAME (user/game) in the 'itch' environment}"
+          : "${BUTLER_API_KEY:?Set the secret BUTLER_API_KEY in the 'itch' environment}"
 
           for channel in windows-build macos-build linux-build linux-arm-build; do
             butler push "push/$channel" "$ITCH_GAME:$channel" --userversion "$VERSION" --if-changed
