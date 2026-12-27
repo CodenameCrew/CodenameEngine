@@ -167,7 +167,7 @@ jobs:
           name: Release ${{ inputs.tag_name }}
           prerelease: ${{ inputs.prerelease }}
           draft: ${{ inputs.draft }}
-          target_commitish: ${{ github.sha }}  # DO NOT remove: itch.yml, gamejolt.yml or whatever is based on this
+          target_commitish: ${{ github.sha }}
           body: ${{ steps.pre_changelog_message.outputs.body }}
           generate_release_notes: ${{ steps.pre_changelog_message.outputs.auto_notes }}
           files: |

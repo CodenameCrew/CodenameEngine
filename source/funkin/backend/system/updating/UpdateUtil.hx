@@ -3,7 +3,6 @@ package funkin.backend.system.updating;
 import funkin.backend.system.github.GitHub;
 import funkin.backend.system.github.GitHubRelease;
 import funkin.backend.system.macros.GitCommitMacro;
-import funkin.backend.system.github.GitHubTags;
 import funkin.backend.system.Logs;
 import sys.FileSystem;
 import haxe.io.Path;
@@ -25,6 +24,7 @@ class UpdateUtil {
 	private static var __waitCallbacks:Array<UpdateCheckResult->Void>;
 	private static var __mutex:Mutex;
 	private static var __lastUpdateTicks:Float;
+	private static var __pending:Int = 0;
 	#end
 
 	public static function init() {
@@ -44,29 +44,34 @@ class UpdateUtil {
 		__mutex = new Mutex();
 
 		#if UPDATE_CHECKING
-		if (!disabled) #if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(Options.allowReleaseCandidates));
+		if (!disabled && Options.allowUpdates) {
+			__pending++;
+			#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(Options.allowReleaseCandidates));
+		}
 		#end
 		#end
 	}
 
 	public static function check(?allowRC:Bool, force:Bool = false, ?callback:UpdateCheckResult -> Void, lazy:Bool = false):Void {
 		var _allowRC:Bool = cast (allowRC ?? Options.allowReleaseCandidates);
+		if (callback == null) callback = (_) -> {};
 
 		if (disabled || #if UPDATE_CHECKING (!force && !Options.allowUpdates) #else !force #end)
 			return callback(__getFailedUpdateCheck(_allowRC, disabled ? "The updater is disabled for this session" : "Updates are turned off"));
 
 		#if (target.threaded)
 		if (__mutex.tryAcquire()) {
-			if (force || __shouldCheck(allowRC, lazy)) {
-				if (callback != null) __pushCallback(cast callback);
+			var start = force || __shouldCheck(_allowRC, lazy);
+			if (start) {
+				__pending++;
+				__pushCallback(cast callback);
 				#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(_allowRC));
 			}
-			else
-				callback(lastUpdateCheck);
-
 			__mutex.release();
+
+			if (!start) callback(lastUpdateCheck);
 		}
-		else if (callback != null) __pushCallback(cast callback);
+		else __pushCallback(cast callback);
 		#else
 		if (force || __shouldCheck(_allowRC, lazy)) callback(__getUpdateCheck(_allowRC));
 		#end
@@ -82,7 +87,9 @@ class UpdateUtil {
 	#if (target.threaded)
 	@:dox(hide) private static function __check(allowRC:Bool) {
 		__mutex.acquire();
-		__getUpdateCheck(allowRC);
+		try __getUpdateCheck(allowRC)
+		catch (e) Logs.error('The update check crashed: ${e.details()}');
+		__pending--;
 		__mutex.release();
 	}
 
@@ -96,16 +103,19 @@ class UpdateUtil {
 	}
 
 	@:dox(hide) private static function __updateCheckUpdates() {
-		var acquired = __mutex.tryAcquire();
-		if (acquired || (FlxG.game.ticks - __lastUpdateTicks) * 0.001 > Flags.UPDATE_TIMEOUT) {
-			if (!acquired) __mutex.acquire();
-
-			for (callback in __waitCallbacks) callback(lastUpdateCheck);
-			__waitCallbacks.resize(0);
-
-			FlxG.signals.preUpdate.remove(__updateCheckUpdates);
-			if (acquired) __mutex.release();
+		var done = false;
+		if (__mutex.tryAcquire()) {
+			done = __pending == 0;
+			__mutex.release();
 		}
+		if (!done && (FlxG.game.ticks - __lastUpdateTicks) * 0.001 <= Flags.UPDATE_TIMEOUT) return;
+
+		var callbacks = __waitCallbacks.copy();
+		__waitCallbacks.resize(0);
+		FlxG.signals.preUpdate.remove(__updateCheckUpdates);
+
+		var result = lastUpdateCheck ?? __getFailedUpdateCheck(Options.allowReleaseCandidates, "The update check timed out");
+		for (callback in callbacks) callback(result);
 	}
 	#end
 
@@ -113,14 +123,12 @@ class UpdateUtil {
 		var updateCheck:UpdateCheckResult;
 
 		try {
-			// reset cache check
-			var tagsCache = GitHub.getTags(Flags.UPDATER_REPO_OWNER, Flags.UPDATER_REPO_NAME, (e) -> throw e);
 			var releases = GitHub.filterReleases(GitHub.getReleases(Flags.UPDATER_REPO_OWNER, Flags.UPDATER_REPO_NAME, (e) -> throw e), allowRC);
 			var latestRelease = releases[0];
 
 			// We also check if this build already knew the tag of that release: if it did, it is that release or a newer build.
-			var knownTags:Array<String> = [for (data in tagsCache) data.name];
-			trace('knownTags: $knownTags');
+			// fuck git ls-remote sorting tags by name bruh
+			var knownTags:Array<String> = [for (data in GitCommitMacro.releaseTags) data.tag];
 
 			updateCheck = {
 				success: true,
@@ -137,15 +145,13 @@ class UpdateUtil {
 			};
 
 			lastUpdateCheck = updateCheck;
-		}
-		catch (e) {
+		} catch (e) {
 			Logs.error('Failed to get releases: ${e.details()}');
 
 			updateCheck = __getFailedUpdateCheck(allowRC, e.toString());
 			if (lastUpdateCheck == null) lastUpdateCheck = updateCheck;
 		}
 
-		updateCheck;
 		return updateCheck;
 	}
 
