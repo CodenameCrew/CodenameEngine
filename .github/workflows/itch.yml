@@ -1,5 +1,7 @@
 name: Publish to itch.io
 
+permissions:
+  contents: read
 on:
   release:
     types: [published]
@@ -14,12 +16,10 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: read
-
 jobs:
   push:
     name: Push to itch.io
+    environment: itch
     if: ${{ github.event_name != 'release' || !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     concurrency:

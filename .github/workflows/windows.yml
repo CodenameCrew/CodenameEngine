@@ -1,9 +1,10 @@
 name: Windows Builds
 
+permissions:
+  contents: read
 on:
   push:
   workflow_dispatch:
-
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
@@ -12,7 +13,6 @@ env:
 jobs:
   x64_build:
     name: Windows x64 Build
-    permissions: write-all
     runs-on: windows-2022
     steps:
       - name: Pulling the new commit

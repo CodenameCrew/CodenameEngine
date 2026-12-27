@@ -1,8 +1,9 @@
 name: Linux Debug Builds
 
+permissions:
+  contents: read
 on:
   workflow_dispatch:
-
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
@@ -10,7 +11,6 @@ env:
 jobs:
   x64_debug_build:
     name: Linux x64 Debug Build
-    permissions: write-all
     runs-on: ubuntu-26.04
     steps:
       - name: Pulling the new commit
@@ -97,7 +97,6 @@ jobs:
 
   arm_debug_build:
     name: Linux ARM64 Debug Build
-    permissions: write-all
     runs-on: ubuntu-26.04-arm
     steps:
       - name: Pulling the new commit
