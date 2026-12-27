@@ -39,41 +39,33 @@ jobs:
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: windows.yml
-          workflow_conclusion: success
           commit: ${{ github.sha }}
           name: Codename Engine
           path: artifacts/windows/full_build
-          allow_forks: false
 
       - name: Download Mac OS Universal Full Build
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: macos.yml
-          workflow_conclusion: success
           commit: ${{ github.sha }}
           name: Codename Engine
           path: artifacts/macos/full_build
-          allow_forks: false
 
       - name: Download Linux x64 Full Build
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
-          workflow_conclusion: success
           commit: ${{ github.sha }}
           name: Codename Engine
           path: artifacts/linux/full_build
-          allow_forks: false
 
       - name: Download Linux ARM64 Full Build
         uses: dawidd6/action-download-artifact@v28
         with:
           workflow: linux.yml
-          workflow_conclusion: success
           commit: ${{ github.sha }}
           name: Codename Engine-ARM64
           path: artifacts/linux/full_build-arm64
-          allow_forks: false
 
       - name: Prepare artifacts
         run: |
