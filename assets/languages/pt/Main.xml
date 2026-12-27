@@ -66,6 +66,9 @@
 
 	<group name="Mods">
 		<str id="mods.disableMods">Desativar Mods</str>
+		<str id="mods.modsTitle">Selecione um Mod</str>
+		<str id="mods.addonsTitle">Ativar/Desativar Addons</str>
+		<str id="mods.addonsChanged">Para aplicar as alterações aos addons, selecione um mod.</str>
 	</group>
 
 	<group name="MainMenu">
@@ -80,17 +83,17 @@
 			<str id="updateAvailable.skip">SALTAR</str>
 		</group>
 		<group name="UpdateScreen">
-			<str id="updateScreen.general-1">A Preparar a instalação...</str>
-			<str id="updateScreen.part-1">A Criar a pasta de instalação e a limpar ficheiros antigos...</str>
+			<str id="updateScreen.general-1">A preparar a instalação da atualização...</str>
+			<str id="updateScreen.part-1">A criar a pasta de instalação e a limpar ficheiros de atualizações antigas...</str>
 
-			<str id="updateScreen.general-2">A Transferir ficheiros...</str>
-			<str id="updateScreen.part-2">A Transferir ficheiro {0}</str>
+			<str id="updateScreen.general-2">A transferir os ficheiros da atualização...</str>
+			<str id="updateScreen.part-2">A transferir ficheiros...</str>
 
-			<str id="updateScreen.general-3">A transferir executável novo...</str>
-			<str id="updateScreen.part-3">A Transferir {0}</str>
+			<str id="updateScreen.general-3">A extrair os ficheiros da atualização</str>
+			<str id="updateScreen.part-3">A mover para o local de instalação</str>
 
-			<str id="updateScreen.general-4">A instalar ficheiros novos...</str>
-			<str id="updateScreen.part-4">A Instalar {0}</str>
+			<str id="updateScreen.general-4">Últimos retoques</str>
+			<str id="updateScreen.part-4">...</str>
 		</group>
 	</group>
 
