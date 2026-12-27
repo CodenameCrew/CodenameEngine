@@ -183,10 +183,10 @@
 		<str id="forceCrash-desc">Select this option to force a crash.</str>
 
 		<str id="allowUpdates-name">Allow Updates</str>
-		<str id="allowUpdates-desc">Should the game check for updates for you?</str>
-		
+		<str id="allowUpdates-desc">Should the engine check for updates for you?</str>
+
 		<str id="allowReleaseCandidates-name">Allow Pre-Releases</str>
-		<str id="allowReleaseCandidates-desc">Do you want to include Pre-Releases in the check?</str>
+		<str id="allowReleaseCandidates-desc">Do you want to include Pre-Releases (release candidates and unstable) in the updates check?</str>
 
 		<str id="checkForUpdates-name">Check for Updates</str>
 		<str id="checkForUpdates-desc">Select this option to check for new engine updates.</str>

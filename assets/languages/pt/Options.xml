@@ -154,9 +154,6 @@
 		<str id="forceCrash-name">Forçar "Crash"</str>
 		<str id="forceCrash-desc">Selecione esta opção para forçar o jogo a encravar e travar.</str>
 
-		<str id="betaUpdates-name">Atualizações "Nightly"</str>
-		<str id="betaUpdates-desc">Se marcado, também irá incluir versões "nightly" (a versão mais recente disponível no repositório de GitHub) na verificação de atualizações.</str>
-
 		<str id="checkForUpdates-name">Verificar Atualizações</str>
 		<str id="checkForUpdates-desc">Selecione esta opção para verificar se existem atualizações novas.</str>
 		<str id="checkForUpdates-noUpdateFound">Nenhuma atualização encontrada.</str>

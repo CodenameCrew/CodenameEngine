@@ -180,11 +180,15 @@
 		<str id="forceCrash-name">Forza un crash</str>
 		<str id="forceCrash-desc">Seleziona questa opzione per causare un crash del gioco.</str>
 
-		<str id="betaUpdates-name">Aggiornamenti di Nightly</str>
-		<str id="betaUpdates-desc">Se attivato, verranno incluse anche le build nightly (praticamente gli aggiornamenti commit della repository dell'engine, usando le build di Actions) durante il controllo degli aggiornamenti.</str>
+		<str id="allowUpdates-name">Permetti Aggiornamenti</str>
+		<str id="allowUpdates-desc">L'engine dovrebbe controllare aggiornamenti per te?</str>
 
-		<str id="checkForUpdates-name">Controllo aggiornamenti</str>
-		<str id="checkForUpdates-desc">Abilita questa opzione per controllare nuovi aggiornamenti dell'Engine</str>
+		<str id="allowReleaseCandidates-name">Consenti Anteprime</str>
+		<str id="allowReleaseCandidates-desc">Vuoi includere versioni di Anteprima (pre-rilasci ed instabili) nel controllo aggiornamenti?</str>
+
+		<str id="checkForUpdates-name">Controlla aggiornamenti</str>
+		<str id="checkForUpdates-desc">Seleziona questa opzione per controllare nuovi aggiornamenti dell'engine. Tenere premuto shift forzerà il controllo ed aggiornerà.</str>
+		<str id="checkForUpdates-check">Controllo...</str>
 		<str id="checkForUpdates-noUpdateFound">Nessun aggiornamento disponibile</str>
 
 		<str id="devMode-name">Modal. Sviluppatore</str>
