@@ -145,9 +145,6 @@
 		<str id="forceCrash-name">Forzar Crash</str>
 		<str id="forceCrash-desc">Selecciona esta opción para crashear el juego.</str>
 
-		<str id="betaUpdates-name">Activar Versión Nightly</str>
-		<str id="betaUpdates-desc">Si está activado, las versiones Nightly se incluirán cuando se detecten actualizaciones.</str>
-
 		<str id="checkForUpdates-name">Chequear Actualizaciones</str>
 		<str id="checkForUpdates-desc">Selecciona esta opción para buscar actualizaciones.</str>
 		<str id="checkForUpdates-noUpdateFound">No se encontraron actualizaciones.</str>
