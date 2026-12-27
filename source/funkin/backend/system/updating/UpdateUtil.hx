@@ -3,6 +3,7 @@ package funkin.backend.system.updating;
 import funkin.backend.system.github.GitHub;
 import funkin.backend.system.github.GitHubRelease;
 import funkin.backend.system.macros.GitCommitMacro;
+import funkin.backend.system.github.GitHubTags;
 import funkin.backend.system.Logs;
 import sys.FileSystem;
 import haxe.io.Path;
@@ -112,12 +113,14 @@ class UpdateUtil {
 		var updateCheck:UpdateCheckResult;
 
 		try {
+			// reset cache check
+			var tagsCache = GitHub.getTags(Flags.UPDATER_REPO_OWNER, Flags.UPDATER_REPO_NAME, (e) -> throw e);
 			var releases = GitHub.filterReleases(GitHub.getReleases(Flags.UPDATER_REPO_OWNER, Flags.UPDATER_REPO_NAME, (e) -> throw e), allowRC);
 			var latestRelease = releases[0];
 
 			// We also check if this build already knew the tag of that release: if it did, it is that release or a newer build.
-			// fuck git ls-remote sorting tags by name bruh
-			var knownTags:Array<String> = [for (data in GitCommitMacro.releaseTags) data.tag];
+			var knownTags:Array<String> = [for (data in tagsCache) data.name];
+			trace('knownTags: $knownTags');
 
 			updateCheck = {
 				success: true,
