@@ -166,6 +166,12 @@ final class Logs {
 
 	public inline static function error(text:String, color:ConsoleColor = RED, ?prefix:String)
 		Logs.trace(text, ERROR, color, prefix);
+
+	public inline static function success(text:String, color:ConsoleColor = GREEN, ?prefix:String)
+		Logs.trace(text, SUCCESS, color, prefix);
+
+	public inline static function failure(text:String, color:ConsoleColor = DARKRED, ?prefix:String)
+		Logs.trace(text, FAILURE, color, prefix);
 }
 
 enum abstract Level(Int) {

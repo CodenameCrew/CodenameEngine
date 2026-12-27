@@ -373,7 +373,7 @@ class CharacterAnimButton extends UIButton {
 		var maxFrameIndex = parent.character.frames.frames.length - 1;
 		for (index in indicies) {
 			if (index < 0 || index > maxFrameIndex) {
-				Logs.trace('[changeIndicies] Invalid frame index $index (max allowed: $maxFrameIndex). Change aborted.', ERROR, RED);
+				Logs.error('[changeIndicies] Invalid frame index $index (max allowed: $maxFrameIndex). Change aborted.');
 				return;
 			}
 		}
@@ -386,7 +386,7 @@ class CharacterAnimButton extends UIButton {
 			if (parent.character.getAnimName() == anim)
 				CharacterEditor.instance.playAnimation(anim);
 		} catch (e:Dynamic) {
-			Logs.trace('[changeIndicies] Error occurred: $e. Reverting to old indices.', WARNING, YELLOW);
+			Logs.warn('[changeIndicies] Error occurred: $e. Reverting to old indices.');
 
 			animData.indices = oldIndices;
 			__refreshAnimation();

@@ -79,7 +79,7 @@ class Chart {
 			try {
 				data = Json.parse(Assets.getText(path)).events;
 				for (event in data) event.global = true;
-			} catch(e) Logs.trace('Failed to load song event data for ${songName} ($path): ${Std.string(e)}', ERROR);
+			} catch(e) Logs.error('Failed to load song event data for ${songName} ($path): ${Std.string(e)}');
 		}
 		return data;
 	}
@@ -120,7 +120,7 @@ class Chart {
 				var tempData = Json.parse(Assets.getText(path));
 				tempData.color = CoolUtil.getColorFromDynamic(tempData.color).getDefault(Flags.DEFAULT_COLOR);
 				data = tempData;
-			} catch(e) Logs.trace('Failed to load song metadata for $songName ($path): ${Std.string(e)}', ERROR);
+			} catch(e) Logs.error('Failed to load song metadata for $songName ($path): ${Std.string(e)}');
 
 			if (data != null) {
 				isVariant = variantPaths.contains(path);
@@ -191,7 +191,7 @@ class Chart {
 		var data:Dynamic = null;
 		if (valid) {
 			try data = Json.parse(Assets.getText(chartPath))
-			catch(e) Logs.trace('Could not parse chart for song $namePrint: ${Std.string(e)}', ERROR, RED);
+			catch(e) Logs.error('Could not parse chart for song $namePrint: ${Std.string(e)}');
 		}
 
 		/**
@@ -218,7 +218,7 @@ class Chart {
 
 				base = data;
 			case PSYCH_NEW: PsychParser.parse(data, base);
-			case VSLICE: Logs.trace("Couldn't parse V-Slice chart because it's not supported on runtime, it MUST be imported and converted in the new song editor window.", ERROR, RED);
+			case VSLICE: Logs.error("Couldn't parse V-Slice chart because it's not supported on runtime, it MUST be imported and converted in the new song editor window.");
 			case LEGACY: FNFLegacyParser.parse(data, base);
 		}
 		#end

@@ -184,7 +184,7 @@ final class CoolUtil
 		addMissingFolders(Path.directory(path));
 
 		var result = NativeAPI.getFileAttributes(path, useAbsolute);
-		if(result.isNothing) Logs.trace('The file where it has been tried to get the attributes from, might be corrupted or inexistent (code: ${result.getValue()})', WARNING);
+		if (result.isNothing) Logs.warn('The file where it has been tried to get the attributes from, might be corrupted or inexistent (code: ${result.getValue()})');
 		return result;
 		#else
 		return new FileAttributeWrapper(0);
@@ -205,7 +205,7 @@ final class CoolUtil
 		addMissingFolders(Path.directory(path));
 
 		var result = NativeAPI.setFileAttributes(path, attrib, useAbsolute);
-		if(result == 0) Logs.trace('Failed to set attributes to $path with a code of: $result', WARNING);
+		if (result == 0) Logs.warn('Failed to set attributes to $path with a code of: $result');
 		return result;
 		#else
 		return 0;
@@ -225,7 +225,7 @@ final class CoolUtil
 		addMissingFolders(Path.directory(path));
 
 		var result = NativeAPI.addFileAttributes(path, attrib, useAbsolute);
-		if (result == 0) Logs.trace('Failed to add attributes to $path with a code of: $result', WARNING);
+		if (result == 0) Logs.warn('Failed to add attributes to $path with a code of: $result');
 		return result;
 		#else
 		return 0;
@@ -245,7 +245,7 @@ final class CoolUtil
 		addMissingFolders(Path.directory(path));
 
 		var result = NativeAPI.removeFileAttributes(path, attrib, useAbsolute);
-		if(result == 0) Logs.trace('Failed to remove attributes to $path with a code of: $result', WARNING);
+		if (result == 0) Logs.warn('Failed to remove attributes to $path with a code of: $result');
 		return result;
 		#else
 		return 0;

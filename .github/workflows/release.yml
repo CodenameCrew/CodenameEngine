@@ -3,7 +3,6 @@ name: Create Release Builds
 permissions:
   contents: write
   actions: read
-
 on:
   workflow_dispatch:
     inputs:

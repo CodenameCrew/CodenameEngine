@@ -88,7 +88,7 @@ class DialogueBox extends FunkinSprite {
 		} catch(e) {
 			active = false;
 			var message:String = e.toString();
-			Logs.trace('Couldn\'t load dialogue box "$name": $message', ERROR, RED);
+			Logs.error('Couldn\'t load dialogue box "$name": $message');
 			dialogueBoxScript.call("loadingError", [message]);
 		}
 

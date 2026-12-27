@@ -65,7 +65,7 @@ class Stage extends FlxBasic implements IBeatReceiver {
 		stageFile = stage;
 		stagePath = Paths.xml('stages/$stageFile');
 		try if (Assets.exists(stagePath)) stageXML = new Access(Xml.parse(Assets.getText(stagePath)).firstElement())
-		catch(e) Logs.trace('Couldn\'t load stage "$stageFile": ${e.message}', ERROR);
+		catch(e) Logs.error('Couldn\'t load stage "$stageFile": ${e.message}');
 
 		if (autoLoad) loadXml(stageXML);
 	}

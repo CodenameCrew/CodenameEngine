@@ -277,8 +277,8 @@ class UISoftcodedWindow extends UISubstateWindow {
 					// UIFileExplorer
 					// UIAutoCompleteTextbox
 					default: {
-						Logs.trace("Unknown element type: " + type, ERROR, RED);
-						Logs.trace("Skipping element: " + el.x.toString(), ERROR, RED);
+						Logs.error("Unknown element type: " + type);
+						Logs.error("Skipping element: " + el.x.toString());
 						continue;
 					}
 				}

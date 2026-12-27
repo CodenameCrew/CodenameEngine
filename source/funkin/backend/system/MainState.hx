@@ -156,12 +156,8 @@ class MainState extends FlxState {
 			Framerate.instance.reload();
 
 		#if sys
-		try {
-			CoolUtil.safeAddAttributes('./.temp/', NativeAPI.FileAttribute.HIDDEN);
-		}
-		catch (e) {
-			Logs.warn("Unable to make the .temp directory... is the game unpacked?");
-		}
+		try #if windows CoolUtil.safeAddAttributes('./.temp/', NativeAPI.FileAttribute.HIDDEN) #else CoolUtil.addMissingFolders("./.temp/") #end
+		catch (e) Logs.warn("Unable to make the .temp directory... is the game unpacked?");
 		#end
 
 		for (lib in ModsFolder.getLoadedModsLibs()) {
