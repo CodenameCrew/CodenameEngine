@@ -621,7 +621,7 @@ class Character extends FunkinSprite implements IBeatReceiver implements IOffset
 				if (charXML == null) throw new Exception("Missing \"character\" node in XML.");
 				xml = new Access(charXML);
 			} catch (e) {
-				Logs.trace('Error while loading character ${character}: ${e}', ERROR);
+				Logs.error('Error while loading character ${character}: ${e}');
 
 				if(character == FALLBACK_CHARACTER){
 					xml = new Access(Xml.parse('<character/>').firstElement());

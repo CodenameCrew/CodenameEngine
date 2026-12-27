@@ -333,14 +333,11 @@ class KeybindsOptions extends MusicBeatSubstate {
 		//Logs.trace("Found " + filePaths.length + " custom controls");
 		//for(i in filePaths) Logs.trace(i);
 
-		for(source in filePaths) {
+		for (source in filePaths) {
 			var access:Access = null;
 
-			try {
-				access = new Access(Xml.parse(Assets.getText(source)).firstElement());
-			} catch(e) {
-				Logs.trace('Error while parsing controls.xml: ${Std.string(e)}', ERROR);
-			}
+			try access = new Access(Xml.parse(Assets.getText(source)).firstElement())
+			catch(e) Logs.error('Error while parsing controls.xml: ${Std.string(e)}');
 
 			if (access != null) {
 				for (category in access.elements) {

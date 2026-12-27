@@ -50,7 +50,7 @@ class DialogueCutscene extends ScriptedCutscene {
 	}
 
 	public override function onErrorScriptLoading() {
-		//Logs.trace('Could not find script for dialogue cutscene at "${scriptPath}"', WARNING, YELLOW);  // Too many warnings honestly, stawp  - Nex
+		//Logs.warn('Could not find script for dialogue cutscene at "${scriptPath}"');  // Too many warnings honestly, stawp  - Nex
 	}
 
 	var parentDisabler:FunkinParentDisabler;
@@ -119,7 +119,7 @@ class DialogueCutscene extends ScriptedCutscene {
 			next(true);
 		} catch(e) {
 			var message:String = e.toString();
-			Logs.trace('Error while loading dialogue at ${dialoguePath}: $message', ERROR, RED);
+			Logs.error('Error while loading dialogue at ${dialoguePath}: $message');
 			dialogueScript.call("loadingError", [message]);
 			close();
 		}
