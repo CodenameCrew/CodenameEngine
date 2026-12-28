@@ -1899,8 +1899,10 @@ class PlayState extends MusicBeatState
 					switch(event.params[0]){
 						case 0:
 							iconP2.setIcon(dad.getIcon());
+							iconP2.y = healthBar.y - (iconP2.height / 2);
 						case 1:
 							iconP1.setIcon(bf.getIcon());
+							iconP1.y = healthBar.y - (iconP1.height / 2);
 					}
 					var leftColor:Int = dad != null && dad.iconColor != null && Options.colorHealthBar ? dad.iconColor : (opponentMode ? 0xFF66FF33 : 0xFFFF0000);
 					var rightColor:Int = boyfriend != null && boyfriend.iconColor != null && Options.colorHealthBar ? boyfriend.iconColor : (opponentMode ? 0xFFFF0000 : 0xFF66FF33); // switch the colors
