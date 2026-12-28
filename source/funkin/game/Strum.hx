@@ -289,4 +289,28 @@ class Strum extends FunkinSprite {
 			centerOrigin();
 		}
 	}
+
+	/**
+	 * Adds a strum animation for `name` using `prefix` as its animation prefix:
+	 * `static` -> `arrow<PREFIX>`, `pressed` -> `<prefix> press`, `confirm` -> `<prefix> confirm`.
+	 * @param name The animation name (`static`, `pressed` or `confirm`)
+	 * @param prefix The animation prefix
+	 * @param fps Frame rate, defaults to 24
+	 * @param looped Whether the animation loops, defaults to true for `static` and false otherwise
+	 */
+	public function addStrumAnim(name:String, prefix:String, ?fps:Float, ?looped:Bool)
+	{
+		var animPrefix = switch (name)
+		{
+			case 'static': 'arrow' + prefix.toUpperCase();
+			case 'pressed': prefix + ' press';
+			case 'confirm': prefix + ' confirm';
+			default: return;
+		}
+
+		var frameRate = fps == null ? 24 : fps;
+		var loop = looped == null ? (name == 'static') : looped;
+
+		addAnim(name, animPrefix, frameRate, loop);
+	}
 }
