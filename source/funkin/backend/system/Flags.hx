@@ -181,7 +181,7 @@ class Flags {
 	public static var USE_LEGACY_FLXANIMATE_STAGE_MATRIX:Null<Bool> = null;
 	public static var USE_LEGACY_CAMERA_CANVAS_MATRIX:Null<Bool> = null;
 
-	public static var USE_LEGACY_NOTE_ANIM_CREATION:Bool = false; // Noticeably increases memory usage
+	public static var USE_LEGACY_NOTE_ANIM_CREATION:Bool = false; // Slight increase in memory usage
 
 	public static var CHANGE_WINDOW_TITLE_PLAYSTATE:Bool = true;
 
@@ -399,6 +399,7 @@ class Flags {
 		if (USE_LEGACY_CENTER_CAM == null) USE_LEGACY_CENTER_CAM = MOD_API_VERSION < 3;
 		if (USE_LEGACY_FLXANIMATE_STAGE_MATRIX == null) USE_LEGACY_FLXANIMATE_STAGE_MATRIX = MOD_API_VERSION < 3;
 		if (USE_LEGACY_CAMERA_CANVAS_MATRIX == null) USE_LEGACY_CAMERA_CANVAS_MATRIX = MOD_API_VERSION < 4;
+		if (USE_LEGACY_NOTE_ANIM_CREATION == null) USE_LEGACY_NOTE_ANIM_CREATION = MOD_API_VERSION < 4;
 
 		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
 		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;
