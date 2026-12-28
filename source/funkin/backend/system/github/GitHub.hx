@@ -12,6 +12,30 @@ import haxe.Json;
  * This has no authentication, so it's limited to unauthenticated requests, and rate limits.
 **/
 final class GitHub {
+
+	/**
+	 * Gets all the releases from a specific GitHub repository using the GitHub API.
+	 * @param user The user/organization that owns the repository.
+	 * @param repository The repository name.
+	 * @param onError Error Callback.
+	 * @return Releases in Array.
+	 */
+	public static function getTags(user:String, repository:String, ?onError:Exception->Void):Array<GitHubTags> {
+		#if GITHUB_API
+		try {
+			var data = Json.parse(HttpUtil.requestText('https://api.github.com/repos/${user}/${repository}/tags'));
+			if (!(data is Array))
+				throw __parseGitHubException(data);
+
+			return data;
+		} catch(e) {
+			if (onError != null)
+				onError(e);
+		}
+		#end
+		return [];
+	}
+
 	/**
 	 * Gets all the releases from a specific GitHub repository using the GitHub API.
 	 * @param user The user/organization that owns the repository.

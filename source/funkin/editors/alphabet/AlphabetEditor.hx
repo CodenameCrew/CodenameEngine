@@ -5,6 +5,7 @@ import flixel.util.FlxColor;
 import funkin.backend.system.framerate.Framerate;
 import funkin.backend.utils.XMLUtil.AnimData;
 import funkin.editors.ui.UIContextMenu.UIContextMenuOption;
+import funkin.editors.ui.UIContextMenu.UIContextMenuOptionSpr;
 import funkin.game.Character;
 import haxe.xml.Access;
 import haxe.xml.Printer;
@@ -102,8 +103,10 @@ class AlphabetEditor extends UIState {
 						
 					},
 					{
-						label: "Edit Main Data", // TODO: add translations
-						onSelect: _edit_main
+						label: translate("glyph.editMainData"), // TODO: add translations
+						onSelect: _edit_main,
+						color: 0xFF959829, icon: 4,
+						onCreate: function (button:UIContextMenuOptionSpr) {button.label.offset.x = button.icon.offset.x = -2;}
 					}
 				]
 			},
@@ -128,15 +131,15 @@ class AlphabetEditor extends UIState {
 				]
 			},
 			{
-				label: "Tape",
+				label: translate("topBar.tape"),
 				childs: [
 					{
-						label: "Move Tape Left",
+						label: translate("tape.moveLeft"),
 						keybind: [LEFT],
 						onSelect: _tape_left
 					},
 					{
-						label: "Move Tape Right",
+						label: translate("tapemoveRight"),
 						keybind: [RIGHT],
 						onSelect: _tape_right
 					}
