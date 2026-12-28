@@ -445,9 +445,12 @@ class CharacterEditor extends UIState {
 					draggingOffset.x /= character.scale.x;
 					draggingOffset.y /= character.scale.y;
 
-					_change_offset((draggingOffset.x * (character.isFlippedOffsets()  ? -1 : 1)), draggingOffset.y);
+					_change_offset((draggingOffset.x * (character.isFlippedOffsets() ? -1 : 1)), draggingOffset.y);
 				} else
-					characterPropertiesWindow.changePosition(character.globalOffset.x + draggingOffset.x, character.globalOffset.y + draggingOffset.y);
+					characterPropertiesWindow.changePosition(
+						character.globalOffset.x + draggingOffset.x,
+						character.globalOffset.y + draggingOffset.y
+					);
 
 				draggingOffset.set(0, 0); draggingCharacter = false;
 				character.extraOffset = draggingOffset;
