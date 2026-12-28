@@ -427,11 +427,11 @@ final class CoolUtil
 	 * @return The result color, or `null` if invalid.
 	 */
 	public static function getColorFromDynamic(c:Dynamic):Null<FlxColor> {
-		// -1
-		if (c is Int) return c;
-
 		// -1.0
-		if (c is Float) return Std.int(c);
+		if (c is Float) return FlxColor.fromInt(Std.int(c));
+
+		// -1
+		if (c is Int) return FlxColor.fromInt(c);
 
 		// "#FFFFFF"
 		if (c is String) return FlxColor.fromString(c);
