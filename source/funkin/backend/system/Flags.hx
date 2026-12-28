@@ -177,6 +177,7 @@ class Flags {
 	public static var LEGACY_SUSTAIN_LENGTH:Null<Bool> = null;
 	public static var SUSTAINS_AS_ONE_NOTE:Null<Bool> = null;
 
+	public static var USE_LEGACY_CHARACTERS_CAM_POS:Null<Bool> = null;
 	public static var USE_LEGACY_CENTER_CAM:Null<Bool> = null;
 	public static var USE_LEGACY_FLXANIMATE_STAGE_MATRIX:Null<Bool> = null;
 	public static var USE_LEGACY_CAMERA_CANVAS_MATRIX:Null<Bool> = null;
@@ -397,6 +398,7 @@ class Flags {
 		if (USE_LEGACY_CENTER_CAM == null) USE_LEGACY_CENTER_CAM = MOD_API_VERSION < 3;
 		if (USE_LEGACY_FLXANIMATE_STAGE_MATRIX == null) USE_LEGACY_FLXANIMATE_STAGE_MATRIX = MOD_API_VERSION < 3;
 		if (USE_LEGACY_CAMERA_CANVAS_MATRIX == null) USE_LEGACY_CAMERA_CANVAS_MATRIX = MOD_API_VERSION < 4;
+		if (USE_LEGACY_CHARACTERS_CAM_POS == null) USE_LEGACY_CHARACTERS_CAM_POS = MOD_API_VERSION < 4;
 
 		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
 		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;
