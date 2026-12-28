@@ -186,6 +186,11 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 
 	public function measureHit(curMeasure:Int) {}
 
+	// for custom scripted classes to override
+	override public function draw():Void {
+		super.draw();
+	}
+
 	// ANIMATE ATLAS DRAWING
 	#if REGION
 	public override function destroy()
