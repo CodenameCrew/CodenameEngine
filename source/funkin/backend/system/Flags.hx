@@ -181,7 +181,7 @@ class Flags {
 	public static var USE_LEGACY_FLXANIMATE_STAGE_MATRIX:Null<Bool> = null;
 	public static var USE_LEGACY_CAMERA_CANVAS_MATRIX:Null<Bool> = null;
 
-	public static var USE_LEGACY_NOTE_ANIM_CREATION:Bool = false; // Slight increase in memory usage
+	public static var USE_LEGACY_NOTE_ANIM_CREATION:Null<Bool> = null; // Slight increase in memory usage
 
 	public static var CHANGE_WINDOW_TITLE_PLAYSTATE:Bool = true;
 
