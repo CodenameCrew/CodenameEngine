@@ -707,7 +707,7 @@ class PlayState extends MusicBeatState
 
 	@:dox(hide) override public function create()
 	{
-		Note.__customNoteTypeExists = [];
+		Note.__customNoteTypeExists.clear();
 
 		// SCRIPTING & DATA INITIALIZATION
 		#if REGION
@@ -1169,7 +1169,7 @@ class PlayState extends MusicBeatState
 
 		instance = null;
 
-		Note.__customNoteTypeExists = [];
+		Note.__customNoteTypeExists.clear();
 	}
 
 	@:dox(hide) @:deprecated("scrollSpeedTween is deprecated, use eventsTween['scrollSpeed'] instead")
