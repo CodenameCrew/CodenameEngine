@@ -1906,6 +1906,9 @@ class PlayState extends MusicBeatState
 					var rightColor:Int = boyfriend != null && boyfriend.iconColor != null && Options.colorHealthBar ? boyfriend.iconColor : (opponentMode ? 0xFFFF0000 : 0xFF66FF33); // switch the colors
 					healthBar.createFilledBar(leftColor, rightColor);
 					healthBar.updateBar();
+
+					for (icon in iconArray)
+						icon.y = healthBar.y - (icon.height / 2);
 				}
 			case "Scroll Speed Change":
 				var tween = eventsTween.get("scrollSpeed");
