@@ -77,9 +77,9 @@ class FunkinCache extends AssetCache {
 		for (k=>f in font2) LimeAssets.cache.font.remove(k);
 		for (k=>s in sound2) LimeAssets.cache.audio.remove(k);
 
-		bitmapData2.clear();
-		font2.clear();
-		sound2.clear();
+		bitmapData2 = [];
+		font2 = [];
+		sound2 = [];
 	}
 
 	/**
