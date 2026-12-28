@@ -84,7 +84,7 @@
 		<str id="fpsAdvanced-desc">Use este menu para ativar ou desativar as categorias de informação de depuração no contador de FPS.</str>
 
 		<str id="flashingMenu-name">Luzes Intermitentes</str>
-		<str id="flashingMenu-desc">Se desmarcado, desativa o piscar do menu ao selecionar uma opção no Menu Principal, e os outras luzes serão mais lentas.</str>
+		<str id="flashingMenu-desc">Se desmarcado, desativa o piscar do menu ao selecionar uma opção no Menu Principal, e outras luzes serão mais lentas.</str>
 
 		<str id="colorHealthBar-name">Barra de Vida Colorida</str>
 		<str id="colorHealthBar-desc">Se desmarcado, o jogo irá usar a barra vermelha/verde de versões FNF pré-semana 7.</str>
@@ -141,7 +141,7 @@
 		<str id="ghostTapping-desc">Se desmarcado, carregar numa tecla sem nenhuma nota para acertar conta como erro.</str>
 
 		<str id="centeredFields-name">Pistas Centradas</str>
-		<str id="centeredFields-desc">Se marcado, apenas as pistas jogáveis serão visiveis, sendo alinhadas horizontalmente no ecrã (também conhecido por "Middlescroll").</str>
+		<str id="centeredFields-desc">Se marcado, apenas as pistas jogáveis serão visíveis, sendo alinhadas horizontalmente no ecrã (também conhecido por "Middlescroll").</str>
 
 		<str id="naughtyness-name">Indecência</str>
 		<str id="naughtyness-desc">Se desmarcado, irá censurar as cenas da Semana 7, ou mais.</str>
@@ -194,7 +194,7 @@
 		<str id="checkForUpdates-noUpdateFound">Nenhuma atualização encontrada.</str>
 
 		<str id="devMode-name">Modo Desenvolvedor</str>
-		<str id="devMode-desc">Se marcado, irá poder aceder funções de desenvolvedor como certas teclas, editores, opções de desenvolvedor, recarregamento de estados, consola e mais.</str>
+		<str id="devMode-desc">Se marcado, irá poder aceder a funções de desenvolvedor como certas teclas, editores, opções de desenvolvedor, recarregamento de estados, consola e mais.</str>
 
 		<str id="allowConfigWarning-name">Aviso de Modpacks</str>
 		<str id="allowConfigWarning-desc">Se marcado, um aviso no início do jogo aparecerá se houver problemas com o modpack, como configurações em falta, versões incompatíveis e mais.</str>
@@ -217,7 +217,7 @@
 		<str id="editorsResizable-desc">Se marcado, irá permitir que os editores utilizem resoluções acima da base 1280x720 de FNF (permitindo mais detalhe e espaço...)</str>
 
 		<str id="bypassEditorsResize-name">Sem Tamanho Mínimo</str>
-		<str id="bypassEditorsResize-desc">Desativa o limite de resolução minimo dos editores (Requer que "Editores Adaptáveis" esteja marcado).</str>
+		<str id="bypassEditorsResize-desc">Desativa o limite de resolução mínimo dos editores (Requer que "Editores Adaptáveis" esteja marcado).</str>
 
 		<str id="editorSFX-name">Sons de Editor</str>
 		<str id="editorSFX-desc">Se marcado, tocará efeitos sonoros nos editores (ex: ao carregar em caixas...)</str>
@@ -226,19 +226,19 @@
 		<str id="charterSwapEventSides-desc">Se marcado, eventos globais estarão no lado esquerdo das pistas.</str>
 
 		<str id="editorCharterPrettyPrint-name">Mapas Legíveis</str>
-		<str id="editorCharterPrettyPrint-desc">Se marcado, os ficheiros guardados no editor de mapas serão formatados para serem fácilmente legíveis.</str>
+		<str id="editorCharterPrettyPrint-desc">Se marcado, os ficheiros guardados no editor de mapas serão formatados para serem facilmente legíveis.</str>
 
 		<str id="editorCharacterPrettyPrint-name">Personagens Legíveis</str>
-		<str id="editorCharacterPrettyPrint-desc">Se marcado, os ficheiros guardados no editor de personagens serão formatados para serem fácilmente legíveis.</str>
+		<str id="editorCharacterPrettyPrint-desc">Se marcado, os ficheiros guardados no editor de personagens serão formatados para serem facilmente legíveis.</str>
 
 		<str id="editorStagePrettyPrint-name">Cenários Legíveis</str>
-		<str id="editorStagePrettyPrint-desc">Se marcado, os ficheiros guardados no editor de cenários serão formatados para serem fácilmente legíveis.</str>
+		<str id="editorStagePrettyPrint-desc">Se marcado, os ficheiros guardados no editor de cenários serão formatados para serem facilmente legíveis.</str>
 
 		<str id="intensiveBlur-name">Desfoque Intensivo</str>
 		<str id="intensiveBlur-desc">Se marcado, irá usar um desfoque mais intensivo. Parece melhor, mas poderá ser mais lento.</str>
 
 		<str id="charterAutoSaves-name">Gravação Automática</str>
-		<str id="charterAutoSaves-desc">Se marcado, irá guardar ficheiros de editor automáticamente, com as definições listadas abaixo.</str>
+		<str id="charterAutoSaves-desc">Se marcado, irá guardar ficheiros de editor automaticamente, com as definições listadas abaixo.</str>
 
 		<str id="charterAutoSaveTime-name">Tempo de Gravação</str>
 		<str id="charterAutoSaveTime-desc">Isto controla com que frequência o editor gravará o ficheiro (em segundos...)</str>
