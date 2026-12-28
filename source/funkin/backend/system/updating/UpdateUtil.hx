@@ -21,6 +21,8 @@ class UpdateUtil {
 	public static var lastUpdateCheck:Null<UpdateCheckResult> = null;
 
 	#if (target.threaded)
+	// THE THREAD IS ONLY RAN ONCE!! NEVER MORE!!
+	// NO NEED TO PUT ANYMORE OF VARIABLES TO CHECK!!
 	private static var __waitCallbacks:Array<UpdateCheckResult->Void>;
 	private static var __mutex:Mutex;
 	private static var __lastUpdateTicks:Float;
@@ -51,23 +53,29 @@ class UpdateUtil {
 	public static function check(?allowRC:Bool, force:Bool = false, ?callback:UpdateCheckResult -> Void, lazy:Bool = false):Void {
 		var _allowRC:Bool = cast (allowRC ?? Options.allowReleaseCandidates);
 
-		if (disabled || #if UPDATE_CHECKING (!force && !Options.allowUpdates) #else !force #end)
-			return callback(__getFailedUpdateCheck(_allowRC, disabled ? "The updater is disabled for this session" : "Updates are turned off"));
+		if (disabled || #if UPDATE_CHECKING (!force && !Options.allowUpdates) #else !force #end) {
+			if (callback != null) callback(__getFailedUpdateCheck(_allowRC, disabled ? "The updater is disabled for this session" : "Updates are turned off"));
+			return;
+		}
 
 		#if (target.threaded)
 		if (__mutex.tryAcquire()) {
 			if (force || __shouldCheck(allowRC, lazy)) {
 				if (callback != null) __pushCallback(cast callback);
 				#if ALLOW_MULTITHREADING ThreadUtil.execAsync #else Thread.create #end(__check.bind(_allowRC));
+				__mutex.release();
 			}
-			else
+			else if (callback != null) {
+				__mutex.release();
 				callback(lastUpdateCheck);
-
-			__mutex.release();
+			}
 		}
 		else if (callback != null) __pushCallback(cast callback);
 		#else
-		if (force || __shouldCheck(_allowRC, lazy)) callback(__getUpdateCheck(_allowRC));
+		if (force || __shouldCheck(_allowRC, lazy)) {
+			var updateCheck = __getUpdateCheck(_allowRC);
+			if (callback != null) callback(updateCheck);
+		}
 		#end
 	}
 
