@@ -99,7 +99,7 @@ class OptionsMenu extends TreeMenu {
 			if (Paths.assetsTree.existsSpecific(xmlPath, "TEXT")) {
 				var access:Access = null;
 				try access = new Access(Xml.parse(Paths.assetsTree.getSpecificAsset(xmlPath, "TEXT")))
-				catch(e) Logs.trace('Error while parsing options.xml: ${Std.string(e)}', ERROR);
+				catch(e) Logs.error('Error while parsing options.xml: ${Std.string(e)}');
 				if (access != null) for (o in parseOptionsFromXML(first, access)) first.add(o);
 			}
 		}

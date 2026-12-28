@@ -64,17 +64,21 @@ class Flags {
 
 	@:lazy public static var VERSION_MESSAGE:String = 'Codename Engine v$VERSION';
 
+	// -- Codename Engine's GitHub Information --
 	public static var REPO_OWNER:String = "CodenameCrew";
 	public static var REPO_NAME:String = "CodenameEngine";
 	public static var REPO_URL(get, never):String;
 	public static function get_REPO_URL():String { return 'https://github.com/$REPO_OWNER/$REPO_NAME'; }
 
-	public static var UPDATER_REPO_OWNER:String = "CodenameCrew";
-	public static var UPDATER_REPO_NAME:String = "CodenameEngine";
+	public static var UPDATER_REPO_OWNER:String = REPO_OWNER;
+	public static var UPDATER_REPO_NAME:String = REPO_NAME;
+	public static var UPDATER_REPO_URL(get, never):String;
+	public static function get_UPDATER_REPO_URL():String { return 'https://github.com/$UPDATER_REPO_OWNER/$UPDATER_REPO_NAME'; }
 	
-	// -- Codename Engine's Release Asset File Names --
+	// -- Codename Engine's Updater Information --
 	@:lazy public static var UPDATER_VERSION_TAG:String = 'v${Application.current.meta.get('version')}';
 	public static var UPDATER_FILE_NAME:String = "update";
+	public static var UPDATE_TIMEOUT:Int = 5; // in seconds.
 
 	@:lazy public static var PATHS_CASE_SENSITIVE_FIX:Null<Bool> = null;
 	@:lazy public static var PATHS_CACHE_LIFETIME:Null<Int> = null;
@@ -177,6 +181,7 @@ class Flags {
 	public static var LEGACY_SUSTAIN_LENGTH:Null<Bool> = null;
 	public static var SUSTAINS_AS_ONE_NOTE:Null<Bool> = null;
 
+	public static var USE_LEGACY_CHARACTERS_CAM_POS:Null<Bool> = null;
 	public static var USE_LEGACY_CENTER_CAM:Null<Bool> = null;
 	public static var USE_LEGACY_FLXANIMATE_STAGE_MATRIX:Null<Bool> = null;
 	public static var USE_LEGACY_CAMERA_CANVAS_MATRIX:Null<Bool> = null;
@@ -399,7 +404,14 @@ class Flags {
 		if (USE_LEGACY_CENTER_CAM == null) USE_LEGACY_CENTER_CAM = MOD_API_VERSION < 3;
 		if (USE_LEGACY_FLXANIMATE_STAGE_MATRIX == null) USE_LEGACY_FLXANIMATE_STAGE_MATRIX = MOD_API_VERSION < 3;
 		if (USE_LEGACY_CAMERA_CANVAS_MATRIX == null) USE_LEGACY_CAMERA_CANVAS_MATRIX = MOD_API_VERSION < 4;
+		if (USE_LEGACY_CHARACTERS_CAM_POS == null) USE_LEGACY_CHARACTERS_CAM_POS = MOD_API_VERSION < 4;
 		if (USE_LEGACY_NOTE_ANIM_CREATION == null) USE_LEGACY_NOTE_ANIM_CREATION = MOD_API_VERSION < 4;
+
+		if (StringTools.trim(MOD_DISCORD_CLIENT_ID) == "") {
+			MOD_DISCORD_CLIENT_ID = DEFAULT_DISCORD_CLIENT_ID;
+			MOD_DISCORD_LOGO_KEY = DEFAULT_DISCORD_LOGO_KEY;
+			MOD_DISCORD_LOGO_TEXT = DEFAULT_DISCORD_LOGO_TEXT;
+		}
 
 		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
 		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;

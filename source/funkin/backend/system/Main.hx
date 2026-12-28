@@ -140,7 +140,6 @@ class Main extends Sprite
 		FunkinCache.init();
 		Paths.assetsTree = new AssetsLibraryList();
 
-		funkin.backend.system.updating.UpdateUtil.init();
 		Paths.init();
 
 		hscript.Interp.importRedirects = funkin.backend.scripting.Script.getDefaultImportRedirects();
@@ -183,6 +182,7 @@ class Main extends Sprite
 		ModsFolder.switchMod(modToLoad.getDefault(Options.lastLoadedMod));
 		#end
 
+		funkin.backend.system.updating.UpdateUtil.init();
 		initTransition();
 	}
 

@@ -3,14 +3,11 @@ package funkin.backend.system.updating;
 import flixel.math.FlxRect;
 import flixel.sound.FlxSound;
 import flixel.ui.FlxBar;
-import funkin.backend.FunkinText;
 import funkin.backend.shaders.FunkinShader;
+import funkin.backend.system.net.FileDownloaderURL.DownloadProgress;
+import funkin.backend.system.updating.AsyncUpdater.UpdateStep;
 import funkin.backend.system.updating.UpdateUtil.UpdateCheckResult;
 import funkin.menus.TitleState;
-
-import funkin.backend.system.net.FileDownloaderURL.DownloadProgress;
-
-import funkin.backend.system.updating.AsyncUpdater.UpdateStep;
 
 class UpdateScreen extends MusicBeatState {
 	public static var STEPS:Int = 3;
@@ -137,14 +134,11 @@ class UpdateScreen extends MusicBeatState {
 
 		FlxG.camera.fade(0xFF000000, overSound.length / 1000, false, function() {
 			if (updater.executableReplaced) {
-				var name:String = Sys.programPath().split("\\").pop();
 				#if windows
-				// the executable has been replaced, restart the game entirely
-				Sys.command('start /B $name');
+				Sys.command('start /B ' + Sys.programPath().split("\\").pop());
 				#else
-				// We have to make the new executable allowed to execute
-				// before we can execute it!
-				Sys.command('chmod +x ./$name && ./$name');
+				// the updater already made the new executable actually be executable, we makin the new game starts as the old one closes simultaneously  - Nex
+				Sys.command("sh", ["-c", '"$0" </dev/null >/dev/null 2>&1 &', Sys.programPath()]);
 				#end
 				openfl.system.System.exit(0);
 			} else {

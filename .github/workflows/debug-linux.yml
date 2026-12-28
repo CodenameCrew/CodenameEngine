@@ -1,8 +1,9 @@
 name: Linux Debug Builds
 
+permissions:
+  contents: read
 on:
   workflow_dispatch:
-
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
@@ -10,7 +11,6 @@ env:
 jobs:
   x64_debug_build:
     name: Linux x64 Debug Build
-    permissions: write-all
     runs-on: ubuntu-26.04
     steps:
       - name: Pulling the new commit
@@ -55,13 +55,13 @@ jobs:
         run: cp LICENSE NOTICE export/debug/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
-      - name: Uploading artifact (executable)
-        uses: actions/upload-artifact@v7
-        with:
-          name: Codename Engine (Executable Only)
-          path: |
-            export/debug/linux/bin/CodenameEngine
-            export/debug/linux/bin/lime.ndll
+      # - name: Uploading artifact (executable)
+      #   uses: actions/upload-artifact@v7
+      #   with:
+      #     name: Codename Engine Debug (Executable Only)
+      #     path: |
+      #       export/debug/linux/bin/CodenameEngine
+      #       export/debug/linux/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
@@ -97,7 +97,6 @@ jobs:
 
   arm_debug_build:
     name: Linux ARM64 Debug Build
-    permissions: write-all
     runs-on: ubuntu-26.04-arm
     steps:
       - name: Pulling the new commit
@@ -143,6 +142,13 @@ jobs:
         run: cp LICENSE NOTICE export/debug/linux/bin/
       # - name: Tar files
       #   run: tar -zcvf CodenameEngine.tar.gz -C export/debug/linux/bin .
+      # - name: Uploading artifact (executable)
+      #   uses: actions/upload-artifact@v7
+      #   with:
+      #     name: Codename Engine-ARM64 Debug (Executable Only)
+      #     path: |
+      #       export/debug/linux/bin/CodenameEngine
+      #       export/debug/linux/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:

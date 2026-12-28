@@ -1,8 +1,9 @@
 name: Mac OS Debug Builds
 
+permissions:
+  contents: read
 on:
   workflow_dispatch:
-
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
@@ -10,7 +11,6 @@ env:
 jobs:
   intel_debug_build:
     name: Mac OS x64 Debug Build
-    permissions: write-all
     runs-on: macos-26
     steps:
       - name: Pulling the new commit
@@ -70,7 +70,6 @@ jobs:
 
   arm_debug_build:
     name: Mac OS ARM64 Debug Build
-    permissions: write-all
     runs-on: macos-26
     steps:
       - name: Pulling the new commit
@@ -130,7 +129,9 @@ jobs:
 
   universal_debug_build:
     name: Mac OS Universal Debug Build
-    permissions: write-all
+    permissions:
+      contents: read
+      actions: write
     runs-on: macos-26
     needs:
       - intel_debug_build
@@ -173,6 +174,13 @@ jobs:
           cp LICENSE NOTICE macosUniversal
       - name: Tar files
         run: tar -zcvf CodenameEngine.tar.gz -C macosUniversal .
+      # - name: Uploading Universal Mac OS bundle (executable)
+      # uses: actions/upload-artifact@v7
+      # with:
+      #   name: Codename Engine Debug (Executable Only)
+      #   path: |
+      #     macosUniversal/CodenameEngine.app/Contents/MacOS/CodenameEngine
+      #     macosUniversal/CodenameEngine.app/Contents/MacOS/lime.ndll
       - name: Uploading Universal Mac OS bundle (entire build)
         uses: actions/upload-artifact@v7
         with:
