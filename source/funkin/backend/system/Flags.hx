@@ -400,6 +400,12 @@ class Flags {
 		if (USE_LEGACY_CAMERA_CANVAS_MATRIX == null) USE_LEGACY_CAMERA_CANVAS_MATRIX = MOD_API_VERSION < 4;
 		if (USE_LEGACY_CHARACTERS_CAM_POS == null) USE_LEGACY_CHARACTERS_CAM_POS = MOD_API_VERSION < 4;
 
+		if (StringTools.trim(MOD_DISCORD_CLIENT_ID) == "") {
+			MOD_DISCORD_CLIENT_ID = DEFAULT_DISCORD_CLIENT_ID;
+			MOD_DISCORD_LOGO_KEY = DEFAULT_DISCORD_LOGO_KEY;
+			MOD_DISCORD_LOGO_TEXT = DEFAULT_DISCORD_LOGO_TEXT;
+		}
+
 		flixel.sound.FlxSound.defaultTimeScaledPitch = cast DEFAULT_SOUND_TIME_SCALED_PITCH;
 		flixel.addons.effects.FlxTrail.defaultDelayBackwardCompatibility = cast USE_FLXTRAIL_FRAMES;
 		flixel.FlxCamera.defaultLegacyCanvasMatrix = cast USE_LEGACY_CAMERA_CANVAS_MATRIX;
