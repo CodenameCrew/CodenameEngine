@@ -36,17 +36,17 @@ class IniUtil {
 			final ini = Ini.parse(data, flags, errorHandler);
 			
 			// root pairs
-			_copyKV(map, "Global", ini, false);
+			copyPair(map, "Global", ini, false);
 			
 			for(section in ini.sections) {
-				_copyKV(map, section.name ?? "", section, true);
+				copyPair(map, section.name ?? "", section, true);
 			}
 		} catch(e) {
 			Logs.error('Failed to parse ini: $e');
 		}
 	}
 
-	static function _copyKV(map:IniMap, name:String, section:Section, makeEmpty:Bool) {
+	static function copyPair(map:IniMap, name:String, section:Section, makeEmpty:Bool) {
 		var cache = map.get(name);
 		if(cache==null && makeEmpty) map.set(name, cache=[]);
 
