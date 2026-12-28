@@ -1906,16 +1906,14 @@ class PlayState extends MusicBeatState
 					healthBar.updateBar();
 				}
 			case "Scroll Speed Change":
-				var tween = eventsTween.get("scrollSpeedTween");
+				var tween = eventsTween.get("scrollSpeed");
 				if (tween != null) tween.cancel();
 
 				var finalScroll:Float = event.params[1];
 				if (event.params[5] == true) finalScroll *= scrollSpeed;
 
-				if (event.params[0] == false)
-					scrollSpeed = finalScroll;
-				else
-					eventsTween.set("scrollSpeedTween", FlxTween.tween(this, {scrollSpeed: finalScroll}, (Conductor.stepCrochet / 1000) * event.params[2], {ease: CoolUtil.flxeaseFromString(event.params[3], event.params[4])}));
+				if (event.params[0] == false) scrollSpeed = finalScroll;
+				else eventsTween.set("scrollSpeed", FlxTween.tween(this, {scrollSpeed: finalScroll}, (Conductor.stepCrochet / 1000) * event.params[2], {ease: CoolUtil.flxeaseFromString(event.params[3], event.params[4])}));
 			case "Alt Animation Toggle":
 				var strLine = strumLines.members[event.params[2]];
 				if (strLine != null) {
