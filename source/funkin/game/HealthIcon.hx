@@ -192,6 +192,7 @@ class HealthIcon extends FunkinSprite
 		var parsedSteps:Map<Int, String> = [];
 
 		antialiasing = true;
+		extraOffsets.set();
 		if (xmlValid) {
 			if (xmlData.exists("antialiasing"))
 				antialiasing = xmlData.get("antialiasing").toLowerCase() == "true";
