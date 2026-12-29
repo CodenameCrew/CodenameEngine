@@ -241,7 +241,7 @@ class Charter extends UIState {
 					},
 					{
 						label: translate("edit.joinTimedEvents"),
-						keybind: [CONTROLS,DELETE],
+						keybind: [CONTROL,DELETE],
 						onSelect: _edit_jointimedevents
 					}
 				]
@@ -275,7 +275,7 @@ class Charter extends UIState {
 						label: translate("chart.enableScripts"),
 						onSelect: _chart_enablescripts,
 						icon: Options.charterEnablePlaytestScripts ? 1 : 0
-					}
+					},
 					null,
 					{
 						label: translate("chart.editChartData"),
