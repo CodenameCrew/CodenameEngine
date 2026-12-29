@@ -159,12 +159,15 @@ class TitleState extends MusicBeatState
 		if (GitCommitMacro.hasUncommittedChanges) force = true;
 		#if UPDATE_CHECKING
 		if (!force && !Flags.DISABLE_AUTOUPDATER) {
-			funkin.backend.system.updating.UpdateUtil.check(false, (result) -> {
+			funkin.backend.system.updating.UpdateUtil.check(null, false, (result) -> {
 				hasCheckedUpdates = true;
 				if (FlxG.state != this) return;
 
 				if (result.needsUpdate) FlxG.switchState(new funkin.backend.system.updating.UpdateAvailableScreen(result));
-				else goToMainMenu(true);
+				else {
+					goingToMenu = false;
+					goToMainMenu(true);
+				}
 			});
 		}
 		else #end FlxG.switchState(new MainMenuState());

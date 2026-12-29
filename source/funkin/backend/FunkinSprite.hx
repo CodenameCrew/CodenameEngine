@@ -182,23 +182,13 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 		}
 	}
 
-	public function stepHit(curBeat:Int)
-	{
-	}
+	public function stepHit(curBeat:Int) {}
 
-	public function measureHit(curMeasure:Int)
-	{
-	}
+	public function measureHit(curMeasure:Int) {}
 
-	public override function draw() {
-		// re-implementing the `onDraw` functionality from `FlxSprite` since `FlxAnimate` didn't have this, so we have to add it back in ourselves
-	    if (this.isAnimate && this.__drawOverrided) {
-	        this.__drawOverrided = false;
-	        this.onDraw(this);
-	        this.__drawOverrided = true;
-			return;
-	    }
-	    super.draw();
+	// for custom scripted classes to override
+	override public function draw():Void {
+		super.draw();
 	}
 
 	// ANIMATE ATLAS DRAWING
@@ -245,6 +235,12 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 	{
 		if (AnimName == null || (!hasAnim(AnimName) && !debugMode))
 			return;
+
+		/*
+		fixes a bug where playing an anim with a -loop variant
+		would only play its -loop once if base anim was restarted
+		*/
+		if (AnimName == oldAnimName) oldAnimName = null;
 
 		if (Force == null) {
 			var anim = animDatas.get(AnimName);
@@ -335,7 +331,7 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 	@:noCompletion
 	@:deprecated("`FunkinSprite.animateAtlas` is deprecated, just use `FunkinSprite` instead")
 	public function get_animateAtlas():FunkinSprite
-    	return isAnimate ? this : null;
+		return isAnimate ? this : null;
 
 	@:noCompletion private inline function get_globalCurFrame()
 		return animation.curAnim?.curFrame ?? 0;
@@ -346,7 +342,7 @@ class FunkinSprite extends FlxAnimate implements IBeatReceiver implements IOffse
 		return val;
 	}
 
-    override function prepareDrawMatrix(matrix:FlxMatrix, camera:FlxCamera):Void {
+	override function prepareDrawMatrix(matrix:FlxMatrix, camera:FlxCamera):Void {
 		super.prepareDrawMatrix(matrix, camera);
 
 		if(camera is FakeCamera) camera = this.camera;

@@ -261,7 +261,7 @@ final class Conductor
 		var name = e.name, params = e.params, time = e.time;
 		if (curChange.continuous && MathUtil.lessThan(time, curChange.endSongTime)) { //ensure that you cannot place any conductor events during a continuous change
 			invalidEvents.push(e);
-			Logs.trace('Invalid Conductor event "${e.name}" at ${e.time} (Intersecting continuous change!)', WARNING);
+			Logs.warn('Invalid Conductor event "${e.name}" at ${e.time} (Intersecting continuous change!)');
 			return curChange;
 		}
 

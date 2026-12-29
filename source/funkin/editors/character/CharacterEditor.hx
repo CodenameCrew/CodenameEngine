@@ -445,9 +445,12 @@ class CharacterEditor extends UIState {
 					draggingOffset.x /= character.scale.x;
 					draggingOffset.y /= character.scale.y;
 
-					_change_offset((draggingOffset.x * (character.isFlippedOffsets()  ? -1 : 1)), draggingOffset.y);
+					_change_offset((draggingOffset.x * (character.isFlippedOffsets() ? -1 : 1)), draggingOffset.y);
 				} else
-					characterPropertiesWindow.changePosition(character.globalOffset.x + draggingOffset.x, character.globalOffset.y + draggingOffset.y);
+					characterPropertiesWindow.changePosition(
+						character.globalOffset.x + draggingOffset.x,
+						character.globalOffset.y + draggingOffset.y
+					);
 
 				draggingOffset.set(0, 0); draggingCharacter = false;
 				character.extraOffset = draggingOffset;
@@ -516,7 +519,7 @@ class CharacterEditor extends UIState {
 	function buildCharacter():String {
 		if (character.extra.exists(StageEditor.exID("bounds")))
 			character.extra.remove(StageEditor.exID("bounds"));
-		
+
 		var charXML:Xml = character.buildXML([
 			for (button in characterAnimsWindow.buttons.members)
 				button.anim
@@ -533,7 +536,7 @@ class CharacterEditor extends UIState {
 	function _edit_paste_offset(_) {
 		_set_offset(clipboard.x, clipboard.y);
 	}
-	
+
 	function _undo(undo:CharacterEditorChange) {
 		UIState.playEditorSound(Flags.DEFAULT_EDITOR_UNDO_SOUND);
 		switch (undo) {
@@ -569,9 +572,7 @@ class CharacterEditor extends UIState {
 						}
 
 						characterPropertiesWindow.changeSprite(paths);
-					} catch (e) {
-						trace('ERROR COMPLETING UNDO: $e');
-					};
+					} catch (e) Logs.error('ERROR COMPLETING UNDO: $e');
 				}
 			case CAnimCreate(animID, animData):
 				characterAnimsWindow.deleteAnimation(characterAnimsWindow.buttons.members[animID], false);
@@ -650,9 +651,7 @@ class CharacterEditor extends UIState {
 						}
 
 						characterPropertiesWindow.changeSprite(paths);
-					} catch (e) {
-						trace('ERROR COMPLETING UNDO: $e');
-					};
+					} catch (e) Logs.error('ERROR COMPLETING UNDO: $e');
 				}
 			case CAnimCreate(animID, animData):
 				characterAnimsWindow.addAnimation(animData, animID, false);
@@ -716,7 +715,7 @@ class CharacterEditor extends UIState {
 
 		for (anim => button in characterAnimsWindow.animButtons)
 			button.changeOffset(0, 0, false);
-		
+
 		if (addToUndo) undos.addToUndo(CCharClearOffsets(oldOffsets));
 	}
 
@@ -831,10 +830,10 @@ class CharacterEditor extends UIState {
 		if (stage != null && position != "NONE") {
 			if (stage.characterPoses.exists(stagePosition))
 				stage.characterPoses[stagePosition].revertCharacter(character);
-	
+
 			stagePosition = position.toLowerCase();
 			remove(character);
-	
+
 			if (stage.characterPoses.exists(stagePosition))
 				stage.applyCharStuff(character, stagePosition, 0, true);
 			_animation_play(null);
@@ -879,7 +878,7 @@ class CharacterEditor extends UIState {
 	public function changeCharacterIsPlayer(player:Bool) @:privateAccess {
 		if (character.__swappedLeftRightAnims)
 			character.swapLeftRightAnimations();
-		if (character.isPlayer) 
+		if (character.isPlayer)
 			character.flipX = !character.__baseFlipped;
 
 		character.isPlayer = player;

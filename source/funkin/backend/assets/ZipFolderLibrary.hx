@@ -134,20 +134,25 @@ class ZipFolderLibrary extends ModsFolderLibrary {
 	}
 
 	override public function __getFiles(folder:String, folders:Bool = false):Array<String> {
-		folder = folder.replace('\\', "/");
-		if (folder.endsWith("/")) folder = folder.substr(0, folder.length - 1);
-		
+		if (!folder.endsWith("/")) folder += "/";
+		if (!__parseAsset(folder)) return [];
+
 		var content:Array<String> = [];
-		for(name=>data in lowerCaseAssets) {
-			// consider files in specific folder for now.
-			// "images/folder/file.png" - "images/"
-			if (name.startsWith(folder)) {
-				var path:String = name.substr(name.indexOf("/")+1, name.lastIndexOf("."));
-				var folderIdx:Int = path.indexOf("/");
-				if (!folders && folderIdx < 0) content.push(path);
-				else if (folders && folderIdx > 0) {
-					var _folder:String = path.substr(0, folderIdx);
-					if (!content.contains(_folder)) content.push(_folder);
+
+		var checkPath = _parsedAsset.toLowerCase();
+
+		@:privateAccess
+		for(k=>e in lowerCaseAssets) {
+			if (k.toLowerCase().startsWith(checkPath)) {
+				if(nameMap.exists(k))
+					k = nameMap.get(k);
+				var fileName = k.substr(_parsedAsset.length);
+				if (fileName.length > 0) {
+					var index = fileName.indexOf("/");
+					if (index == -1) {
+						if (!folders) content.pushOnce(fileName);
+					}
+					else if (folders) content.pushOnce(fileName.substr(0, index));
 				}
 			}
 		}

@@ -349,7 +349,7 @@ class CrashOverlay extends Sprite {
 				@:privateAccess Clipboard.generalClipboard.setData(TEXT_FORMAT, CrashHandler.__rawReport);
 				copyButton.tempChange('COPIED!!', 1500);
 			} catch (err) {
-				Logs.trace('Could not save to clipboard: ${err}', ERROR, "CrashHandler");
+				Logs.error('Could not save to clipboard: ${err}', "CrashHandler");
 				copyButton.tempChange("FAILED", 1500);
 			}
 		});
@@ -358,12 +358,11 @@ class CrashOverlay extends Sprite {
 		dumpButton = new CrashButton("DUMP LOGS", 0xFF5A1F6E, 0xFF9A3AB3, ()->{
 			if (dismissing || elapsed < 0.45) return;
 			try {
-				final path = CrashHandler.dumpToFile();
-				Logs.trace('Crash dump saved to: ${path}', SUCCESS, "CrashHandler");
+				Logs.success('Crash dump saved to: ${CrashHandler.dumpToFile()}', "CrashHandler");
 				dumpButton.label = "SAVED!!";
 				dumpButton.disabled = true;
 			} catch(err) {
-				Logs.trace('Could not dump crash logs: $err', ERROR, "CrashHandler");
+				Logs.error('Could not dump crash logs: $err', "CrashHandler");
 				dumpButton.tempChange('FAILED', 1500);
 			}
 		});

@@ -9,6 +9,8 @@
 		<str id="close">Cerrar</str>
 		<str id="cancel">Cancelar</str>
 		<str id="ok">Ok</str>
+		<str id="yes">Sí</str>
+		<str id="notNow">Ahora no</str>
 	</group>
 
 	<group name="UIImageExplorer" prefix="uiImageExplorer.">
@@ -35,48 +37,57 @@
 		<str id="character.name">Editor de Personajes</str>
 		<str id="stage.name">Editor de Escenarios</str>
 		<str id="uiDebug.name">Depuración de Interfaz</str>
+		<str id="wiki.name">Wiki</str>
 		<str id="debugOptions.name">Opciones de Depuración</str>
 	</group>
 
 	<group name="ChartEditor">
 		<group name="CharterSelection" prefix="charterSelection.">
-			<str id="desc">Elige una canción para modificar sus mapas..</str>
+			<str id="desc">Elige una canción para modificar sus mapas.</str>
+			<str id="acceptFolder">Presiona ACEPTAR para modificar esta carpeta.</str>
+			<str id="desc-folder">Elige una canción en {0} para modificar sus mapas.</str>
 			<str id="acceptSong">Presiona ACEPTAR para elegir una dificultad.</str>
+			<str id="acceptVariation">Presiona ACEPTAR para elegir una variacon para editar.</str>
 			<str id="acceptDifficulty">Presiona ACEPTAR para editar el mapa de la dificultad elegida.</str>
 			<str id="selectDifficulty">Elige una dificultad para continuar.</str>
 			<str id="newDifficulty">Nueva Dificultad</str>
+			<str id="newDifficultyDesc">Presiona ACEPTAR para crear una nueva dificultad.</str>
 			<str id="newSong">Nueva Canción</str>
+			<str id="newSongDesc">Presiona ACEPTAR para crear una nueva canción.</str>
+			<str id="newVariation">Nueva Variación</str>
+			<str id="newVariationDesc">Presiona ACEPTAR para crear una nueva variación.</str>
 		</group>
 
 		<group name="ChartCreationScreen" prefix="chartCreation.">
-		<str id="title">Creando Nuevo Mapa</str>
-		<str id="info">Info. del Mapa</str>
-		<str id="diffName">Nombre de Dificultad</str>
-		<str id="stage">Escenario</str>
-		<str id="scrollSpeed">Velocidad Visual</str>
+			<str id="title">Creando Nuevo Mapa</str>
+			<str id="info">Info. del Mapa</str>
+			<str id="diffName">Nombre de Dificultad</str>
+			<str id="stage">Escenario</str>
+			<str id="scrollSpeed">Velocidad Visual</str>
 
-		<str id="strumLineList">Pistas $* Al menos 1 Pista Necesaria$</str>
-		<str id="strumLine.format">Pistas - #{0}</str>
+			<str id="strumLineList">Pistas $* Al menos 1 Pista Necesaria$</str>
+			<str id="strumLine.format">Pistas - #{0}</str>
 
 			<group name="Warnings" prefix="warnings.">
-			<str id="song-exists-title">Creación de Canción: ¡Error!</str>
-			<str id="song-exists-body">La canción que estás intentando crear ya existe, ¡si quieres reemplazarla primero elimínala!</str>
-			<str id="chart-exists-title">Creación de Mapa: ?Error!</str>
-			<str id="chart-exists-body">El mapa que estás intentando crear ya existe, ¡si quieres reemplazarlo primero elimínalo!</str>
+				<str id="song-exists-title">Creación de Canción: ¡Error!</str>
+				<str id="song-exists-body">La canción que estás intentando crear ya existe, ¡si quieres reemplazarla primero elimínala!</str>
+				<str id="chart-exists-title">Creación de Mapa: ?Error!</str>
+				<str id="chart-exists-body">El mapa que estás intentando crear ya existe, ¡si quieres reemplazarlo primero elimínalo!</str>
 			</group>
 		</group>
 
 		<group name="ChartDataScreen" prefix="chartDataScreen.">
-		<str id="title">Propiedades del Mapa</str>
-		<str id="editChartData">Editar Data del Mapa</str>
-		<str id="stage">Escenario</str>
-		<str id="scrollSpeed">Velocidad Visual</str>
+			<str id="title">Propiedades del Mapa</str>
+			<str id="editChartData">Editar Data del Mapa</str>
+			<str id="stage">Escenario</str>
+			<str id="scrollSpeed">Velocidad Visual</str>
 		</group>
 
 		<group name="SongPosInfo" prefix="songPosInfo.">
 			<str id="step">Paso: {0}</str>
 			<str id="beat">Pulso: {0}</str>
 			<str id="measure">Compás: {0}</str>
+			<str id="bpm">BPM: {0}</str>
 			<str id="timeSignature">Marca de Tiempo: {0}/{1}</str>
 		</group>
 
@@ -153,32 +164,34 @@
 			<str id="characters">Personajes</str>
 			<str id="newChar">Nuevo Personaje</str>
 			<str id="type">Tipo</str>
-			<str id="scrollSpeed">Velocidad Visual</str>
-			<str id="stagePos">Posición en el Escenario</str>
+			<str id="scrollSpeed">Velocidad visual</str>
+			<str id="stagePos">Pos. en escenario</str>
 			<str id="scale">Tamaño</str>
-			<str id="hudPos">Posición en la Interfaz (X [Ratio 0-1],Y)</str>
-			<str id="useChartScrollSpeed">Usa velocidad del chart?</str>
-			<str id="vocalSuffix">Sufijo de Vocales</str>
+			<str id="spacing">Espaciado</str>
+			<str id="hudPos">Pos. en interfaz (X [Ratio 0-1],Y)</str>
+			<str id="visible">¿Visible?</str>
+			<str id="useChartScrollSpeed">Usa velocidad del mapa?</str>
+			<str id="vocalSuffix">Sufijo de Voz</str>
 			<str id="keyCount">Cantidad de Teclas</str>
 		</group>
 
 		<group name="ChartEditor" prefix="charter.">
 			<!-- Charter.hx -->
 			<group name="TopBar">
-				<str id="topBar.file">File</str>
+				<str id="topBar.file">Archivo</str>
 				<group name="FileMenu" prefix="file.">
 					<str id="new">Nuevo</str>
 					<str id="save">Guardar</str>
-					<str id="saveAs">Guardar Como...</str>
+					<str id="saveAs">Guardar como...</str>
 					<str id="saveMeta">Guardar Meta</str>
-					<str id="saveMetaAs">Guardar Meta Como...</str>
-					<str id="exportFnfLegacy">Exportar Para FNF Legacy...</str>
-					<str id="exportPsych">Exportar Para Psych Engine...</str>
+					<str id="saveMetaAs">Guardar Meta como...</str>
+					<str id="exportFnfLegacy">Exportar para FNF Legacy...</str>
+					<str id="exportPsych">Exportar para Psych Engine...</str>
 					<str id="exit">Salir</str>
-					<str id="saveGlobalEvents">Guardar Eventos Globales</str>
-					<str id="saveGlobalEventsAs">Guardar Eventos Globales Como...</str>
-					<str id="saveNoLocalEvents">Guardar Mapa Sin Eventos Locales</str>
-					<str id="saveNoLocalEventsAs">Guardar Mapa Sin Eventos Locales Como...</str>
+					<str id="saveGlobalEvents">Guardar eventos globales</str>
+					<str id="saveGlobalEventsAs">Guardar eventos globales como...</str>
+					<str id="saveNoLocalEvents">Guardar mapa sin eventos locales</str>
+					<str id="saveNoLocalEventsAs">Guardar mapa sin eventos locales como...</str>
 				</group>
 
 				<str id="topBar.edit">Editar</str>
@@ -203,38 +216,43 @@
 					<str id="editMetadata">Editar info. meta</str>
 				</group>
 
-				<str id="topBar.view">View</str>
+				<str id="topBar.view">Vista</str>
 				<group name="ViewMenu" prefix="view.">
 					<str id="zoomIn">Acercar</str>
 					<str id="zoomOut">Alejar</str>
-					<str id="resetZoom">Reiniciar Zoom</str>
-					<str id="showSectionsSeparator">Mostrar Separador de Compás</str>
-					<str id="showBeatsSeparator">Mostrar Separador de Pulsos</str>
-					<str id="lowDetailWaveforms">Ondas en Baja Calidad</str>
-					<str id="rainbowWaveforms">Ondas Arcoíris</str>
-					<str id="scrollLeft">Desplazar a la Izquierda</str>
-					<str id="scrollRight">Desplazar a la Derecha</str>
-					<str id="scrollReset">Reiniciar Desplazamiento</str>
+					<str id="resetZoom">Reiniciar zoom</str>
+					<str id="showSectionsSeparator">Mostrar separador de compás</str>
+					<str id="showBeatsSeparator">Mostrar separador de pulsos</str>
+					<str id="showCameraHighlights">Mostrar realce de cámara</str>
+					<str id="lowDetailWaveforms">Ondas en baja calidad</str>
+					<str id="rainbowWaveforms">Ondas arcoíris</str>
+					<str id="scrollLeft">Desplazar a la izquierda</str>
+					<str id="scrollRight">Desplazar a la perecha</str>
+					<str id="scrollReset">Reiniciar desplazamiento</str>
 				</group>
 
 				<str id="topBar.song">Canción</str>
 				<group name="SongMenu" prefix="song.">
 					<str id="goStart">Volver al comienzo</str>
 					<str id="goEnd">Ir al final</str> <!-- used to be "Go to the end" -->
-					<str id="muteInst">Mutear instrumental</str>
-					<str id="muteVoices">Mutear voces</str>
+					<str id="addOpponentCamera">Añadir cámara al oponente</str>
+					<str id="addPlayerCamera">Añadir cámara al jugador</str>
+					<str id="inst">Instrumental</str>
+					<str id="voices">Voces</str>
+					<str id="hitsounds">Impactos de notas</str>
 				</group>
 
 				<group name="BookmarkMenu" prefix="bookmarks.">
-					<str id="addBookmarkHere">Añadir Marcador Aquí</str>
-					<str id="editBookmarkList">Editar Lista de Marcadores</str>
+					<str id="addBookmarkHere">Añadir marcador aquí</str>
+					<str id="editBookmarkList">Editar lista de marcadores</str>
 					<str id="goTo">Ir hacia "{0}"</str>
-					<str id="createBookmarkTitle">Creando Nuevo Marcador...</str>
-					<str id="createBookmarkName">Nombre de Marcador:</str>
-					<str id="createBookmarkColor">Color de Marcador:</str>
-					<str id="editBookmarkListTitle">Lista de Marcadores</str>
+					<str id="createBookmarkTitle">Creando nuevo marcador...</str>
+					<str id="createBookmarkName">Nombre de marcador:</str>
+					<str id="createBookmarkColor">Color de marcador:</str>
+					<str id="editBookmarkListTitle">Lista de marcadores</str>
 					<str id="editBookmarksTitle">Editar Marcadores</str>
-					<str id="newBookmarkName">Nuevo Marcador</str>
+					<str id="newBookmarkName">Nuevo marcador</str>
+					<str id="editBookmarkList">Lista de marcadores</str>
 				</group>
 
 				<str id="topBar.note">Notas</str>
@@ -242,8 +260,12 @@
 					<str id="addSustainLength">Alargar nota</str>
 					<str id="subtractSustainLength">Acortar nota</str>
 					<str id="selectAll">Seleccionar todo</str>
+					<str id="selectAllSustain">Seleccionar solo notas largas</str>
+					<str id="selectAllNonSustain">Seleccionar solo notas cortas</str>
 					<str id="selectMeasure">Seleccionar compás</str>
-					<str id="editNoteTypesList">Editar Lista de Tipos de Nota</str>
+					<str id="selectStrumline">Seleccionar pista</str>
+					<str id="noteTypesList">Lista de Típos de Nota</str>
+					<str id="editNoteTypesList">Editar lista de Típos de Nota</str>
 				</group>
 				<str id="topBar.snap">Ajustar</str>
 				<group name="SnapMenu" prefix="snap.">
@@ -257,16 +279,17 @@
 				<str id="topBar.playback">Playback</str>
 				<group name="PlaybackMenu" prefix="playback.">
 					<str id="play">Reproducir/Pausar</str>
-					<str id="snap">Alinear el tiempo a la Casilla</str>
+					<str id="snap">Alinear el tiempo a la casilla</str>
 					<str id="speedRaise">↑ Velocidad {0}%</str>
 					<str id="speedReset">Reiniciar Velocidad</str>
 					<str id="speedLower">↓ Velocidad {0}%</str>
 					<str id="sectionBack">Atrás un compás</str>
 					<str id="sectionForward">Delante un compás</str>
-					<str id="metronome">Metrónomo</str>
-					<str id="visualMetronome">Metrónomo visual</str>
+					<str id="sectionStart">Ir al inicio del compás</str>
 					<str id="backStep">Atrás un paso</str>
 					<str id="forwardStep">Delante un paso</str>
+					<str id="metronome">Metrónomo</str>
+					<str id="visualMetronome">Metrónomo visual</str>
 				</group>
 			</group>
 
@@ -279,6 +302,7 @@
 				<!-- Just need to do some conversion from the raw name to the id -->
 				<!-- Example: HScript Call -> hscriptCall -->
 				<!-- Example: Change Character -> changeCharacter -->
+				<str id="hscriptCall">Función de HScript</str>
 				<str id="cameraMovement">Cambiar Cámara</str>
 				<str id="addCameraZoom">Añadir Zoom</str>
 				<str id="cameraModuloChange">Cambiar Pulso de Cámara</str>
@@ -287,23 +311,26 @@
 				<str id="scrollSpeedChange">Cambio de Velocidad Visual</str>
 				<str id="altAnimationToggle">Animaciones Alternativas</str>
 				<str id="playAnimation">Reproducir Animación</str>
+				<str id="characterChange">Cambio de Personaje</str>
 			</group>
 
 			<group name="StrumlineOptions" prefix="strumLine.">
 				<str id="button-name">Opciones ↓</str>
 
-				<str id="muteVocals">Mutear Vocales</str>
+				<str id="waveforms">Ondas de sonido</str>
+				<str id="hitsounds">Impactos de notas</str>
+				<str id="muteVocals">Silenciar voces</str>
 				<str id="edit">Editar</str>
 				<str id="delete">Eliminar</str>
 
-				<str id="noWaveform">Sin Onda de Sonido</str>
+				<str id="noWaveform">Sin onda de sonido</str>
 			</group>
 
 			<str id="createNew">Crear Nueva</str>
 			<str id="lock-unlock">Trabar/Destrabar</str>
 
-			<str id="info.localEvents">Eventos Locales\n(Sólo Ésta Dificultad)</str>
-			<str id="info.globalEvents">Eventos Globales\n(Todas las Dificultades)</str>
+			<str id="info.localEvents">Eventos Locales\n(Sólo esta dificultad)</str>
+			<str id="info.globalEvents">Eventos Globales\n(Todas las dificultades)</str>
 			<str id="eventType-local">Evento Local</str>
 			<str id="eventType-global">Evento Global</str>
 
@@ -329,13 +356,14 @@
 		</group>
 
 		<group name="CharacterInfoScreen" prefix="characterInfoScreen.">
-			<str id="win-title">Editando Personaje</str>
-			<str id="title">Editar Info. del Personaje</str>
+			<str id="win-title">Editando personaje</str>
+			<str id="title">Editar Info. del personaje</str>
 			<str id="icon">Ìcono</str>
-			<str id="iconColor">Color de Ícono</str>
-			<str id="singDuration">Duración de Canto</str>
-			<str id="useSingDuration">Usar Duración de Canto?</str>
-			<str id="customValues">Valores Custom (Avanzado)</str>
+			<str id="iconColor">Color de ícono</str>
+			<str id="singDuration">Duración de canto</str>
+			<str id="defaultFPS">FPS predeterminado</str>
+			<str id="useSingDuration">¿Usar duración de canto?</str>
+			<str id="customValues">Valores personalizados (avanzado)</str>
 		</group>
 
 		<group name="CharacterEditor" prefix="characterEditor.">
@@ -344,14 +372,14 @@
 				<group name="FileMenu" prefix="file.">
 					<str id="new">Nuevo</str>
 					<str id="save">Guardar</str>
-					<str id="saveAs">Guardar Como...</str>
+					<str id="saveAs">Guardar como...</str>
 					<str id="exit">Salir</str>
 				</group>
 
 				<str id="topBar.edit">Editar</str>
 				<group name="EditMenu" prefix="edit.">
-					<str id="copyOffset">Copiar Posición</str>
-					<str id="pasteOffset">Pegar Posición</str>
+					<str id="copyOffset">Copiar posición</str>
+					<str id="pasteOffset">Pegar posición</str>
 					<str id="undo">Deshacer</str>
 					<str id="redo">Rehacer</str>
 					<str id="editInfo">Editar información</str>
@@ -360,58 +388,61 @@
 
 				<str id="topBar.offset">Posiciones</str>
 				<group name="OffsetsMenu" prefix="offset.">
-					<str id="moveLeft">Mover a la Izquierda</str>
-					<str id="moveUp">Mover Arriba</str>
-					<str id="moveDown">Mover Abajo</str>
-					<str id="moveRight">Mover a la Derecha</str>
-					<str id="moveExtraLeft">Mover Extra a la Izquierda</str>
-					<str id="moveExtraUp">Mover Extra Arriba</str>
-					<str id="moveExtraDown">Mover Extra Abajo</str>
-					<str id="moveExtraRight">Mover Extra a la Derecha</str>
+					<str id="moveLeft">Mover a la izquierda</str>
+					<str id="moveUp">Mover arriba</str>
+					<str id="moveDown">Mover abajo</str>
+					<str id="moveRight">Mover a la derecha</str>
+					<str id="moveExtraLeft">Mover extra a la izquierda</str>
+					<str id="moveExtraUp">Mover extra arriba</str>
+					<str id="moveExtraDown">Mover extra abajo</str>
+					<str id="moveExtraRight">Mover extra a la derecha</str>
 
-					<str id="dragOffsetsMouse">¿Arrastrar posiciones con el mouse?</str>
-					<str id="offset">Offset</str>
-					<str id="position">Posición</str>
-					<str id="none">Ninguno</str>
-
-					<str id="clearOffsets">Borrar Posiciones</str>
+					<str id="clearOffsets">Borrar posiciones</str>
 				</group>
 
 				<str id="topBar.stage">Escenario</str>
 				<group name="StageMenu" prefix="stage.">
-					<str id="useStage">Usar Escenario "{0}"</str>
-					<str id="useNone">No Usar Escenario</str>
+					<str id="useStage">Usar "{0}"</str>
+					<str id="useNone">No usar escenario</str>
 				</group>
 
-				<str id="topBar.view">Ver</str>
+				<str id="topBar.view">Vista</str>
 				<group name="ViewMenu" prefix="view.">
 					<str id="zoomIn">Acercar</str>
 					<str id="zoomOut">Alejar</str>
-					<str id="resetZoom">Reiniciar Zoom</str>
-					<str id="charHitbox">¿Hitbox de Personaje?</str>
-					<str id="charCam">¿Cámara de Personaje?</str>
+					<str id="resetZoom">Reiniciar zoom</str>
+					<str id="charHitbox">¿Hitbox de personaje?</str>
+					<str id="charCam">¿Cámara de personaje?</str>
 					<str id="axis">¿Eje XY?</str>
+					<str id="posGuide">Posiciones guía</str>
 				</group>
 
 				<str id="topBar.animation">Animación</str>
 				<group name="AnimationMenu" prefix="animation.">
-					<str id="playAnim">Reproducir Animación</str>
-					<str id="stopAnim">Detener Animación</str>
-					<str id="changeAnimUp">Cambiar Animación ↑</str>
-					<str id="changeAnimDown">Cambiar Animación ↓</str>
-					<str id="playAnimOnOffset">¿Reproducir Animación al Mover?</str>
+					<str id="playAnim">Reproducir animación</str>
+					<str id="stopAnim">Detener animación</str>
+					<str id="changeAnimUp">Cambiar animación ↑</str>
+					<str id="changeAnimDown">Cambiar animación ↓</str>
+					<str id="playAnimOnOffset">¿Reproducir animación al Mover?</str>
 				</group>
 
 				<group name="CharacterPropertiesWindow" prefix="characterProperties.">
 					<str id="position">Posición (X, Y)</str>
 					<str id="scale">Tamaño</str>
-					<str id="editInfo">Editar Info.</str>
-					<str id="editSprite">Editar Sprite</str>
-					<str id="camPosition">Posición de Cámara (X, Y)</str>
+					<str id="editInfo">Editar info.</str>
+					<str id="editSprite">Editar sprite</str>
+					<str id="camPosition">Posición de cámara (X, Y)</str>
 					<str id="charFlipped">¿Voltear?</str>
 					<str id="antialiased">¿Aplicar antialias?</str>
 					<str id="testCharAs">Probar Personaje Como...</str>
 					<str id="charDesign">Personaje Diseñado Como...</str>
+				</group>
+
+				<group name="CharacterDragModeWindow" prefix="dragMode.">
+					<str id="currentDrag">Modo de arrastre</str>
+					<str id="offset">Offset</str>
+					<str id="position">Posición</str>
+					<str id="none">Ninguno</str>
 				</group>
 
 				<group name="CharacterAnimButton" prefix="characterAnim.">
@@ -419,20 +450,27 @@
 					<str id="name">Nombre</str>
 					<str id="anim">Animación</str>
 					<str id="position">Posición (X, Y)</str>
-					<str id="indices">Índices (Frames)</str>
+					<str id="indices">Índices (Fotogramas)</str>
+					<str id="looping">¿Bucle?</str>
+					<str id="label">Etiqueta</str>
 				</group>
 
 				<group name="CharacterSpriteScreen" prefix="characterSpriteScreen.">
 					<str id="win-title">Editar sprite de personaje</str>
-					<str id="charImageFile">Imagen de Personaje $* Obligatoria$</str>
+					<str id="charImageFile">Imagen de personaje $* Obligatoria$</str>
 				</group>
 			</group>
 		</group>
 
 		<group name="CharacterCreationScreen" prefix="characterCreationScreen.">
 			<str id="win-title">Creando Nuevo Personaje</str>
-			<str id="charName">Nombre de Personaje $* Obligatorio$</str>
-			<str id="charImgName">Imagen de Personaje $* Obligatoria$</str>
+			<str id="charName">Nombre de personaje $* Obligatorio$</str>
+			<str id="charImgName">Imagen de personaje $* Obligatoria$</str>
+
+			<group name="Warnings" prefix="warnings.">
+				<str id="char-exists-title">Creando Personaje: ¡Error!</str>
+				<str id="char-exists-body">El personaje que intentas crear ya existe, ¡si quieres sobreescribirlo primero tienes que eliminarlo!</str>
+			</group>
 		</group>
 	</group>
 
@@ -440,10 +478,13 @@
 		<group name="AlphabetSelection" prefix="selection.">
 			<str id="acceptTypeface">Presiona ACEPTAR para editar esta fuente.</str>
 			<str id="newTypeface">Nueva Fuente</str>
+			<str id="newTypefaceDesc">Presiona ACEPTAR para crear una nueva fuente.</str>
 			<str id="desc">Elige una fuente para editar</str>
+			<str id="desc-folder">Elige una fuente para editar en {0}</str>
+			<str id="acceptFolder">Presiona ACEPTAR para editar esta carpeta.</str>
 
 			<group name="Warnings" prefix="warnings.">
-				<str id="notImplemented-title">Nueva Fuente: ¡Función No Implementada!</str>
+				<str id="notImplemented-title">Nueva Fuente: ¡Función no implementada!</str>
 				<str id="notImplemented-body">Ésta función todavía no fue implementada. Por favor espera a más actualizaciones de Codename.\n\n\n- Codename Crew</str>
 			</group>
 		</group>
@@ -454,7 +495,7 @@
 				<group name="FileMenu" prefix="file.">
 					<str id="new">Nuevo</str>
 					<str id="save">Guardar</str>
-					<str id="saveAs">Guardar Como...</str>
+					<str id="saveAs">Guardar como...</str>
 					<str id="exit">Salir</str>
 				</group>
 
@@ -466,29 +507,31 @@
 
 				<str id="topBar.glyph">Símbolo</str>
 				<group name="GlyphMenu" prefix="glyph.">
-					<str id="newGlyph">Nuevo Símbolo</str>
-					<str id="editGlyph">Editar Símbolo</str>
-					<str id="deleteGlyph">Eliminar Símbolo</str>
+					<str id="newGlyph">Nuevo símbolo</str>
+					<str id="editGlyph">Editar símbolo</str>
+					<str id="deleteGlyph">Eliminar símbolo</str>
+					<str id="deleteCurGlyph">Eliminar símbolo actual</str>
+					<str id="editMainData">Editar datos generales</str>
 				</group>
 
 				<str id="topBar.offset">Posiciones</str>
 				<group name="OffsetsMenu" prefix="offset.">
-					<str id="moveLeft">Mover a la Izquierda</str>
-					<str id="moveUp">Mover Arriba</str>
-					<str id="moveDown">Mover Abajo</str>
-					<str id="moveRight">Mover a la Derecha</str>
-					<str id="moveExtraLeft">Mover Extra a la Izquierda</str>
-					<str id="moveExtraUp">Mover Extra Arriba</str>
-					<str id="moveExtraDown">Mover Extra Abajo</str>
-					<str id="moveExtraRight">Mover Extra a la Derecha</str>
-					<str id="clearOffsets">Borrar Posiciones</str>
+					<str id="moveLeft">Mover a la izquierda</str>
+					<str id="moveUp">Mover arriba</str>
+					<str id="moveDown">Mover abajo</str>
+					<str id="moveRight">Mover a la derecha</str>
+					<str id="moveExtraLeft">Mover extra a la izquierda</str>
+					<str id="moveExtraUp">Mover extra arriba</str>
+					<str id="moveExtraDown">Mover extra abajo</str>
+					<str id="moveExtraRight">Mover extra a la derecha</str>
+					<str id="clearOffsets">Borrar posiciones</str>
 				</group>
 
-				<str id="topBar.view">Ver</str>
+				<str id="topBar.view">Vista</str>
 				<group name="ViewMenu" prefix="view.">
 					<str id="zoomIn">Acercar</str>
 					<str id="zoomOut">Alejar</str>
-					<str id="resetZoom">Reiniciar Zoom</str>
+					<str id="resetZoom">Reiniciar zoom</str>
 				</group>
 			</group>
 		</group>
@@ -500,6 +543,8 @@
 			<str id="acceptStage">Presiona ACEPTAR para editar este escenario.</str>
 			<str id="newStage">Nuevo Escenario</str>
 			<str id="acceptNewStage">Presiona ACEPTAR para crear un nuevo escenario.</str>
+			<str id="acceptFolder">Presiona ACEPTAR para editar esta carpeta.</str>
+			<str id="desc-folder">Presiona ACEPTAR para editar escenarios en {0}.</str>
 		</group>
 
 		<group name="StageEditor" prefix="stageEditor.">
@@ -507,7 +552,7 @@
 				<str id="topBar.file">File</str>
 				<group name="FileMenu" prefix="file.">
 					<str id="save">Guardar</str>
-					<str id="saveAs">Guardar Como...</str>
+					<str id="saveAs">Guardar como...</str>
 					<str id="exit">Salir</str>
 				</group>
 
@@ -515,51 +560,52 @@
 				<group name="EditMenu" prefix="edit.">
 					<str id="undo">Deshacer</str>
 					<str id="redo">Rehacer</str>
-					<str id="editStageInfo">Editar Info. de Escenario</str>
+					<str id="editStageInfo">Editar info. de escenario</str>
 				</group>
 
 				<str id="topBar.select">Selección</str>
 				<group name="SelectionMenu" prefix="select.">
-					<str id="all">Seleccionar Todo</str>
+					<str id="all">Seleccionar todo</str>
 					<str id="deselect">Deseleccionar</str>
-					<str id="inverse">Invertir Selección</str>
+					<str id="inverse">Invertir selección</str>
 				</group>
 
-				<str id="topBar.view">Ver</str>
+				<str id="topBar.view">Vista</str>
 				<group name="ViewMenu" prefix="view.">
 					<str id="zoomIn">Acercar</str>
 					<str id="zoomOut">Alejar</str>
-					<str id="zoomReset">Reiniciar Zoom</str>
+					<str id="zoomReset">Reiniciar zoom</str>
 					<str id="focusDad">Enfocar en oponente</str>
 					<str id="focusGF">Enfocar en GF</str>
 					<str id="focusBF">Enfocar en BF</str>
 				</group>
 
 				<group name="EditorMenu" prefix="editor.">
-					<str id="showCharacters">Mostrar Personajes</str>
+					<str id="showCharacters">Mostrar personajes</str>
 				</group>
 
 				<group name="StageSpriteScreen" prefix="stageSpriteScreen.">
 					<str id="win-title">Editar sprite del escenario</str>
-					<str id="stageImageFile">Imagen del Escenario $* Obligatorio$</str>
+					<str id="stageImageFile">Imagen del escenario $* Obligatorio$</str>
 				</group>
 			</group>
 		</group>
 
 		<group name="StageCreationScreen" prefix="stageCreationScreen.">
 			<str id="win-title">Creando Nuevo Escenario</str>
-			<str id="title">Info. del Escenario</str>
-			<str id="stageName">Nombre del Escenario</str>
-			<str id="stagePath">Ubicación de Imágenes</str>
+			<str id="title">Info. del escenario</str>
+			<str id="stageName">Nombre</str>
+			<str id="stagePath">Ubicación de imágenes</str>
 		</group>
 
 		<group name="StageInfoScreen" prefix="stageInfoScreen.">
 			<str id="win-title">Editando info. del escenario: "{0}"</str>
-			<str id="title">Info. del Escenario</str>
-			<str id="stageName">Nombre del Escenario</str>
-			<str id="spritePath">Ubicación de Imágenes\n(Necesita Refrescar)</str>
-			<str id="startCamPos">Posición inicial de la cámara\n(X, Y)</str>
+			<str id="title">Info. del escenario</str>
+			<str id="stageName">Nombre</str>
+			<str id="spritePath">Ubicación de imágenes\n(Necesita recargar)</str>
+			<str id="startCamPos">Pos. inicial de cámara\n(X, Y)</str>
 			<str id="zoom">Zoom</str>
+			<str id="customAttributes">Valores personalizados</str>
 		</group>
 
 		<group name="StageElementEditScreen" prefix="stageElementEditScreen.">
@@ -567,35 +613,44 @@
 			<str id="win-sprite-title">Editando Sprite "{0}"</str>
 			<str id="win-title">Editando XML &lt;{0} /&gt;</str>
 
-			<str id="character-title">Data del Personaje</str>
-			<str id="sprite-title">Data del Sprite</str>
+			<str id="character-title">Data del personaje</str>
+			<str id="sprite-title">Data del sprite</str>
 			<str id="title">Data del XML</str>
 
-			<str id="elementName">Nombre del Elemento</str>
-			<str id="nameID">Identificador de Nombre</str>
+			<str id="elementName">Nombre del elemento</str>
+			<str id="nameID">Identificador de nombre</str>
 			<str id="imageFile">Imagen\n(en "{0}")</str>
-			<str id="scroll">Desplazamiento {0}</str>
+			<str id="scroll">Desplaz. {0}</str>
 			<str id="scale">Tamaño {0}</str>
+			<str id="width">Ancho</str>
+			<str id="height">Alto</str>
 			<str id="camera">Cámara {0}</str>
 			<str id="spacing">Espacio (X, Y)</str>
 			<str id="skew">Torcer {0}</str>
-			<str id="alpha">Transparencia</str>
+			<str id="alpha">Opacidad</str>
 			<str id="angle">Ángulo</str>
-			<str id="positionName">Nombre de Posición</str>
+			<str id="zoomFactor">Desplaz. de zoom</str>
+			<str id="positionName">Nombre de posición</str>
 			<str id="flipX">Voltear X</str>
-			<str id="highMemory">Alta Memoria</str>
-			<str id="lowMemory">Baja Memoria</str>
+			<str id="highMemory">Alta memoria</str>
+			<str id="lowMemory">Baja memoria</str>
 			<str id="attributes">Atributos</str>
 			<str id="transformPreview">Preview:</str>
-			<str id="animations">Animaciónes</str>
+			<str id="animations">Animaciones</str>
 
-			<str id="animType">Tipo de Animación</str>
+			<str id="blendMode">Combinación</str>
+			<group name="BlendModeDropdown" prefix="blendMode.">
+				<str id="none">Ninguno</str>
+				<!-- no me da la gana -->
+			</group>
+
+			<str id="animType">Tipo de animación</str>
 			<group name="AnimTypeDropdown" prefix="animType.">
 				<str id="none">NINGUNO</str>
 				<str id="beat">AL RITMO</str>
 				<str id="loop">REPETIR</str>
 			</group>
-			<str id="tipCustomProperties">Tip: Para acceder propiedades custom,\nMantiene shift al presionar Editar</str>
+			<str id="tipCustomProperties">Tip: Para acceder propiedades personalizadas,\nMantiene shift al presionar Editar</str>
 		</group>
 
 		<group name="StageXMLEditScreen" prefix="stageXMLEditScreen.">
@@ -610,14 +665,14 @@
 		<group name="StageElement" prefix="stageElement.">
 			<str id="scale">Tamaño: {0}, {1}</str>
 			<str id="scroll">Desplazamiento: {0}, {1}</str>
-			<str id="unknown">Sprite Desconocido:\n{0}</str>
+			<str id="unknown">Sprite desconocido:\n{0}</str>
 		</group>
 
 		<group name="StageSprites" prefix="stageSprites.">
-			<str id="win-title">Sprites del Escenario</str>
-			<str id="box">Caja</str>
+			<str id="win-title">Sprites del escenario</str>
+			<str id="box">Sólido</str>
 			<str id="character">Personaje</str>
-			<str id="warnings.not-implemented">¡No puedes crear una caja todavía!</str>
+			<str id="warnings.not-implemented">¡No puedes crear un sólido todavía!</str>
 		</group>
 	</group>
 
@@ -637,7 +692,7 @@
 	</group>
 
 	<group name="SaveWarning" prefix="saveWarning.">
-		<str id="warningTitle">Cambios No Guardados!</str>
+		<str id="warningTitle">Cambios no guardados!</str>
 		<str id="warningDesc">Los cambios se perderán si no los guardas. (No se pueden recuperar)\n\n\n¿Quisieras cancelar?</str>
 
 		<str id="exitGame">Salir del Juego</str>

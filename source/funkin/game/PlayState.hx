@@ -707,7 +707,8 @@ class PlayState extends MusicBeatState
 
 	@:dox(hide) override public function create()
 	{
-		Note.__customNoteTypeExists = [];
+		if (Note.__customNoteTypeExists != null) Note.__customNoteTypeExists.clear();
+		else Note.__customNoteTypeExists = [];
 
 		// SCRIPTING & DATA INITIALIZATION
 		#if REGION
@@ -1169,7 +1170,8 @@ class PlayState extends MusicBeatState
 
 		instance = null;
 
-		Note.__customNoteTypeExists = [];
+		if (Note.__customNoteTypeExists != null) Note.__customNoteTypeExists.clear();
+		else Note.__customNoteTypeExists = [];
 	}
 
 	@:dox(hide) @:deprecated("scrollSpeedTween is deprecated, use eventsTween['scrollSpeed'] instead")
@@ -1508,6 +1510,12 @@ class PlayState extends MusicBeatState
 			}
 		}
 
+		if (Flags.RECENTER_SCORE_TEXTS) {
+			final half = (missesTxt.fieldWidth - missesTxt.textField.textWidth) * 0.5 - 12;
+			accuracyTxt.x = healthBarBG.x + 50 - Math.max(0, accuracyTxt.textField.textWidth - half);
+			scoreTxt.x = healthBarBG.x + 50 + Math.max(0, scoreTxt.textField.textWidth - half);
+		}
+
 		ratingStuffValid = true;
 	}
 
@@ -1532,7 +1540,7 @@ class PlayState extends MusicBeatState
 			var beat = Conductor.getBeats(camZoomingEvery, camZoomingInterval, camZoomingOffset);
 			if (camZoomingLastBeat != beat) {
 				camZoomingLastBeat = beat;
-				
+
 				doBopZoom();
 			}
 		}
@@ -1564,7 +1572,7 @@ class PlayState extends MusicBeatState
 		if (generatedMusic)
 			moveCamera();
 
-		if (camZooming) 
+		if (camZooming)
 			updateCamZoom();
 
 		// RESET = Quick Game Over Screen
@@ -1637,7 +1645,7 @@ class PlayState extends MusicBeatState
 		if (__camPosData == null) __camPosData = new CamPosData(__camPos, 0);
 
 		__camPos.set(0, 0);
-		var data:CamPosData = getStrumlineCamPos(curCameraTarget, __camPos, true, true, __camPosData);
+		var data:CamPosData = getStrumlineCamPos(curCameraTarget, __camPos, true, false, __camPosData);
 		data.pos.add(cameraFocusOffset.x, cameraFocusOffset.y);
 
 		if (data.amount > 0) {
@@ -1651,29 +1659,33 @@ class PlayState extends MusicBeatState
 	 * Returns the camera position of the specified strumline.
 	 * @param strumLine The strumline to get the camera position of.
 	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
-	 * @param skipInvisible Whenever invisible characters should be ignored.
-	 * @param skipInactive Whether inactive characters should be ignored.
+	 * @param ignoreInvisible Whenever invisible characters should be ignored.
+	 * @param ignoreInactive Whether inactive characters should be ignored.
 	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
 	**/
-	public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?skipInvisible:Bool = true, ?skipInactive:Bool = true, ?out:CamPosData = null):CamPosData {
-		return getCharactersCamPos(strumLines.members[strumLine].characters, pos, skipInvisible, skipInactive, out);
+	public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive = false, ?out:CamPosData = null):CamPosData {
+		return getCharactersCamPos(strumLines.members[strumLine].characters, pos, ignoreInvisible, ignoreInactive, out);
 	}
 
 	/**
 	 * Returns the camera position of the specified characters.
 	 * @param chars The characters to get the camera position of.
 	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
-	 * @param skipInvisible Whenever invisible characters should be ignored.
-	 * @param skipInactive Whether inactive characters should be ignored.
+	 * @param ignoreInvisible Whenever invisible characters should be ignored.
+	 * @param ignoreInactive Whether inactive characters should be ignored.
 	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
 	**/
-	public dynamic function getCharactersCamPos(chars:Array<Character>, ?pos:FlxPoint = null, ?skipInvisible:Bool = true, ?skipInactive:Bool = true, ?out:CamPosData = null):CamPosData {
+	public dynamic function getCharactersCamPos(chars:Array<Character>, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive = false, ?out:CamPosData = null):CamPosData {
 		if (pos == null) pos = FlxPoint.get();
 		var amount:Int = 0;
 		final cpos = FlxPoint.get();
 		for(c in chars) {
-			if (c == null || (!skipInvisible && (c.alpha <= 0 || !c.visible || !c.exists)) || (!skipInactive && !c.active)) continue;
+			if (c == null) continue;
 
+			if (Flags.USE_LEGACY_CHARACTERS_CAM_POS) {
+				if (c == null || (ignoreInactive && !c.visible)) continue;
+			}
+			else if (c == null || (ignoreInvisible && (c.alpha <= 0 || !c.visible)) || (ignoreInactive && !c.active)) continue;
 			c.__getCameraPositionInto(cpos);
 			pos.x += cpos.x;
 			pos.y += cpos.y;
@@ -1859,9 +1871,9 @@ class PlayState extends MusicBeatState
 					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
 						if (newChar.__swappedLeftRightAnims)
 							newChar.swapLeftRightAnimations();
-						if (newChar.isPlayer) 
+						if (newChar.isPlayer)
 							newChar.flipX = !newChar.__baseFlipped;
-					
+
 						newChar.isPlayer = oldChar.isPlayer;
 						newChar.fixChar(true, false);
 						newChar.dance();
@@ -1893,8 +1905,10 @@ class PlayState extends MusicBeatState
 					if (event.params[8]) switch (event.params[0]) {
 						case 0:
 							iconP2.setIcon(dad.getIcon());
+							iconP2.y = healthBar.y - (iconP2.height / 2);
 						case 1:
 							iconP1.setIcon(bf.getIcon());
+							iconP1.y = healthBar.y - (iconP1.height / 2);
 					}
           
 					if (event.params[9]) {
@@ -1905,16 +1919,14 @@ class PlayState extends MusicBeatState
 					}
 				}
 			case "Scroll Speed Change":
-				var tween = eventsTween.get("scrollSpeedTween");
+				var tween = eventsTween.get("scrollSpeed");
 				if (tween != null) tween.cancel();
 
 				var finalScroll:Float = event.params[1];
 				if (event.params[5] == true) finalScroll *= scrollSpeed;
 
-				if (event.params[0] == false)
-					scrollSpeed = finalScroll;
-				else
-					eventsTween.set("scrollSpeedTween", FlxTween.tween(this, {scrollSpeed: finalScroll}, (Conductor.stepCrochet / 1000) * event.params[2], {ease: CoolUtil.flxeaseFromString(event.params[3], event.params[4])}));
+				if (event.params[0] == false) scrollSpeed = finalScroll;
+				else eventsTween.set("scrollSpeed", FlxTween.tween(this, {scrollSpeed: finalScroll}, (Conductor.stepCrochet / 1000) * event.params[2], {ease: CoolUtil.flxeaseFromString(event.params[3], event.params[4])}));
 			case "Alt Animation Toggle":
 				var strLine = strumLines.members[event.params[2]];
 				if (strLine != null) {
@@ -2230,7 +2242,7 @@ class PlayState extends MusicBeatState
 
 				if (event.charsComboAnim && event.player && combo > 0) {
 					var comboAnim:String = 'combo$combo';
-					
+
 					for (sl in strumLines.members) for (c in sl.characters) {
 						if (c.hasAnim(comboAnim)) c.playAnim(comboAnim, true);
 					}
@@ -2373,7 +2385,7 @@ class PlayState extends MusicBeatState
 				if (event.cancelled || !event.displayNumbers) { // TODO: Find a better way for this?
 					event.numberSprite.kill();
 					continue;
-				}				
+				}
 
 				var hasEvent:Bool = evt != null;
 
@@ -2441,7 +2453,7 @@ class PlayState extends MusicBeatState
 
 		scripts.callOne("beatHit", curBeat);
 	}
-	
+
 	public function addScript(file:String) {
 		var ext = Path.extension(file).toLowerCase();
 		if (Script.scriptExtensions.contains(ext)) {

@@ -729,7 +729,7 @@ class Charter extends UIState {
 
 		// Just for now until i add event stacking -lunar
 		try {__relinkUndos();}
-		catch (e) {Logs.trace('Failed to relink undos: ${Std.string(e)}', ERROR);}
+		catch (e) {Logs.error('Failed to relink undos: ${Std.string(e)}');}
 
 		__applyPlaytestInfo();
 	}

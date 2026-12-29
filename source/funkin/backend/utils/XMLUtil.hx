@@ -135,8 +135,8 @@ final class XMLUtil {
 	 */
 	public static function getSpriteSheetsFromXML(node:Access, ?defaultSprite:String, ?parentFolder:String = '', ?animateSettings:FlxAnimateSettings):FlxFramesCollection {
 		var seenSheets:Array<String> = [];
-		
-		if(defaultSprite != null || node.x.exists("sprite")){
+
+		if (defaultSprite != null || node.x.exists("sprite")){
 			var defaultPath = '$parentFolder${node.getAtt("sprite").getDefault(defaultSprite)}';
 			if (!node.hasNode.spritesheet && !node.hasNode.sheet)
 				return Paths.getFrames(Paths.image(defaultPath, null, true), true, null, null, animateSettings);
@@ -163,7 +163,7 @@ final class XMLUtil {
 		}
 		return Paths.getMultiFrames(seenSheets, false, false, null, false, null, animateSettings);
 	}
-	
+
 	/**
 	 * Sets the properties of a sprite based on a XML node.
 	 * @param spr The sprite
@@ -523,7 +523,7 @@ class XMLImportedScriptInfo {
 		var path = Paths.script(folder + node.getAtt("script"));
 		var daScript = Script.create(path);
 		if (daScript is DummyScript) {
-			Logs.trace('Script Extension at ${path} does not exist.', ERROR);
+			Logs.error('Script Extension at ${path} does not exist.');
 			return null;
 		}
 

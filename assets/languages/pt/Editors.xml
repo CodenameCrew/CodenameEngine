@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <language>
 	<group name="General Editor Translations" prefix="editor.">
-		<str id="autosavingIn">Guardando automáticamente em {0} segundos{1}</str>
+		<str id="autosavingIn">A guardar automaticamente dentro de {0} segundos{1}</str>
 		<str id="autosavingCanceledSuffix">(Cancelado)!</str>
 
 		<str id="ok">Ok</str>
@@ -14,19 +14,19 @@
 	</group>
 
 	<group name="UIImageExplorer" prefix="uiImageExplorer.">
-		<str id="symbol">Simbolo</str>
+		<str id="symbol">Símbolo</str>
 		<str id="animation">Animação</str>
 		<str id="atlas">Atlas</str>
 		<str id="spritemap">Mapa de Sprites</str>
 
 		<str id="directory">Diretório ({0}/)</str>
 		<str id="found">{0} {1} Encontrado</str>
-		<str id="foundplural">{0} {1} Encontrado</str>
+		<str id="foundplural">{0} {1} Encontrados</str>
 		<str id="notFound">#{0}s NÃO Encontrado#</str>
 		<str id="foundAtlas">{0} Mapa de Sprites Encontrado</str>
 		<str id="foundAtlasplural">{0} Mapas de Sprites Encontrados</str>
 
-		<str id="fileAlreadyExists">Os seguintes ficheiros já existem: \n\n{0}\n\nIMPORTANTE: SUBSTITUIR NÃO PODE SER DESFEITO!</str>
+		<str id="fileAlreadyExists">Os seguintes ficheiros já existem: \n\n{0}\n\nIMPORTANTE: A SUBSTITUIÇÃO NÃO PODE SER ANULADA!</str>
 		<str id="override">Substituir Ficheiros</str>
 		<str id="useExisting">Usar Existentes</str>
 	</group>
@@ -44,6 +44,8 @@
 	<group name="ChartEditor">
 		<group name="CharterSelection" prefix="charterSelection.">
 			<str id="desc">Selecione uma canção para modificar os seus mapas.</str>
+			<str id="acceptFolder">Carregue em ACEITAR para editar esta pasta.</str>
+			<str id="desc-folder">Selecione uma canção em {0} para modificar os seus mapas</str>
 			<str id="acceptSong">Carregue em ACEITAR para escolher uma dificuldade para editar.</str>
 			<str id="acceptVariation">Carregue em ACEITAR para escolher uma variação para editar.</str>
 			<str id="acceptDifficulty">Carregue em ACEITAR para editar o mapa para a dificuldade selecionada.</str>
@@ -53,7 +55,7 @@
 			<str id="newSong">Nova Canção</str>
 			<str id="newSongDesc">Carregue em ACEITAR para criar uma canção nova.</str>
 			<str id="newVariation">Nova Variação</str>
-			<str id="newSongDesc">Carregue em ACEITAR para criar uma variação nova.</str>
+			<str id="newVariationDesc">Carregue em ACEITAR para criar uma variação nova.</str>
 		</group>
 
 		<group name="ChartCreationScreen" prefix="chartCreation.">
@@ -64,7 +66,7 @@
 			<str id="scrollSpeed">Velocidade das Notas</str>
 
 			<str id="strumLineList">Pistas $* Pelo menos 1 Pista Necessária$</str>
-			<str id="strumLine.format">Pistas - #{0}</str>
+			<str id="strumLine.format">Pista - #{0}</str>
 
 			<group name="Warnings" prefix="warnings.">
 				<str id="song-exists-title">Criação de Canção: Erro!</str>
@@ -84,9 +86,9 @@
 		<group name="SongPosInfo" prefix="songPosInfo.">
 			<str id="step">Passo: {0}</str>
 			<str id="beat">Batida: {0}</str>
-			<str id="measure">Medida: {0}</str>
+			<str id="measure">Compasso: {0}</str>
 			<str id="bpm">BPM: {0}</str>
-			<str id="timeSignature">Compasso: {0}/{1}</str>
+			<str id="timeSignature">Fórmula de Compasso: {0}/{1}</str>
 		</group>
 
 		<group name="CharterEventScreen" prefix="charterEventScreen.">
@@ -109,7 +111,7 @@
 			<str id="songName">Nome da Canção</str>
 			<str id="variation">Variação da Canção</str>
 			<str id="bpm">BPM</str>
-			<str id="timeSignature">Compasso</str>
+			<str id="timeSignature">Fórmula de Compasso</str>
 			<str id="menusData">Dados dos Menus (Jogo Livre/História)</str>
 			<str id="displayName">Nome Exibido</str>
 			<str id="icon">Ícone</str>
@@ -153,7 +155,7 @@
 			<str id="vslice">V-Slice</str>
 			<str id="vsliceProject">Projeto V-Slice (.fnfc)</str>
 			<str id="importChartFormat">Formato de Mapa</str>
-			<str id="importAudios">Adicionar Audios</str>
+			<str id="importAudios">Adicionar Áudios</str>
 			<str id="songFileName">Nome da canção $* Obrigatório$</str>
 			<str id="songDataFile">Ficheiro Dados/Mapa $* Obrigatório$</str>
 			<str id="songMetaFile">Ficheiro dos Metadados $* Obrigatório$</str>
@@ -221,12 +223,13 @@
 				<str id="topBar.view">Vista</str>
 				<group name="ViewMenu" prefix="view.">
 					<str id="zoomIn">Ampliar</str>
-					<str id="zoomOut">Diminuir</str>
+					<str id="zoomOut">Reduzir</str>
 					<str id="resetZoom">Zoom Padrão</str>
 					<str id="showSectionsSeparator">Mostrar Separador de Secções</str>
 					<str id="showBeatsSeparator">Mostrar Separador de Batidas</str>
-					<str id="rainbowWaveforms">Ondas Arcoíris</str>
-					<str id="lowDetailWaveforms">Ondas de Baixo Detalhe</str>
+					<str id="showCameraHighlights">Mostrar Destaques da Câmara</str>
+					<str id="rainbowWaveforms">Formas de Onda Arco-íris</str>
+					<str id="lowDetailWaveforms">Formas de Onda de Baixo Detalhe</str>
 					<str id="scrollLeft">Deslocar à Esquerda</str>
 					<str id="scrollRight">Deslocar à Direita</str>
 					<str id="scrollReset">Repor Deslocamento</str>
@@ -235,11 +238,12 @@
 				<str id="topBar.song">Canção</str>
 				<group name="SongMenu" prefix="song.">
 					<str id="goStart">Voltar ao início</str>
-					<str id="goEnd">Avançar até o fim</str>
-					<str id="addOpponentCamera">Adicionar camera no Oponente</str>
-					<str id="addPlayerCamera">Adicionar camera no Jogador</str>
-					<str id="muteInst">Silenciar instrumental</str>
-					<str id="muteVoices">Silenciar vozes</str>
+					<str id="goEnd">Avançar até ao fim</str>
+					<str id="addOpponentCamera">Adicionar câmara no Oponente</str>
+					<str id="addPlayerCamera">Adicionar câmara no Jogador</str>
+					<str id="inst">Instrumental</str>
+					<str id="voices">Vozes</str>
+					<str id="hitsounds">Sons das Notas</str>
 				</group>
 
 				<group name="BookmarkMenu" prefix="bookmarks.">
@@ -252,35 +256,40 @@
 					<str id="editBookmarkListTitle">Lista de Marcadores</str>
 					<str id="editBookmarksTitle">Editar Marcador</str>
 					<str id="newBookmarkName">Novo Marcador</str>
+					<str id="bookmarkList">Lista de Marcadores</str>
 				</group>
 
 				<str id="topBar.note">Notas</str>
 				<group name="NoteMenu" prefix="note.">
-					<str id="addSustainLength">Alargar Nota</str>
+					<str id="addSustainLength">Prolongar Nota</str>
 					<str id="subtractSustainLength">Encurtar Nota</str>
-					<str id="selectAll">Selecionar tudo</str>
-					<str id="selectMeasure">Selecionar medida</str>
+					<str id="selectAll">Selecionar Tudo</str>
+					<str id="selectAllSustain">Selecionar Notas Longas</str>
+					<str id="selectAllNonSustain">Selecionar Notas Curtas</str>
+					<str id="selectMeasure">Selecionar compasso</str>
+					<str id="selectStrumline">Selecionar Pista</str>
+					<str id="noteTypesList">Lista de Tipos de Nota</str>
 					<str id="editNoteTypesList">Editar Lista de Tipos de Nota</str>
 				</group>
-				<str id="topBar.snap">Ajustes</str>
+				<str id="topBar.snap">Ajuste</str>
 				<group name="SnapMenu" prefix="snap.">
-					<str id="increaseSnap">↑ Ajuste de Casa</str>
-					<str id="resetSnap">Repor Ajuste de Casa</str>
-					<str id="decreaseSnap">↓ Ajuste de Casa</str>
+					<str id="increaseSnap">↑ Ajuste de Grelha</str>
+					<str id="resetSnap">Repor Ajuste de Grelha</str>
+					<str id="decreaseSnap">↓ Ajuste de Grelha</str>
 
-					<str id="snap">Ajuste de Casa {0}x</str>
+					<str id="snap">Ajuste de Grelha {0}x</str>
 				</group>
 
 				<str id="topBar.playback">Reprodução</str>
 				<group name="PlaybackMenu" prefix="playback.">
 					<str id="play">Tocar/Pausar</str>
-					<str id="snap">Alinhar tempo à Casa</str>
+					<str id="snap">Alinhar tempo à grelha</str>
 					<str id="speedRaise">↑ Velocidade {0}%</str>
 					<str id="speedReset">Repor Velocidade</str>
 					<str id="speedLower">↓ Velocidade {0}%</str>
 					<str id="sectionBack">Voltar uma secção</str>
 					<str id="sectionForward">Avançar uma secção</str>
-					<str id="sectionStart">Voltar ao ínicio da secção</str>
+					<str id="sectionStart">Voltar ao início da secção</str>
 					<str id="backStep">Voltar um passo</str>
 					<str id="forwardStep">Avançar um passo</str>
 					<str id="metronome">Metrónomo</str>
@@ -301,6 +310,9 @@
 				<str id="cameraMovement">Mover Câmara</str>
 				<str id="cameraPosition">Posição da Câmara</str>
 				<str id="addCameraZoom">Adicionar Zoom</str>
+				<str id="cameraBop">Pulso da Câmara</str>
+				<str id="cameraZoom">Zoom da Câmara</str>
+				<str id="characterChange">Mudar Personagem</str>
 				<str id="cameraModuloChange">Mudar Pulso da Câmara</str>
 				<str id="cameraFlash">Flash da Câmara</str>
 				<str id="bpmChange">Mudar BPM</str>
@@ -314,12 +326,13 @@
 			<group name="StrumlineOptions" prefix="strumLine.">
 				<str id="button-name">Opções ↓</str>
 
-				<str id="hitsounds">Som ao Bater</str>
-				<str id="muteVocals">Silenciar Voz</str>
+				<str id="waveforms">Formas de Onda</str>
+				<str id="hitsounds">Sons das Notas</str>
+				<str id="vocals">Vozes</str>
 				<str id="edit">Editar</str>
 				<str id="delete">Apagar</str>
 
-				<str id="noWaveform">Sem onda</str>
+				<str id="noWaveform">Sem Forma de Onda</str>
 			</group>
 
 			<str id="createNew">Criar Nova</str>
@@ -357,6 +370,7 @@
 			<str id="icon">Ícone</str>
 			<str id="iconColor">Cor do Ícone</str>
 			<str id="singDuration">Duração de Canto</str>
+			<str id="defaultFPS">FPS Predefinidos</str>
 			<str id="useSingDuration">Usar Duração de Canto?</str>
 			<str id="customValues">Valores Especiais (Avançado)</str>
 		</group>
@@ -373,15 +387,15 @@
 
 				<str id="topBar.edit">Editar</str>
 				<group name="EditMenu" prefix="edit.">
-					<str id="copyOffset">Copiar Posição</str>
-					<str id="pasteOffset">Colar Posição</str>
+					<str id="copyOffset">Copiar Desvio</str>
+					<str id="pasteOffset">Colar Desvio</str>
 					<str id="undo">Desfazer</str>
 					<str id="redo">Refazer</str>
 					<str id="editInfo">Editar informação</str>
 					<str id="editSprite">Editar imagem fonte</str>
 				</group>
 
-				<str id="topBar.offset">Posição</str>
+				<str id="topBar.offset">Desvios</str>
 				<group name="OffsetsMenu" prefix="offset.">
 					<str id="moveLeft">Mover Para a Esquerda</str>
 					<str id="moveUp">Mover Para Cima</str>
@@ -391,8 +405,7 @@
 					<str id="moveExtraUp">Mover Mais Para Cima</str>
 					<str id="moveExtraDown">Mover Mais Para Baixo</str>
 					<str id="moveExtraRight">Mover Mais Para a Direita</str>
-					<str id="dragOffsetsMouse">Arrastar Posição Com o Rato?</str>
-					<str id="clearOffsets">Limpar Posições</str>
+					<str id="clearOffsets">Limpar Desvios</str>
 				</group>
 
 				<str id="topBar.stage">Cenário</str>
@@ -404,11 +417,12 @@
 				<str id="topBar.view">Vista</str>
 				<group name="ViewMenu" prefix="view.">
 					<str id="zoomIn">Ampliar</str>
-					<str id="zoomOut">Diminuir</str>
+					<str id="zoomOut">Reduzir</str>
 					<str id="resetZoom">Zoom Padrão</str>
 					<str id="charHitbox">"Hitbox" da Personagem?</str>
 					<str id="charCam">Câmara da Personagem?</str>
 					<str id="axis">Eixo XY?</str>
+					<str id="posGuide">Guia de Posição no Cenário</str>
 				</group>
 
 				<str id="topBar.animation">Animação</str>
@@ -417,7 +431,7 @@
 					<str id="stopAnim">Parar Animação</str>
 					<str id="changeAnimUp">Mudar Animação ↑</str>
 					<str id="changeAnimDown">Mudar Animação ↓</str>
-					<str id="playAnimOnOffset">Reproduzir Animação Reposicionada?</str>
+					<str id="playAnimOnOffset">Reproduzir Animação Desviada?</str>
 				</group>
 
 				<group name="CharacterPropertiesWindow" prefix="characterProperties.">
@@ -432,6 +446,13 @@
 					<str id="charDesign">Desenhada Como...</str>
 				</group>
 
+				<group name="CharacterDragModeWindow" prefix="dragMode.">
+					<str id="currentDrag">Modo de Arraste Atual</str>
+					<str id="offset">Desvio</str>
+					<str id="position">Posição</str>
+					<str id="none">Nenhum</str>
+				</group>
+
 				<group name="CharacterAnimButton" prefix="characterAnim.">
 					<str id="defaultAnimName">Nova Animação</str>
 					<str id="name">Nome</str>
@@ -439,6 +460,8 @@
 					<str id="position">Posição (X, Y)</str>
 					<str id="fps">FPS</str>
 					<str id="indices">Índices (Frames)</str>
+					<str id="looping">Em Ciclo?</str>
+					<str id="label">Rótulo</str>
 				</group>
 
 				<group name="CharacterSpriteScreen" prefix="characterSpriteScreen.">
@@ -450,7 +473,7 @@
 
 		<group name="CharacterCreationScreen" prefix="characterCreationScreen.">
 			<str id="win-title">A Criar uma Personagem Nova</str>
-			<str id="charName">Nome da Personagem $* Required$</str>
+			<str id="charName">Nome da Personagem $* Obrigatório$</str>
 			<str id="charImgName">Imagem $* Obrigatória$</str>
 
 			<group name="Warnings" prefix="warnings.">
@@ -466,6 +489,8 @@
 			<str id="newTypeface">Novo Tipo de Letra</str>
 			<str id="newTypefaceDesc">Carregue em ACEITAR para criar um tipo de letra novo.</str>
 			<str id="desc">Selecione um tipo de letra para editar</str>
+			<str id="desc-folder">Selecione um tipo de letra para editar em {0}</str>
+			<str id="acceptFolder">Carregue em ACEITAR para editar esta pasta.</str>
 
 			<group name="Warnings" prefix="warnings.">
 				<str id="notImplemented-title">Novo Tipo de Letra: Função Não Implementada!</str>
@@ -497,7 +522,7 @@
 					<str id="deleteCurGlyph">Apagar Glifo Atual</str>
 				</group>
 
-				<str id="topBar.offset">Posição</str>
+				<str id="topBar.offset">Desvios</str>
 				<group name="OffsetsMenu" prefix="offset.">
 					<str id="moveLeft">Mover Para a Esquerda</str>
 					<str id="moveUp">Mover Para Cima</str>
@@ -507,13 +532,13 @@
 					<str id="moveExtraUp">Mover Mais Para Cima</str>
 					<str id="moveExtraDown">Mover Mais Para Baixo</str>
 					<str id="moveExtraRight">Mover Mais Para a Direita</str>
-					<str id="clearOffsets">Limpar Posições</str>
+					<str id="clearOffsets">Limpar Desvios</str>
 				</group>
 
 				<str id="topBar.view">Vista</str>
 				<group name="ViewMenu" prefix="view.">
 					<str id="zoomIn">Ampliar</str>
-					<str id="zoomOut">Diminuir</str>
+					<str id="zoomOut">Reduzir</str>
 					<str id="resetZoom">Zoom Padrão</str>
 				</group>
 			</group>
@@ -522,10 +547,12 @@
 
 	<group name="StageEditor">
 		<group name="StageSelection" prefix="stageSelection.">
-			<str id="desc">Selecione um cenário para editar. Cenários HSCRIPT PURO não são suportadas.</str>
+			<str id="desc">Selecione um cenário para editar. Cenários apenas em HSCRIPT não são suportados.</str>
 			<str id="acceptStage">Carregue em ACEITAR para editar este cenário.</str>
 			<str id="newStage">Novo Cenário</str>
 			<str id="acceptNewStage">Carregue em ACEITAR para criar um cenário novo.</str>
+			<str id="acceptFolder">Carregue em ACEITAR para editar esta pasta.</str>
+			<str id="desc-folder">Selecione um cenário para editar em {0}</str>
 		</group>
 
 		<group name="StageEditor" prefix="stageEditor.">
@@ -554,11 +581,11 @@
 				<str id="topBar.view">Vista</str>
 				<group name="ViewMenu" prefix="view.">
 					<str id="zoomIn">Ampliar</str>
-					<str id="zoomOut">Diminuir</str>
+					<str id="zoomOut">Reduzir</str>
 					<str id="zoomReset">Zoom Padrão</str>
 					<str id="focusDad">Focar no Oponente</str>
-					<str id="focusGF">Focar em GF</str>
-					<str id="focusBF">Focar em BF</str>
+					<str id="focusGF">Focar na GF</str>
+					<str id="focusBF">Focar no BF</str>
 				</group>
 
 				<str id="topBar.editor">Editor</str>
@@ -585,7 +612,7 @@
 			</group>
 		</group>
 
-		<group name="StageInfoScreen" prefix="stageInfoScreen">
+		<group name="StageInfoScreen" prefix="stageInfoScreen.">
 			<str id="win-title">A Editar Info. do Cenário: "{0}"</str>
 			<str id="title">Info. do Cenário</str>
 			<str id="stageName">Nome do Cenário</str>
@@ -598,10 +625,12 @@
 		<group name="StageElementEditScreen" prefix="stageElementEditScreen.">
 			<str id="win-character-title">A Editar Personagem: "{0}"</str>
 			<str id="win-sprite-title">A Editar Sprite: "{0}"</str>
+			<str id="win-solid-title">A Editar Caixa: "{0}"</str>
 			<str id="win-title">A Editar XML &lt;{0} /&gt;</str>
 
 			<str id="character-title">Dados da Personagem</str>
 			<str id="sprite-title">Dados do Sprite</str>
+			<str id="solid-title">Dados da Caixa</str>
 			<str id="title">Dados do XML</str>
 
 			<str id="elementName">Nome do Elemento</str>
@@ -609,11 +638,13 @@
 			<str id="imageFile">Imagem\n(em "{0}")</str>
 			<str id="scroll">Scroll {0}</str> <!-- it's "scroll" here because "deslocamento" is too big -->
 			<str id="scale">Tamanho {0}</str>
+			<str id="width">Largura</str>
+			<str id="height">Altura</str>
 			<str id="camera">Câmara {0}</str>
 			<str id="spacing">Espaçamento (X, Y)</str>
-			<str id="skew">Incline {0}</str>
+			<str id="skew">Inclinação {0}</str>
 			<str id="alpha">Opacidade</str>
-			<str id="angle">Angulo</str>
+			<str id="angle">Ângulo</str>
 			<str id="zoomFactor">Fator de Zoom</str> <!-- same as for scroll, "fator de ampliação" took too much space -->
 			<str id="positionName">Nome de Posição</str>
 			<str id="flipX">Espelhar X</str>
@@ -623,6 +654,7 @@
 			<str id="attributes">Atributos</str>
 			<str id="transformPreview">Pré-visualização:</str>
 			<str id="animations">Animações</str>
+			<str id="color">Cor</str>
 
 			<str id="animType">Tipo de Animação</str>
 			<group name="AnimTypeDropdown" prefix="animType.">
@@ -630,7 +662,39 @@
 				<str id="beat">EM BATIDA</str>
 				<str id="loop">REPETIR</str>
 			</group>
-			<str id="tipCustomProperties">Dica: Para aceder a mais dados,\nSegure em Shift quando Editar</str>
+
+			<str id="blendMode">Modo de Mistura</str>
+			<group name="BlendModeDropdown" prefix="blendMode.">
+				<!--
+					future proofing also
+				-->
+				<str id="none">NENHUM</str>
+				<str id="add">ADICIONAR (ADD)</str>
+				<str id="alpha">ALFA (ALPHA)</str>
+				<str id="darken">ESCURECER (DARKEN)</str>
+				<str id="difference">DIFERENÇA (DIFFERENCE)</str>
+				<str id="erase">APAGA (ERASE)</str>
+				<str id="hardlight">LUZ FORTE (HARDLIGHT)</str>
+				<str id="invert">INVERTER (INVERT)</str>
+				<str id="layer">CAMADA (LAYER)</str>
+				<str id="lighten">CLAREAR (LIGHTEN)</str>
+				<str id="multiply">MULTIPLICAR (MULTIPLY)</str>
+				<!-- <str id="normal">NORMAL</str> -->
+				<str id="overlay">SOBREPOR (OVERLAY)</str>
+				<str id="screen">ECRÃ (SCREEN)</str>
+				<str id="shader">SHADER</str>
+				<str id="subtract">SUBTRAIR (SUBTRACT)</str>
+				<str id="colordodge">SOBREEXPOSIÇÃO DE CORES (COLORDODGE)</str>
+				<str id="colorburn">SUBEXPOSIÇÃO DE CORES (COLORBURN)</str>
+				<str id="softlight">LUZ SUAVE (SOFTLIGHT)</str>
+				<str id="exclusion">EXCLUSÃO (EXCLUSION)</str>
+				<str id="hue">MATIZ (HUE)</str>
+				<str id="saturation">SATURAÇÃO (SATURATION)</str>
+				<str id="color">COR (COLOR)</str>
+				<str id="luminosity">LUMINOSIDADE (LUMINOSITY)</str>
+			</group>
+
+			<str id="tipCustomProperties">Dica: Para aceder às propriedades personalizadas,\nmantenha Shift premido ao clicar em editar</str>
 
 			<str id="defaultAnimPrefix">Nome em Dados de Animação</str>
 		</group>
@@ -662,13 +726,16 @@
 			<str id="win-title">A Editar a Animação "{0}"</str>
 			<str id="anim-title">Dados da Animação</str>
 			<str id="label">Usar Rótulos\nde Quadro?</str>
-			<str id="offsets">Posições (X, Y)</str>
+			<str id="offsets">Desvio (X, Y)</str>
 			<str id="forcePlay">Reprodução Forçada?</str>
 		</group>
 	</group>
 
+	<!-- PlayTesting and SaveWarning are almost the same but with some small differences -->
+	<!-- PlayTesting allows color in the description by doing *hello* -->
+	<!-- SaveWarning doesn't allow color in the description -->
 	<group name="PlayTesting" prefix="playtesting.">
-		<str id="chartPlaytesting" notrim="true"> (Teste de mapa)</str>
+		<str id="chartPlaytesting" notrim="true"> (Teste de Mapa)</str>
 		<str id="exitGame">Sair do Jogo</str>
 		<str id="exitToMenu">Sair Para Menu</str>
 		<str id="saveAndExitGame">Guardar e Sair do Jogo</str>
@@ -700,6 +767,6 @@
 
 	<group name="ModAPIWarning" prefix="modApiWarning.">
 		<str id="warningTitle">Versão de API desatualizada! (v{0} &lt; v{1})</str>
-		<str id="warningDesc">A configuração do seu mod está a usar uma versão do API velha! Isto IRÁ causar problemas de compatibilidade e código!\n\nÉ recomendado que faça mudanças ao seu mod e o seu ficheiro de configuração para ajustar à versão mais recente.\n\nPor enquanto, o jogo irá tentar o seu melhor para fazer o seu mod compatível, mas deverá na mesma atualizá-lo.\n\n(PS: Se este mod não for seu, por favor desative o modo de desenvolvedor, e notifique os desenvolvedores deste mod se necessário.)</str>
+		<str id="warningDesc">A configuração do seu mod está a usar uma versão desatualizada da API! Isto IRÁ causar problemas de compatibilidade e código!\n\nÉ recomendado que faça mudanças ao seu mod e ao seu ficheiro de configuração para ajustar à versão mais recente.\n\nPor enquanto, o jogo irá tentar o seu melhor para fazer o seu mod compatível, mas deverá na mesma atualizá-lo.\n\n(PS: Se este mod não for seu, por favor desative o modo de desenvolvedor, e notifique os desenvolvedores deste mod se necessário.)</str>
 	</group>
 </language>
