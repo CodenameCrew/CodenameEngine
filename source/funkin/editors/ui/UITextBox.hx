@@ -44,9 +44,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	var cacheRect:Rectangle = new Rectangle();
 
 	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setdoubleclicktime
-	static inline final DOUBLE_CLICK_SELECT_GRACE_TIME = 500;
-
+	static inline final DOUBLE_CLICK_SELECT_GRACE_MS = 500;
 	var __prevClickMs:Float = -1000;
+	
+	// should cover most OS-based key repeat gaps 
+	static inline final CARET_ACTIVE_MS = 400;
+	var __lastCaretActivityMs:Float = -1000;
+	inline function __stampCaretActivity() __lastCaretActivityMs = FlxG.game.ticks;
 
 	public override function update(elapsed:Float) {
 		if (selectable && hovered && FlxG.mouse.justPressed && __lastDrawCameras.length > 0) {
@@ -63,7 +67,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			UIState.state.dragFocus = this;
 
 			// customizable grace time via flags?
-			if(FlxG.game.ticks - __prevClickMs < DOUBLE_CLICK_SELECT_GRACE_TIME) {
+			if(FlxG.game.ticks - __prevClickMs < DOUBLE_CLICK_SELECT_GRACE_MS) {
 				selectAll();
 				__dragging = false;
 				__prevClickMs = -1000; // reset
@@ -71,6 +75,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				__prevClickMs = FlxG.game.ticks;
 			}
 		} else if (__dragging) {
+			__stampCaretActivity();
 			position = __getIndexAtMouse();
 			if (!FlxG.mouse.pressed)
 				__dragging = false;
@@ -109,7 +114,8 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				position = Std.int(FlxMath.bound(position, 0, label.text.length));
 				this.__recordChange();
 				
-				caretSpr.alpha = !hasSelection() && (FlxG.game.ticks % 666) >= 333 ? 1 : 0; // so fast
+				final isCaretActive = __dragging || (FlxG.game.ticks - __lastCaretActivityMs) < CARET_ACTIVE_MS; 
+				caretSpr.alpha = (!hasSelection() && (isCaretActive || (FlxG.game.ticks % 666) >= 333)) ? 1 : 0; // so fast
 
 				final caretRect = __getCaretRects()[Std.int(FlxMath.bound(position, 0, label.text.length))];
 				caretSpr.follow(this, 4 + caretRect.x, off + caretRect.y);
@@ -121,6 +127,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 					}
 					__wasFocused = false;
 					__anchor = -1;
+					__lastCaretActivityMs = -1000;
 					if (onChange != null)
 						onChange(label.text);
 				}
@@ -385,7 +392,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	}
 
 	public function onKeyDown(e:KeyCode, modifier:KeyModifier) {
-		switch (e) {
+		// icl im too lazy for all this
+		switch e {
+			case LEFT | RIGHT | UP | DOWN | HOME | END | BACKSPACE | DELETE | A | Z | Y | V |X: __stampCaretActivity();
+			default:
+		}
+
+		switch e {
 			case RETURN:
 				if(multiline && modifier.shiftKey) {
 					onTextInput('\n');
