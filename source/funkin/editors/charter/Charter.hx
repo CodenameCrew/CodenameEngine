@@ -271,6 +271,19 @@ class Charter extends UIState {
 						onSelect: _chart_enablescripts,
 						icon: Options.charterEnablePlaytestScripts ? 1 : 0
 					},
+					{
+						label: translate("chart.cleanUp"),
+						childs: [
+							{
+								label: translate("chart.joinTimedEvents"),
+								onSelect: _clean_up_joined_time_events
+							},
+							{
+								label: translate("chart.deleteDupes"),
+								onSelect: _clean_up_deletes_dupes
+							}
+						]
+					}
 					null,
 					{
 						label: translate("chart.editChartData"),
@@ -1991,6 +2004,40 @@ class Charter extends UIState {
 		playtestChart(Conductor.songPosition, true, true);
 	function _chart_enablescripts(t) {
 		t.icon = (Options.charterEnablePlaytestScripts = !Options.charterEnablePlaytestScripts) ? 1 : 0;
+	}
+
+	function _clean_up_join_timed_events(_) {
+		for (group in [leftEventsGroup, rightEventsGroup]) {
+			group.filterEvents();
+
+			var _events = group.members.copy();
+			_events.sort(function(a, b) {
+				var aTime = a.events[0].time;
+				var bTime = b.events[0].time;
+				return FlxSort.byValues(FlxSort.ASCENDING, aTime, bTime);
+			});
+
+			var _lastE:CharterEvent = null;
+			for (_e in _events) {
+				if (_lastE != null && (_e.events[0].time - _lastE.events[0].time) < 10) {
+					if (selection != null) selection.remove(_e);
+					_lastE.events = _lastE.events.concat(_e.events);
+
+					group.remove(_e);
+					_e.kill();
+
+					_lastE.refreshEventIcons();
+				} else _lastE = _e;
+			}
+
+			group.sortEvents();
+		}
+
+		updateEventChanges();
+		updateBPMEvents();
+	}
+	function _clean_up_delete_dupes(_) {
+		Logs.warn("Yeah this ain't implemented");
 	}
 
 	function chart_edit_data(_)
