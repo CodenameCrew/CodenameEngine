@@ -196,10 +196,10 @@ class Flags {
 	/**
 	* If disabled, all characters in the "Character Change" event
 	* are made as soon as the event is called. Otherwise, a cache
-	* system lods them as soon asyou enter gameplay, solving issues
-	* with character scripts.
+	* system lods them as soon as you enter gameplay, solving issues
+	* with character scripts. (EXPERIMENTAL)
 	*/
-	public static var CHARACTER_CHANGE_FULL_CACHE:Bool = true;
+	public static var CHARACTER_CHANGE_FULL_CACHE:Bool = false;
 
 	public static var DEFAULT_CAM_ZOOM_INTERVAL:Int = 1;
 	public static var DEFAULT_CAM_ZOOM_OFFSET:Float = 0;
