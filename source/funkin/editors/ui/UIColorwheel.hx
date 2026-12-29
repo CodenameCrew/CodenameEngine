@@ -57,8 +57,7 @@ class UIColorwheel extends UISliceSprite {
 			curColor = FlxColor.fromString(colorString);
 			if (curColor == null) curColor = FlxColor.WHITE;
 
-			hue = curColor.hue; saturation = curColor.saturation; brightness = curColor.brightness;
-			updateWheel();
+			updateWheel(true, true);
 		}
 
 		var hexLabel:UIText = new UIText(colorHexTextBox.x - 2, colorHexTextBox.y - 18, 0, "Hex (#FFFFFF)", 13);
@@ -74,8 +73,7 @@ class UIColorwheel extends UISliceSprite {
 					case 1: curColor.green = val;
 					case 2: curColor.blue = val;
 				}
-				hue = curColor.hue; saturation = curColor.saturation; brightness = curColor.brightness;
-				updateWheel();
+				updateWheel(true, true);
 			};
 			members.push(numStepper); rgbNumSteppers.push(numStepper);
 		}
@@ -91,8 +89,8 @@ class UIColorwheel extends UISliceSprite {
 	}
 
 	public function setColor(color:FlxColor) {
-		hue = curColor.hue; saturation = curColor.saturation; brightness = curColor.brightness;
-		updateWheel(false);
+		curColor = color;
+		updateWheel(true, true);
 	}
 
 	inline function updateColorPickerSelector()
@@ -108,10 +106,18 @@ class UIColorwheel extends UISliceSprite {
 	inline function updateColorSliderMouse(mousePos:FlxPoint)
 		hue = (mousePos.y / colorSlider.height) * 360;
 
-	public function updateWheel(checkChanged:Bool = true) {
+	public function updateWheel(checkChanged:Bool = true, fromRaw:Bool = false) {
 		if(checkChanged) colorChanged = true;
+
+		if (fromRaw) {
+			hue = curColor.hue; saturation = curColor.saturation; brightness = curColor.brightness;
+		}
+		else {
+			curColor = FlxColor.fromHSB(hue, saturation, brightness);
+		}
 		colorPickerShader.hset("hue", hue / 360);
-		colorPickerSelector.curColor = color = curColor = FlxColor.fromHSB(hue, saturation, brightness); colorSliderSelector.curColor = FlxColor.fromHSB(hue, 1, 1);
+		colorPickerSelector.curColor = color = curColor;
+		colorSliderSelector.curColor = FlxColor.fromHSB(hue, 1, 1);
 
 		updateColorPickerSelector(); updateColorSliderPickerSelector();
 		colorHexTextBox.label.text = curColorString = curColor.toWebString();
