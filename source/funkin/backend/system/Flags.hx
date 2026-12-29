@@ -74,7 +74,7 @@ class Flags {
 	public static var UPDATER_REPO_NAME:String = REPO_NAME;
 	public static var UPDATER_REPO_URL(get, never):String;
 	public static function get_UPDATER_REPO_URL():String { return 'https://github.com/$UPDATER_REPO_OWNER/$UPDATER_REPO_NAME'; }
-	
+
 	// -- Codename Engine's Updater Information --
 	@:lazy public static var UPDATER_VERSION_TAG:String = 'v${Application.current.meta.get('version')}';
 	public static var UPDATER_FILE_NAME:String = "update";
@@ -220,7 +220,7 @@ class Flags {
 	// Font configuration
 	public static var DEFAULT_FONT:String = "vcr.ttf";
 	public static var DEFAULT_FONT_SIZE:Int = 16;
-	
+
 	public static var DEFAULT_ALT_ANIM_SUFFIX:String = "-alt";
 
 	// to translate these you need to convert them into ids
@@ -255,6 +255,8 @@ class Flags {
 
 	@:also(funkin.game.PlayState.daPixelZoom)
 	public static var PIXEL_ART_SCALE:Float = 6.0;
+
+	public static var RECENTER_SCORE_TEXTS:Null<Bool> = null;  // for translations overlapping texts  - Nex
 
 	public static var DEFAULT_COMBO_GROUP_MAX_SIZE:Int = 25;
 
@@ -377,9 +379,9 @@ class Flags {
 	}
 
 	private static function loadPost() {
-		if (MOD_API_VERSION == null) MOD_API_VERSION = CURRENT_API_VERSION;
-		if (WINDOW_TITLE_USE_MOD_NAME == null) WINDOW_TITLE_USE_MOD_NAME = !overridenFlags.exists('TITLE') && overridenFlags.exists('MOD_NAME');
-		if (DEFAULT_GLSL_VERSION == null) DEFAULT_GLSL_VERSION = openfl.utils.GLSLSourceAssembler.getDefaultVersion();
+		MOD_API_VERSION ??= CURRENT_API_VERSION;
+		WINDOW_TITLE_USE_MOD_NAME ??= !overridenFlags.exists('TITLE') && overridenFlags.exists('MOD_NAME');
+		DEFAULT_GLSL_VERSION ??= openfl.utils.GLSLSourceAssembler.getDefaultVersion();
 		if (PATHS_CASE_SENSITIVE_FIX == null) {
 			#if windows
 			for (l in Paths.assetsTree.libraries) {
@@ -389,23 +391,24 @@ class Flags {
 				if (PATHS_CASE_SENSITIVE_FIX = !(lib is ModsFolderLibrary)) break;
 			}
 
-			if (PATHS_CASE_SENSITIVE_FIX == null) PATHS_CASE_SENSITIVE_FIX = false;
+			PATHS_CASE_SENSITIVE_FIX ??= false;
 			#else
 			PATHS_CASE_SENSITIVE_FIX = true;
 			#end
 		}
 
-		if (LEGACY_SUSTAIN_LENGTH == null) LEGACY_SUSTAIN_LENGTH = MOD_API_VERSION < 2;
-		if (USE_LEGACY_TIMING == null) USE_LEGACY_TIMING = MOD_API_VERSION < 2;
-		if (SUSTAINS_AS_ONE_NOTE == null) SUSTAINS_AS_ONE_NOTE = MOD_API_VERSION >= 2;
-		if (DEFAULT_SOUND_TIME_SCALED_PITCH == null) DEFAULT_SOUND_TIME_SCALED_PITCH = MOD_API_VERSION >= 2;
-		if (USE_SOUND_VOLUME_CURVE == null) USE_SOUND_VOLUME_CURVE = MOD_API_VERSION >= 2;
-		if (USE_FLXTRAIL_FRAMES == null) USE_FLXTRAIL_FRAMES = MOD_API_VERSION < 2;
-		if (USE_LEGACY_CENTER_CAM == null) USE_LEGACY_CENTER_CAM = MOD_API_VERSION < 3;
-		if (USE_LEGACY_FLXANIMATE_STAGE_MATRIX == null) USE_LEGACY_FLXANIMATE_STAGE_MATRIX = MOD_API_VERSION < 3;
-		if (USE_LEGACY_CAMERA_CANVAS_MATRIX == null) USE_LEGACY_CAMERA_CANVAS_MATRIX = MOD_API_VERSION < 4;
-		if (USE_LEGACY_CHARACTERS_CAM_POS == null) USE_LEGACY_CHARACTERS_CAM_POS = MOD_API_VERSION < 4;
-		if (USE_LEGACY_NOTE_ANIM_CREATION == null) USE_LEGACY_NOTE_ANIM_CREATION = MOD_API_VERSION < 4;
+		LEGACY_SUSTAIN_LENGTH ??= MOD_API_VERSION < 2;
+		USE_LEGACY_TIMING ??= MOD_API_VERSION < 2;
+		SUSTAINS_AS_ONE_NOTE ??= MOD_API_VERSION >= 2;
+		DEFAULT_SOUND_TIME_SCALED_PITCH ??= MOD_API_VERSION >= 2;
+		USE_SOUND_VOLUME_CURVE ??= MOD_API_VERSION >= 2;
+		USE_FLXTRAIL_FRAMES ??= MOD_API_VERSION < 2;
+		USE_LEGACY_CENTER_CAM ??= MOD_API_VERSION < 3;
+		USE_LEGACY_FLXANIMATE_STAGE_MATRIX ??= MOD_API_VERSION < 3;
+		USE_LEGACY_CAMERA_CANVAS_MATRIX ??= MOD_API_VERSION < 4;
+		USE_LEGACY_CHARACTERS_CAM_POS ??= MOD_API_VERSION < 4;
+		USE_LEGACY_NOTE_ANIM_CREATION ??= MOD_API_VERSION < 4;
+		RECENTER_SCORE_TEXTS ??= MOD_API_VERSION >= 4;
 
 		if (StringTools.trim(MOD_DISCORD_CLIENT_ID) == "") {
 			MOD_DISCORD_CLIENT_ID = DEFAULT_DISCORD_CLIENT_ID;

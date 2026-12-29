@@ -47,92 +47,836 @@
 	<anim char="8">character-eight</anim>
 	<anim char="9">character-nine</anim>
 
+	<!-- Tilde above -->
 	<composite char="ã">
-		<component anim="character-a0" x="0" y="0"/>
-		<component anim="diacritic-tilde-fill" x="11" y="73" outline="diacritic-tilde-outline" outlineX="-1" hasOutline="true"/>
+		<component anim="character-a0"/>
+		<component anim="diacritic-tilde-fill" x="11" y="73" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
 	</composite>
 	<composite char="ẽ">
-		<component anim="character-e0" x="0" y="0"/>
-		<component anim="diacritic-tilde-fill" x="3" y="73" outline="diacritic-tilde-outline" outlineX="-1" hasOutline="true"/>
+		<component anim="character-e0"/>
+		<component anim="diacritic-tilde-fill" x="3" y="73" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
 	</composite>
-	<composite char="õ">
-		<component anim="character-o0" x="0" y="0"/>
-		<component anim="diacritic-tilde-fill" x="8" y="73" outline="diacritic-tilde-outline" outlineX="-1" hasOutline="true"/>
+	<composite char="ĩ">
+		<component anim="character-i0"/>
+		<component anim="diacritic-tilde-fill" x="4" y="73" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
 	</composite>
 	<composite char="ñ">
-		<component anim="character-n0" x="0" y="0"/>
-		<component anim="diacritic-tilde-fill" x="3" y="73" outline="diacritic-tilde-outline" outlineX="-1" hasOutline="true"/>
+		<component anim="character-n0"/>
+		<component anim="diacritic-tilde-fill" x="3" y="73" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
 	</composite>
+	<composite char="õ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-tilde-fill" x="8" y="73" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ũ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-tilde-fill" x="6" y="73" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṽ">
+		<component anim="character-v0"/>
+		<component anim="diacritic-tilde-fill" x="10" y="70" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ỹ">
+		<component anim="character-y0"/>
+		<component anim="diacritic-tilde-fill" x="10" y="72" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Tilde below -->
+	<composite char="ḛ">
+		<component anim="character-e0"/>
+		<component anim="diacritic-tilde-fill" x="4" y="-14" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḭ">
+		<component anim="character-i0"/>
+		<component anim="diacritic-tilde-fill" x="4" y="-14" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṵ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-tilde-fill" x="6" y="-14" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Acute -->
 	<composite char="á">
-		<component anim="character-a0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="23" y="70" outline="diacritic-acute-outline" outlineX="-1" hasOutline="true"/>
-	</composite>
-	<composite char="é">
-		<component anim="character-e0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="15" y="70" outline="diacritic-acute-outline" outlineX="-1" hasOutline="true"/>
-	</composite>
-	<composite char="í">
-		<component anim="character-i0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="15" y="68" outline="diacritic-acute-outline" outlineX="-1" hasOutline="true"/>
-	</composite>
-	<composite char="ó">
-		<component anim="character-o0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="18" y="73" outline="diacritic-acute-outline" outlineX="-1" hasOutline="true"/>
-	</composite>
-	<composite char="ú">
-		<component anim="character-u0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="15" y="60" outline="diacritic-acute-outline" outlineX="-1" hasOutline="true"/>
-	</composite>
-	<composite char="â">
-		<component anim="character-a0" x="0" y="0"/>
-		<component anim="diacritic-circumflex-fill" x="13" y="70" outline="diacritic-circumflex-outline" outlineX="-1" hasOutline="true"/>
-	</composite>
-	<composite char="ê">
-		<component anim="character-e0" x="0" y="0"/>
-		<component anim="diacritic-circumflex-fill" x="6" y="70" outline="diacritic-circumflex-outline" outlineX="-1" hasOutline="true"/>
-	</composite>
-	<composite char="ô">
-		<component anim="character-o0" x="0" y="0"/>
-		<component anim="diacritic-circumflex-fill" x="11" y="70" outline="diacritic-circumflex-outline" outlineX="-1" hasOutline="true"/>
-	</composite>
-	<composite char="à">
-		<component anim="character-a0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="16" y="70"  outline="diacritic-acute-outline" outlineX="1" hasOutline="true" flipX="true"/>
-	</composite>
-	<composite char="ą">
-		<component anim="character-a0" x="0" y="0"/>
-		<component anim="diacritic-ogonek-fill" x="34" y="-12" outline="diacritic-ogonek-outline" outlineX="2" outlineY="-2" hasOutline="true"/>
-	</composite>
-	<composite char="ę">
-		<component anim="character-e0" x="0" y="0"/>
-		<component anim="diacritic-ogonek-fill" x="23" y="-14" outline="diacritic-ogonek-outline" outlineX="2" outlineY="-2" hasOutline="true"/>
-	</composite>
-	<composite char="ç">
-		<component anim="character-c0" x="0" y="0"/>
-		<component anim="diacritic-cadilla-fill" x="20" y="-15" outline="diacritic-cadilla-outline" outlineX="3" outlineY="-1" hasOutline="true"/>
+		<component anim="character-a0"/>
+		<component anim="diacritic-acute-fill" x="23" y="70" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
 	</composite>
 	<composite char="ć">
-		<component anim="character-c0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="18" y="73" outline="diacritic-acute-outline" outlineX="-1" hasOutline="true"/>
+		<component anim="character-c0"/>
+		<component anim="diacritic-acute-fill" x="18" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
 	</composite>
-	<composite char="ś">
-		<component anim="character-s0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="18" y="73" outline="diacritic-acute-outline" outlineX="-1" hasOutline="true"/>
+	<composite char="é">
+		<component anim="character-e0"/>
+		<component anim="diacritic-acute-fill" x="15" y="70" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ǵ">
+		<component anim="character-g0"/>
+		<component anim="diacritic-acute-fill" x="22" y="75" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="í">
+		<component anim="character-i0"/>
+		<component anim="diacritic-acute-fill" x="15" y="70" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḱ">
+		<component anim="character-k0"/>
+		<component anim="diacritic-acute-fill" x="17" y="75" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ĺ">
+		<component anim="character-l0"/>
+		<component anim="diacritic-acute-fill" x="9" y="72" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḿ">
+		<component anim="character-m0"/>
+		<component anim="diacritic-acute-fill" x="25" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
 	</composite>
 	<composite char="ń">
-		<component anim="character-n0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="18" y="73" outline="diacritic-acute-outline" outlineX="-1" hasOutline="true"/>
+		<component anim="character-n0"/>
+		<component anim="diacritic-acute-fill" x="18" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ó">
+		<component anim="character-o0"/>
+		<component anim="diacritic-acute-fill" x="20" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṕ">
+		<component anim="character-p0"/>
+		<component anim="diacritic-acute-fill" x="18" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ŕ">
+		<component anim="character-r0"/>
+		<component anim="diacritic-acute-fill" x="18" y="72" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ś">
+		<component anim="character-s0"/>
+		<component anim="diacritic-acute-fill" x="18" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ú">
+		<component anim="character-u0"/>
+		<component anim="diacritic-acute-fill" x="20" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẃ">
+		<component anim="character-w0"/>
+		<component anim="diacritic-acute-fill" x="26" y="74" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ý">
+		<component anim="character-y0"/>
+		<component anim="diacritic-acute-fill" x="22" y="72" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
 	</composite>
 	<composite char="ź">
-		<component anim="character-z0" x="0" y="0"/>
-		<component anim="diacritic-acute-fill" x="18" y="73" outline="diacritic-acute-outline" outlineX="-1" hasOutline="true"/>
+		<component anim="character-z0"/>
+		<component anim="diacritic-acute-fill" x="18" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Double acute -->
+	<composite char="ő">
+		<component anim="character-o0"/>
+		<component anim="diacritic-acute-fill" x="10" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-acute-fill" x="31" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ű">
+		<component anim="character-u0"/>
+		<component anim="diacritic-acute-fill" x="8" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-acute-fill" x="29" y="73" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Grave -->
+	<composite char="à">
+		<component anim="character-a0"/>
+		<component anim="diacritic-acute-fill" x="16" y="70" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+	<composite char="è">
+		<component anim="character-e0"/>
+		<component anim="diacritic-acute-fill" x="7" y="70" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ì">
+		<component anim="character-i0"/>
+		<component anim="diacritic-acute-fill" x="7" y="70" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ǹ">
+		<component anim="character-n0"/>
+		<component anim="diacritic-acute-fill" x="13" y="72" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+	<composite char="ò">
+		<component anim="character-o0"/>
+		<component anim="diacritic-acute-fill" x="15" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ù">
+		<component anim="character-u0"/>
+		<component anim="diacritic-acute-fill" x="13" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẁ">
+		<component anim="character-w0"/>
+		<component anim="diacritic-acute-fill" x="22" y="74" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+	<composite char="ỳ">
+		<component anim="character-y0"/>
+		<component anim="diacritic-acute-fill" x="18" y="72" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+
+	<!-- Double grave -->
+	<composite char="ȁ">
+		<component anim="character-a0"/>
+		<component anim="diacritic-acute-fill" x="8" y="70" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+		<component anim="diacritic-acute-fill" x="29" y="70" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+	<composite char="ȅ">
+		<component anim="character-e0"/>
+		<component anim="diacritic-acute-fill" x="0" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+		<component anim="diacritic-acute-fill" x="21" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+	<composite char="ȉ">
+		<component anim="character-i0"/>
+		<component anim="diacritic-acute-fill" x="0" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+		<component anim="diacritic-acute-fill" x="21" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+	<composite char="ȍ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-acute-fill" x="5" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+		<component anim="diacritic-acute-fill" x="26" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+	<composite char="ȑ">
+		<component anim="character-r0"/>
+		<component anim="diacritic-acute-fill" x="0" y="72" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+		<component anim="diacritic-acute-fill" x="21" y="72" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+	<composite char="ȕ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-acute-fill" x="3" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+		<component anim="diacritic-acute-fill" x="24" y="73" flipX="true" flipY="false" hasOutline="true" outline="diacritic-acute-outline" outlineX="1" outlineY="0"/>
+	</composite>
+
+	<!-- Circumflex above -->
+	<composite char="â">
+		<component anim="character-a0"/>
+		<component anim="diacritic-circumflex-fill" x="13" y="70" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ĉ">
+		<component anim="character-c0"/>
+		<component anim="diacritic-circumflex-fill" x="12" y="73" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ê">
+		<component anim="character-e0"/>
+		<component anim="diacritic-circumflex-fill" x="6" y="70" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ĝ">
+		<component anim="character-g0"/>
+		<component anim="diacritic-circumflex-fill" x="13" y="75" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ĥ">
+		<component anim="character-h0"/>
+		<component anim="diacritic-circumflex-fill" x="8" y="72" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="î">
+		<component anim="character-i0"/>
+		<component anim="diacritic-circumflex-fill" x="7" y="70" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ĵ">
+		<component anim="character-j0"/>
+		<component anim="diacritic-circumflex-fill" x="16" y="73" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ô">
+		<component anim="character-o0"/>
+		<component anim="diacritic-circumflex-fill" x="11" y="70" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ŝ">
+		<component anim="character-s0"/>
+		<component anim="diacritic-circumflex-fill" x="10" y="72" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="û">
+		<component anim="character-u0"/>
+		<component anim="diacritic-circumflex-fill" x="9" y="73" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ŵ">
+		<component anim="character-w0"/>
+		<component anim="diacritic-circumflex-fill" x="17" y="74" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ŷ">
+		<component anim="character-y0"/>
+		<component anim="diacritic-circumflex-fill" x="13" y="72" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẑ">
+		<component anim="character-z0"/>
+		<component anim="diacritic-circumflex-fill" x="12" y="75" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Circumflex below -->
+	<composite char="ḓ">
+		<component anim="character-d0"/>
+		<component anim="diacritic-circumflex-fill" x="12" y="-14" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḙ">
+		<component anim="character-e0"/>
+		<component anim="diacritic-circumflex-fill" x="7" y="-14" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḽ">
+		<component anim="character-l0"/>
+		<component anim="diacritic-circumflex-fill" x="7" y="-14" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṋ">
+		<component anim="character-n0"/>
+		<component anim="diacritic-circumflex-fill" x="8" y="-14" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṱ">
+		<component anim="character-t0"/>
+		<component anim="diacritic-circumflex-fill" x="9" y="-14" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṷ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-circumflex-fill" x="9" y="-14" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Caron -->
+	<composite char="ǎ">
+		<component anim="character-a0"/>
+		<component anim="diacritic-circumflex-fill" x="13" y="70" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="č">
+		<component anim="character-c0"/>
+		<component anim="diacritic-circumflex-fill" x="17" y="73" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ď">
+		<component anim="character-d0"/>
+		<component anim="diacritic-circumflex-fill" x="12" y="71" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ě">
+		<component anim="character-e0"/>
+		<component anim="diacritic-circumflex-fill" x="7" y="70" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ǧ">
+		<component anim="character-g0"/>
+		<component anim="diacritic-circumflex-fill" x="13" y="75" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ȟ">
+		<component anim="character-h0"/>
+		<component anim="diacritic-circumflex-fill" x="8" y="72" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ǐ">
+		<component anim="character-i0"/>
+		<component anim="diacritic-circumflex-fill" x="7" y="70" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ǰ">
+		<component anim="character-j0"/>
+		<component anim="diacritic-circumflex-fill" x="16" y="73" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ǩ">
+		<component anim="character-k0"/>
+		<component anim="diacritic-circumflex-fill" x="8" y="75" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ň">
+		<component anim="character-n0"/>
+		<component anim="diacritic-circumflex-fill" x="5" y="72" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ǒ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-circumflex-fill" x="11" y="73" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ř">
+		<component anim="character-r0"/>
+		<component anim="diacritic-circumflex-fill" x="4" y="72" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="š">
+		<component anim="character-s0"/>
+		<component anim="diacritic-circumflex-fill" x="10" y="72" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ť">
+		<component anim="character-t0"/>
+		<component anim="diacritic-circumflex-fill" x="9" y="72" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ǔ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-circumflex-fill" x="9" y="73" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ž">
+		<component anim="character-z0"/>
+		<component anim="diacritic-circumflex-fill" x="12" y="75" flipX="false" flipY="true" hasOutline="true" outline="diacritic-circumflex-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Breve above -->
+	<composite char="ă">
+		<component anim="character-a0"/>
+		<component anim="diacritic-breve-fill" x="13" y="70" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ĕ">
+		<component anim="character-e0"/>
+		<component anim="diacritic-breve-fill" x="6" y="70" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ğ">
+		<component anim="character-g0"/>
+		<component anim="diacritic-breve-fill" x="12" y="75" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ĭ">
+		<component anim="character-i0"/>
+		<component anim="diacritic-breve-fill" x="6" y="70" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ŏ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-breve-fill" x="9" y="73" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ŭ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-breve-fill" x="8" y="73" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Inverted breve -->
+	<composite char="ȃ">
+		<component anim="character-a0"/>
+		<component anim="diacritic-breve-fill" x="12" y="70" flipX="false" flipY="true" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ȇ">
+		<component anim="character-e0"/>
+		<component anim="diacritic-breve-fill" x="6" y="70" flipX="false" flipY="true" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ȋ">
+		<component anim="character-i0"/>
+		<component anim="diacritic-breve-fill" x="6" y="70" flipX="false" flipY="true" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ȏ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-breve-fill" x="10" y="73" flipX="false" flipY="true" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ȓ">
+		<component anim="character-r0"/>
+		<component anim="diacritic-breve-fill" x="2" y="72" flipX="false" flipY="true" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ȗ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-breve-fill" x="8" y="73" flipX="false" flipY="true" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Breve below -->
+	<composite char="ḫ">
+		<component anim="character-h0"/>
+		<component anim="diacritic-breve-fill" x="5" y="-14" hasOutline="true" outline="diacritic-breve-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Macron above -->
+	<composite char="ā">
+		<component anim="character-a0"/>
+		<component anim="diacritic-macron-fill" x="10" y="73" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ē">
+		<component anim="character-e0"/>
+		<component anim="diacritic-macron-fill" x="4" y="73" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḡ">
+		<component anim="character-g0"/>
+		<component anim="diacritic-macron-fill" x="10" y="75" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ī">
+		<component anim="character-i0"/>
+		<component anim="diacritic-macron-fill" x="4" y="73" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ō">
+		<component anim="character-o0"/>
+		<component anim="diacritic-macron-fill" x="8" y="73" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ū">
+		<component anim="character-u0"/>
+		<component anim="diacritic-macron-fill" x="3" y="73" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ȳ">
+		<component anim="character-y0"/>
+		<component anim="diacritic-macron-fill" x="7" y="72" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Macron below -->
+	<composite char="ḇ">
+		<component anim="character-b0"/>
+		<component anim="diacritic-macron-fill" x="3" y="-12" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḏ">
+		<component anim="character-d0"/>
+		<component anim="diacritic-macron-fill" x="6" y="-12" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẖ">
+		<component anim="character-h0"/>
+		<component anim="diacritic-macron-fill" x="3" y="-12" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḵ">
+		<component anim="character-k0"/>
+		<component anim="diacritic-macron-fill" x="3" y="-12" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḻ">
+		<component anim="character-l0"/>
+		<component anim="diacritic-macron-fill" x="4" y="-12" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṉ">
+		<component anim="character-n0"/>
+		<component anim="diacritic-macron-fill" x="4" y="-12" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṟ">
+		<component anim="character-r0"/>
+		<component anim="diacritic-macron-fill" x="4" y="-12" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṯ">
+		<component anim="character-t0"/>
+		<component anim="diacritic-macron-fill" x="6" y="-12" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẕ">
+		<component anim="character-z0"/>
+		<component anim="diacritic-macron-fill" x="5" y="-12" hasOutline="true" outline="diacritic-macron-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Dot above -->
+	<composite char="ȧ">
+		<component anim="character-a0"/>
+		<component anim="diacritic-dot-fill" x="21" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḃ">
+		<component anim="character-b0"/>
+		<component anim="diacritic-dot-fill" x="13" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ċ">
+		<component anim="character-c0"/>
+		<component anim="diacritic-dot-fill" x="23" y="74" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḋ">
+		<component anim="character-d0"/>
+		<component anim="diacritic-dot-fill" x="18" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ė">
+		<component anim="character-e0"/>
+		<component anim="diacritic-dot-fill" x="15" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḟ">
+		<component anim="character-f0"/>
+		<component anim="diacritic-dot-fill" x="15" y="74" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ġ">
+		<component anim="character-g0"/>
+		<component anim="diacritic-dot-fill" x="21" y="75" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḣ">
+		<component anim="character-h0"/>
+		<component anim="diacritic-dot-fill" x="16" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṁ">
+		<component anim="character-m0"/>
+		<component anim="diacritic-dot-fill" x="24" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṅ">
+		<component anim="character-n0"/>
+		<component anim="diacritic-dot-fill" x="16" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ȯ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-dot-fill" x="19" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṗ">
+		<component anim="character-p0"/>
+		<component anim="diacritic-dot-fill" x="17" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṙ">
+		<component anim="character-r0"/>
+		<component anim="diacritic-dot-fill" x="17" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṡ">
+		<component anim="character-s0"/>
+		<component anim="diacritic-dot-fill" x="18" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṫ">
+		<component anim="character-t0"/>
+		<component anim="diacritic-dot-fill" x="17" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẇ">
+		<component anim="character-w0"/>
+		<component anim="diacritic-dot-fill" x="26" y="74" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẋ">
+		<component anim="character-x0"/>
+		<component anim="diacritic-dot-fill" x="24" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẏ">
+		<component anim="character-y0"/>
+		<component anim="diacritic-dot-fill" x="20" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
 	</composite>
 	<composite char="ż">
-		<component anim="character-z0" x="0" y="0"/>
-		<component anim="diacritic-dot-fill" x="18" y="73" outline="diacritic-dot-outline" outlineX="-1" hasOutline="true"/>
+		<component anim="character-z0"/>
+		<component anim="diacritic-dot-fill" x="20" y="74" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
 	</composite>
+
+	<!-- Dot below -->
+	<composite char="ạ">
+		<component anim="character-a0"/>
+		<component anim="diacritic-dot-fill" x="21" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḅ">
+		<component anim="character-b0"/>
+		<component anim="diacritic-dot-fill" x="17" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḍ">
+		<component anim="character-d0"/>
+		<component anim="diacritic-dot-fill" x="20" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẹ">
+		<component anim="character-e0"/>
+		<component anim="diacritic-dot-fill" x="15" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḥ">
+		<component anim="character-h0"/>
+		<component anim="diacritic-dot-fill" x="14" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ị">
+		<component anim="character-i0"/>
+		<component anim="diacritic-dot-fill" x="13" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḳ">
+		<component anim="character-k0"/>
+		<component anim="diacritic-dot-fill" x="16" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḷ">
+		<component anim="character-l0"/>
+		<component anim="diacritic-dot-fill" x="15" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṃ">
+		<component anim="character-m0"/>
+		<component anim="diacritic-dot-fill" x="23" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṇ">
+		<component anim="character-n0"/>
+		<component anim="diacritic-dot-fill" x="16" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ọ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-dot-fill" x="19" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṛ">
+		<component anim="character-r0"/>
+		<component anim="diacritic-dot-fill" x="17" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṣ">
+		<component anim="character-s0"/>
+		<component anim="diacritic-dot-fill" x="18" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṭ">
+		<component anim="character-t0"/>
+		<component anim="diacritic-dot-fill" x="16" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ụ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-dot-fill" x="17" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ṿ">
+		<component anim="character-v0"/>
+		<component anim="diacritic-dot-fill" x="21" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẉ">
+		<component anim="character-w0"/>
+		<component anim="diacritic-dot-fill" x="24" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ỵ">
+		<component anim="character-y0"/>
+		<component anim="diacritic-dot-fill" x="20" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẓ">
+		<component anim="character-z0"/>
+		<component anim="diacritic-dot-fill" x="20" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Diaeresis above -->
+	<composite char="ä">
+		<component anim="character-a0"/>
+		<component anim="diacritic-dot-fill" x="11" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="31" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ë">
+		<component anim="character-e0"/>
+		<component anim="diacritic-dot-fill" x="5" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="25" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ḧ">
+		<component anim="character-h0"/>
+		<component anim="diacritic-dot-fill" x="4" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="24" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ï">
+		<component anim="character-i0"/>
+		<component anim="diacritic-dot-fill" x="5" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="25" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ö">
+		<component anim="character-o0"/>
+		<component anim="diacritic-dot-fill" x="9" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="29" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẗ">
+		<component anim="character-t0"/>
+		<component anim="diacritic-dot-fill" x="7" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="27" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ü">
+		<component anim="character-u0"/>
+		<component anim="diacritic-dot-fill" x="7" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="27" y="73" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẅ">
+		<component anim="character-w0"/>
+		<component anim="diacritic-dot-fill" x="15" y="74" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="35" y="74" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẍ">
+		<component anim="character-x0"/>
+		<component anim="diacritic-dot-fill" x="13" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="33" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ÿ">
+		<component anim="character-y0"/>
+		<component anim="diacritic-dot-fill" x="11" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="31" y="72" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Diaeresis below -->
+	<composite char="ṳ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-dot-fill" x="6" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+		<component anim="diacritic-dot-fill" x="26" y="-14" hasOutline="true" outline="diacritic-dot-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Ring above -->
+	<composite char="å">
+		<component anim="character-a0"/>
+		<component anim="diacritic-ring-fill" x="18" y="70" hasOutline="true" outline="diacritic-ring-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ů">
+		<component anim="character-u0"/>
+		<component anim="diacritic-ring-fill" x="14" y="73" hasOutline="true" outline="diacritic-ring-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẘ">
+		<component anim="character-w0"/>
+		<component anim="diacritic-ring-fill" x="22" y="74" hasOutline="true" outline="diacritic-ring-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẙ">
+		<component anim="character-y0"/>
+		<component anim="diacritic-ring-fill" x="16" y="72" hasOutline="true" outline="diacritic-ring-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Ring below -->
+	<composite char="ḁ">
+		<component anim="character-a0"/>
+		<component anim="diacritic-ring-fill" x="18" y="-15" hasOutline="true" outline="diacritic-ring-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Hook above -->
+	<composite char="ả">
+		<component anim="character-a0"/>
+		<component anim="diacritic-hookabove-fill" x="17" y="70" hasOutline="true" outline="diacritic-hookabove-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ẻ">
+		<component anim="character-e0"/>
+		<component anim="diacritic-hookabove-fill" x="11" y="70" hasOutline="true" outline="diacritic-hookabove-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ỉ">
+		<component anim="character-i0"/>
+		<component anim="diacritic-hookabove-fill" x="11" y="70" hasOutline="true" outline="diacritic-hookabove-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ỏ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-hookabove-fill" x="15" y="73" hasOutline="true" outline="diacritic-hookabove-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ủ">
+		<component anim="character-u0"/>
+		<component anim="diacritic-hookabove-fill" x="13" y="73" hasOutline="true" outline="diacritic-hookabove-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ỷ">
+		<component anim="character-y0"/>
+		<component anim="diacritic-hookabove-fill" x="17" y="72" hasOutline="true" outline="diacritic-hookabove-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Ogonek -->
+	<composite char="ą">
+		<component anim="character-a0"/>
+		<component anim="diacritic-ogonek-fill" x="34" y="-12" hasOutline="true" outline="diacritic-ogonek-outline" outlineX="2" outlineY="-2"/>
+	</composite>
+	<composite char="ę">
+		<component anim="character-e0"/>
+		<component anim="diacritic-ogonek-fill" x="23" y="-14" hasOutline="true" outline="diacritic-ogonek-outline" outlineX="2" outlineY="-2"/>
+	</composite>
+	<composite char="į">
+		<component anim="character-i0"/>
+		<component anim="diacritic-ogonek-fill" x="20" y="-14" hasOutline="true" outline="diacritic-ogonek-outline" outlineX="2" outlineY="-2"/>
+	</composite>
+	<composite char="ǫ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-ogonek-fill" x="24" y="-14" hasOutline="true" outline="diacritic-ogonek-outline" outlineX="2" outlineY="-2"/>
+	</composite>
+	<composite char="ų">
+		<component anim="character-u0"/>
+		<component anim="diacritic-ogonek-fill" x="22" y="-14" hasOutline="true" outline="diacritic-ogonek-outline" outlineX="2" outlineY="-2"/>
+	</composite>
+
+	<!-- Cedilla -->
+	<composite char="ç">
+		<component anim="character-c0"/>
+		<component anim="diacritic-cadilla-fill" x="20" y="-15" hasOutline="true" outline="diacritic-cadilla-outline" outlineX="3" outlineY="-1"/>
+	</composite>
+	<composite char="ḑ">
+		<component anim="character-d0"/>
+		<component anim="diacritic-cadilla-fill" x="17" y="-15" hasOutline="true" outline="diacritic-cadilla-outline" outlineX="3" outlineY="-1"/>
+	</composite>
+	<composite char="ȩ">
+		<component anim="character-e0"/>
+		<component anim="diacritic-cadilla-fill" x="12" y="-17" hasOutline="true" outline="diacritic-cadilla-outline" outlineX="3" outlineY="-1"/>
+	</composite>
+	<composite char="ḩ">
+		<component anim="character-h0"/>
+		<component anim="diacritic-cadilla-fill" x="-2" y="-18" scaleX="0.85" scaleY="0.9" hasOutline="true" outline="diacritic-cadilla-outline" outlineX="3" outlineY="-1"/>
+	</composite>
+	<composite char="ş">
+		<component anim="character-s0"/>
+		<component anim="diacritic-cadilla-fill" x="15" y="-15" hasOutline="true" outline="diacritic-cadilla-outline" outlineX="3" outlineY="-1"/>
+	</composite>
+	<composite char="ţ">
+		<component anim="character-t0"/>
+		<component anim="diacritic-cadilla-fill" x="12" y="-18" hasOutline="true" outline="diacritic-cadilla-outline" outlineX="3" outlineY="-1"/>
+	</composite>
+
+	<!-- Comma below -->
+	<composite char="ģ">
+		<component anim="character-g0"/>
+		<component anim="diacritic-sicilicus-fill" x="21" y="-20" hasOutline="true" outline="diacritic-sicilicus-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ķ">
+		<component anim="character-k0"/>
+		<component anim="diacritic-sicilicus-fill" x="16" y="-20" hasOutline="true" outline="diacritic-sicilicus-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ļ">
+		<component anim="character-l0"/>
+		<component anim="diacritic-sicilicus-fill" x="15" y="-20" hasOutline="true" outline="diacritic-sicilicus-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ņ">
+		<component anim="character-n0"/>
+		<component anim="diacritic-sicilicus-fill" x="16" y="-20" hasOutline="true" outline="diacritic-sicilicus-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ŗ">
+		<component anim="character-r0"/>
+		<component anim="diacritic-sicilicus-fill" x="17" y="-20" hasOutline="true" outline="diacritic-sicilicus-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ș">
+		<component anim="character-s0"/>
+		<component anim="diacritic-sicilicus-fill" x="18" y="-20" hasOutline="true" outline="diacritic-sicilicus-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ț">
+		<component anim="character-t0"/>
+		<component anim="diacritic-sicilicus-fill" x="17" y="-20" hasOutline="true" outline="diacritic-sicilicus-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Horn -->
+	<composite char="ơ">
+		<component anim="character-o0"/>
+		<component anim="diacritic-horn-fill" x="44" y="56" hasOutline="true" outline="diacritic-horn-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+	<composite char="ư">
+		<component anim="character-u0"/>
+		<component anim="diacritic-horn-fill" x="40" y="58" hasOutline="true" outline="diacritic-horn-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Stroke -->
 	<composite char="ł">
-		<component anim="character-l0" x="0" y="0"/>
-		<component anim="diacritic-stroke0-short-fill" x="-2" y="30" outline="diacritic-stroke0-short-outline" outlineX="-1" hasOutline="true"/>
+		<component anim="character-l0"/>
+		<component anim="diacritic-stroke0-short-fill" x="-2" y="30" hasOutline="true" outline="diacritic-stroke0-short-outline" outlineX="-1" outlineY="0"/>
+	</composite>
+
+	<!-- Caron alt -->
+	<composite char="ľ">
+		<component anim="character-l0"/>
+		<component anim="diacritic-apostophe-fill" x="20" y="53" hasOutline="true" outline="diacritic-apostophe-outline" outlineX="-1" outlineY="0"/>
 	</composite>
 </alphabetFont>
