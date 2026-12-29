@@ -507,7 +507,6 @@
 				<group name="EditMenu" prefix="edit.">
 					<str id="undo">Undo</str>
 					<str id="redo">Redo</str>
-					<str id="edit.mainData">Edit Main Data</str>
 				</group>
 
 				<str id="topBar.glyph">Glyph</str>
@@ -516,6 +515,7 @@
 					<str id="editGlyph">Edit Glyph</str>
 					<str id="deleteGlyph">Delete Glyph</str>
 					<str id="deleteCurGlyph">Delete Current Glyph</str>
+					<str id="editMainData">Edit Main Data</str>
 				</group>
 
 				<str id="topBar.offset">Offsets</str>

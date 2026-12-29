@@ -139,7 +139,7 @@ class AlphabetEditor extends UIState {
 						onSelect: _tape_left
 					},
 					{
-						label: translate("tapemoveRight"),
+						label: translate("tape.moveRight"),
 						keybind: [RIGHT],
 						onSelect: _tape_right
 					}
@@ -189,6 +189,7 @@ class AlphabetEditor extends UIState {
 		uiGroup.add(glyphCreateWindow);
 
 		glyphChar = new UITextBox(glyphCreateWindow.x + 15, glyphCreateWindow.y + 15, "", glyphCreateWindow.bWidth - 30);
+		glyphChar.label.font = "_sans"; // vcr doesnt have everything
 		glyphCreateWindow.members.push(glyphChar);
 
 		confirmGlyph = new UIButton(glyphChar.x, glyphChar.y + glyphChar.bHeight + 15, translate("glyph.newGlyph"), function() {

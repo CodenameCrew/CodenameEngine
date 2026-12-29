@@ -510,6 +510,8 @@
 					<str id="newGlyph">Nuevo símbolo</str>
 					<str id="editGlyph">Editar símbolo</str>
 					<str id="deleteGlyph">Eliminar símbolo</str>
+					<str id="deleteCurGlyph">Eliminar símbolo actual</str>
+					<str id="editMainData">Editar datos generales</str>
 				</group>
 
 				<str id="topBar.offset">Posiciones</str>
