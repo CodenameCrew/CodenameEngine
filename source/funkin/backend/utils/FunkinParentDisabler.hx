@@ -26,22 +26,31 @@ class FunkinParentDisabler extends FlxBasic {
 		super();
 		__replaceUponDestroy = replaceUponDestroy;
 		__restoreUponDestroy = restoreUponDestroy;
-		__excludeList = excludeList == null ? [] : excludeList;
+		__excludeList = excludeList;
+
 		@:privateAccess {
 			// tweens
-			__tweens = FlxTween.globalManager._tweens.copy().filter(t -> !__excludeList.contains(t));
-			FlxTween.globalManager._tweens = [for (t in __excludeList) if (t is FlxTween) cast t];
+			__tweens = FlxTween.globalManager._tweens.copy();
+			if (__excludeList != null && __excludeList.length != 0) {
+				__tweens.filter(t -> !__excludeList.contains(t));
+				FlxTween.globalManager._tweens = [for (t in __excludeList) if (t is FlxTween) cast t];
+			}
+			else FlxTween.globalManager._tweens.resize(0);
 
 			// timers
-			__timers = FlxTimer.globalManager._timers.copy().filter(t -> !__excludeList.contains(t));
-			FlxTimer.globalManager._timers = [for (t in __excludeList) if (t is FlxTimer) cast t];
+			__timers = FlxTimer.globalManager._timers.copy();
+			if (__excludeList != null && __excludeList.length != 0) {
+				__timers.filter(t -> !__excludeList.contains(t));
+				FlxTimer.globalManager._timers = [for (t in __excludeList) if (t is FlxTimer) cast t];
+			}
+			else FlxTimer.globalManager._timers.resize(0);
 
 			// cameras
-			__cameras = [for (c in FlxG.cameras.list) if (!__excludeList.contains(c) && !c.paused) c];
+			__cameras = [for (c in FlxG.cameras.list) if (!c.paused && (__excludeList == null || __excludeList.length == 0 || !__excludeList.contains(c))) c];
 			for (c in __cameras) c.paused = true;
 
 			// sounds
-			__sounds = [for (s in FlxG.sound.list) if (!__excludeList.contains(s) && s.playing && !s.persist) s];
+			__sounds = [for (s in FlxG.sound.list) if (s.playing && !s.persist && (__excludeList == null || __excludeList.length == 0 || !__excludeList.contains(s))) s];
 			for (s in __sounds) s.pause();
 		}
 	}
@@ -49,11 +58,11 @@ class FunkinParentDisabler extends FlxBasic {
 	public override function draw() {}
 
 	public function reset() {
-		__tweens = [];
-		__cameras = [];
-		__timers = [];
-		__sounds = [];
-		__excludeList = [];
+		__tweens.resize(0);
+		__cameras.resize(0);
+		__timers.resize(0);
+		__sounds.resize(0);
+		__excludeList?.resize(0);
 	}
 
 	public override function destroy() {
