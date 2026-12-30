@@ -5,17 +5,6 @@
 		<str id="game.misses">Mancate:{0}</str>
 		<str id="game.comboBreaks">Combo Rotte:{0}</str>
 		<str id="game.accuracy">Accuratezza:{0} - {1}</str>
-		<str id="game.combo">Combo:{0}</str>
-
-		<str id="game.rating.[N/A]">[N/A]</str>
-		<str id="game.rating.F">F</str>
-		<str id="game.rating.E">E</str>
-		<str id="game.rating.D">D</str>
-		<str id="game.rating.C">C</str>
-		<str id="game.rating.B">B</str>
-		<str id="game.rating.A">A</str>
-		<str id="game.rating.S">S</str>
-		<str id="game.rating.S++">S++</str>
 	</group>
 
 	<group name="StoryMenu">
@@ -72,8 +61,8 @@
 	</group>
 
 	<group name="MainMenu">
-		<str id="mainMenu.commit">Commit: {0} ({1})</str>
-		<str id="mainMenu.openMods">[{0}] Apri Menù delle Mod</str>
+		<str id="mainMenu.openMods">[{0}] Apri Menù delle Mods</str>
+		<str id="mainMenu.devWarning">Devi abilitare la MODALITÀ SVILUPPATORE nelle impostazioni "Varie"!</str>
 	</group>
 
 	<group name="Updater">
@@ -87,13 +76,12 @@
 			<str id="updateScreen.part-1">Creazione della cartella di installazione e pulizia dei vecchi file di aggiornamento...</str>
 
 			<str id="updateScreen.general-2">Download delle risorse di aggiornamento...</str>
-			<str id="updateScreen.part-2">Download dei files {0}</str>
+			<str id="updateScreen.part-2">Download delle Risorse...</str>
 
-			<str id="updateScreen.general-3">Download del nuovo file eseguibile dell'Engine...</str>
-			<str id="updateScreen.part-3">Download {0}</str>
+			<str id="updateScreen.general-3">Estraendo le Risorse dell'Aggiornamento...</str>
+			<str id="updateScreen.part-3">Spostandole nel luogo di installazione</str>
 
-			<str id="updateScreen.general-4">Installazione di nuovi file...</str>
-			<str id="updateScreen.part-4">Installando {0}</str>
+			<str id="updateScreen.general-4">Tocchi Finali</str>
 		</group>
 	</group>
 

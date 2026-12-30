@@ -61,12 +61,7 @@
 
 	<group name="MainMenu">
 		<str id="mainMenu.openMods">[{0}] Abrir menú de Mods</str>
-	</group>
-
-	<group name="BetaWarning">
-		<str id="betaWarning.title">ADVERTENCIA</str>
-		<str id="betaWarning.desc">Este Engine todavía está en estado *{0}*. Esto significa que *la mayoría de las funciones no funcionan correctamente* o *no están terminadas*. Si encuentras cualquier error, por favor repórtalo al GitHub de Codename Engine.</str>
-		<str id="betaWarning.proceed">Presiona {0} para continuar</str>
+		<str id="mainMenu.devWarning">¡Debes activar el MODO DESARROLLADOR en las "Otras" opciones!</str>
 	</group>
 
 	<group name="Updater">

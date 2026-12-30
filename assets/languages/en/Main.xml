@@ -74,6 +74,7 @@
 	<group name="MainMenu">
 		<str id="mainMenu.commit">Commit: {0} ({1})</str>
 		<str id="mainMenu.openMods">[{0}] Open Mods menu</str>
+		<str id="mainMenu.devWarning">You have to enable DEVELOPER MODE in the miscellaneous settings!</str>
 	</group>
 
 	<group name="Updater">

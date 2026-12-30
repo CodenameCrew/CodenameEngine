@@ -4,7 +4,6 @@
 		<str id="autosavingIn">Salvataggio automatico in {0} secondi{1}</str>
 		<str id="autosavingCanceledSuffix">(Annullato)!</str>
 
-		<str id="ok">Ok</str>
 		<str id="cancel">Annulla</str>
 		<str id="save">Salva</str>
 		<str id="saveClose">Salva e Chiudi</str>
@@ -17,7 +16,6 @@
 		<str id="symbol">Simbolo</str>
 		<str id="animation">Animazione</str>
 		<str id="atlas">Atlas delle texture</str>
-		<str id="spritemap">Spritemap</str>
 
 		<str id="directory">Percorso ({0}/)</str>
 		<str id="found">{0} {1} Trovato</str>
@@ -37,13 +35,12 @@
 		<str id="character.name">Editor Personaggio</str>
 		<str id="stage.name">Editor Stage</str>
 		<str id="uiDebug.name">Schermata di UI Debug</str>
-		<str id="wiki.name">Wiki</str>
 		<str id="debugOptions.name">Opzioni Debug</str>
 	</group>
 
 	<group name="ChartEditor">
 		<group name="CharterSelection" prefix="charterSelection.">
-			<str id="desc">Seleziona una Canzone da cui modificare i Chart."</str>
+			<str id="desc">Seleziona una Canzone da cui modificare i Chart.</str>
 			<str id="acceptFolder">Premi CONFERMA per modificare questa cartella.</str>
 			<str id="desc-folder">Seleziona una canzone di cui modificare i chart dentro {0}</str>
 			<str id="acceptSong">Premi CONFERMA per selezionare una Difficoltà da modificare.</str>
@@ -66,13 +63,12 @@
 			<str id="scrollSpeed">Velocità Scorrimento</str>
 
 			<str id="strumLineList">Strumlines $*E' necessaria almeno 1 strumline$</str>
-			<str id="strumLine.format">Strumline - #{0}</str>
 
 			<group name="Warnings" prefix="warnings.">
 				<str id="song-exists-title">Errore nella creazione della Canzone!</str>
-				<str id="song-exists-body">La Canzone che stai cercando di a creare esiste già, se desideri sovrascriverla elimina la Canzone esistente!</str>
+				<str id="song-exists-body">La Canzone che stai cercando di creare esiste già, se desideri sovrascriverla elimina la Canzone esistente!</str>
 				<str id="chart-exists-title">Errore nella creazione del Chart!</str>
-				<str id="chart-exists-body">Il Chart che stai cercando di a creare esiste già, se desideri sovrascriverlo elimina il Chart esistente!</str>
+				<str id="chart-exists-body">Il Chart che stai cercando di creare esiste già, se desideri sovrascriverlo elimina il Chart esistente!</str>
 			</group>
 		</group>
 
@@ -87,7 +83,6 @@
 			<str id="step">Movimento: {0}</str>
 			<str id="beat">Battuta: {0}</str>
 			<str id="measure">Misura: {0}</str>
-			<str id="bpm">BPM: {0}</str>
 			<str id="timeSignature">Indicazione di Tempo: {0}/{1}</str>
 		</group>
 
@@ -97,7 +92,6 @@
 
 			<str id="noEvent">Nessun Evento</str>
 
-			<str id="strumLine.format">Strumline #{0} ({1})</str>
 		</group>
 
 		<group name="CharterEventTypeSelection" prefix="charterEventTypeSelection.">
@@ -108,9 +102,8 @@
 			<str id="title">Modifica Metadata</str>
 
 			<str id="songData">Informazioni Canzone</str>
-			<str id="songName">Nome Canzone:</str>
+			<str id="songName">Nome Canzone</str>
 			<str id="variation">Variazione della Canzone</str>
-			<str id="bpm">BPM</str>
 			<str id="timeSignature">Indicazione di Tempo</str>
 			<str id="menusData">Informazioni dei Menu' (Freeplay/Storia)</str>
 			<str id="displayName">Nome mostrato</str>
@@ -119,7 +112,6 @@
 			<str id="color">Colore</str>
 			<str id="difficulties">Difficoltà</str>
 			<str id="customValues">Valori Personalizzati (Avanzato)</str>
-			<str id="volume">Volume</str>
 			<str id="needsVoices">Bisogno Voci</str>
 
 			<str id="opponentMode">Modalità Avvers</str>
@@ -151,14 +143,12 @@
 
 			<str id="importFrom">Importa da...</str>
 			<str id="importSource">Importa Fonte:</str>
-			<str id="legacyOrPsych">Psych/Legacy FNF</str>
-			<str id="vslice">V-Slice</str>
-			<str id="vsliceProject">File proggetto V-Slice (.fnfc)</str>
+			<str id="vsliceProject">File progetto V-Slice (.fnfc)</str>
 			<str id="importChartFormat">Format del Chart</str>
 			<str id="importAudios">Aggiungi Audio</str>
-			<str id="songFileName">Nome del File della Canzone $*Necessario*$</str>
-			<str id="songDataFile">File del Chart/Data $*Necessario*$</str>
-			<str id="songMetaFile">File Meta $*Necessario*$</str>
+			<str id="songFileName">Nome del File della Canzone $* Necessario$</str>
+			<str id="songDataFile">File del Chart/Data $* Necessario$</str>
+			<str id="songMetaFile">File Meta $* Necessario*$</str>
 
 			<str id="back">Indietro</str>
 			<str id="next">Avanti</str>
@@ -182,7 +172,6 @@
 		<group name="ChartEditor" prefix="charter.">
 			<!-- Charter.hx -->
 			<group name="TopBar">
-				<str id="topBar.file">File</str>
 				<group name="FileMenu" prefix="file.">
 					<str id="new">Nuovo</str>
 					<str id="save">Salva</str>
@@ -209,12 +198,11 @@
 					<str id="deletestacked">Elimina Note Impilate</str>
 				</group>
 
-				<str id="topBar.chart">Chart</str>
 				<group name="ChartMenu" prefix="chart.">
 					<str id="playtest">Prova il chart</str>
-					<str id="playtestHere">Prova il chart quà</str>
+					<str id="playtestHere">Prova il chart qua</str>
 					<str id="playtestOpponent">Prova il chart come avversario</str>
-					<str id="playtestOpponentHere">Prova il chart come avversario quà</str>
+					<str id="playtestOpponentHere">Prova il chart come avversario qua</str>
 					<str id="enableScripts">Abilita gli script durante il playtest</str>
 					<str id="editChartData">Modifica informazioni Chart</str>
 					<str id="editMetadata">Modifica informazioni Metadata</str>
@@ -227,7 +215,7 @@
 					<str id="resetZoom">Ripristina Zoom</str>
 					<str id="showSectionsSeparator">Mostra Separatore delle Sezioni</str>
 					<str id="showBeatsSeparator">Mostra Separatore delle Battute</str>
-					<str id="showCameraHighlights">Mostra Punti Salienti della Telecamera</str><!--Si potrebbe tradurre come evidenziazione, ma suona brutto - Nile-->
+					<str id="showCameraHighlights">Mostra Punti Salienti della Telecamera</str> <!--Si potrebbe tradurre come evidenziazione, ma suona brutto - Nile-->
 					<str id="rainbowWaveforms">Waveform Arcobaleno</str>
                     <str id="lowDetailWaveforms">Waveform a Dettagli Ridotti</str> <!--Letteralmente sarebbe "Forme d'onda", ma ha più senso tenere "Waveforms" - Nile-->
 					<str id="scrollLeft">Scorri a sinistra</str>
@@ -259,11 +247,12 @@
 					<str id="bookmarkList">Lista Segnalibri</str>
 				</group>
 
-				<str id="topBar.note">Note</str>
 				<group name="NoteMenu" prefix="note.">
 					<str id="addSustainLength">Estendi nota</str>
 					<str id="subtractSustainLength">Accorcia nota</str>
 					<str id="selectAll">Seleziona tutto</str>
+					<str id="selectAllSustain">Seleziona tutte le Note Scia</str>
+					<str id="selectAllNonSustain">Seleziona tutte le NON Note Scia</str>
 					<str id="selectMeasure">Seleziona misura</str>
 					<str id="selectStrumline">Seleziona Strumline</str>
 					<str id="noteTypesList">Lista dei Tipi di Note</str>
@@ -278,7 +267,6 @@
 					<str id="snap">{0}x Suddivisioni Griglia</str>
 				</group>
 
-				<str id="topBar.playback">Playback</str>
 				<group name="PlaybackMenu" prefix="playback.">
 					<str id="play">Inizia/Pausa</str>
 					<str id="snap">Allinea il tempo alla Griglia</str>
@@ -324,14 +312,13 @@
 				<str id="edit">Modifica</str>
 				<str id="delete">Elimina</str>
 
-				<str id="noWaveform">No Waveform</str>
 			</group>
 
 			<str id="createNew">Crea Nuovo</str>
 			<str id="lock-unlock">Blocca/Sblocca</str>
 
 			<str id="info.localEvents">Eventi Locali\n(Solo in questa Difficoltà)</str>
-			<str id="info.globalEvents">Eventi Global\n(Tutte le Difficoltà)</str>
+			<str id="info.globalEvents">Eventi Globali\n(Tutte le Difficoltà)</str>
 			<str id="eventType-local">Evento Locale</str>
 			<str id="eventType-global">Evento Globale</str>
 
@@ -359,7 +346,7 @@
 		<group name="CharacterInfoScreen" prefix="characterInfoScreen.">
 			<str id="win-title">Modificando Personaggio</str>
 			<str id="title">Modifica Informazioni Personaggio</str>
-			<str id="icon">Icona </str>
+			<str id="icon">Icona</str>
 			<str id="iconColor">Colore Icona</str>
 			<str id="singDuration">Durata del canto</str>
 			<str id="defaultFPS">FPS Predefiniti</str>
@@ -369,7 +356,6 @@
 
         <group name="CharacterEditor" prefix="characterEditor.">
 			<group name="TopBar">
-				<str id="topBar.file">File</str>
 				<group name="FileMenu" prefix="file.">
 					<str id="new">Nuovo</str>
 					<str id="save">Salva</str>
@@ -383,7 +369,7 @@
 					<str id="pasteOffset">Incolla Scostamento</str>
 					<str id="undo">Annulla</str>
 					<str id="redo">Ripristina</str>
-					<str id="editInfo">Modifica informatione</str>
+					<str id="editInfo">Modifica informazione</str>
 					<str id="editSprite">Modifica sprite</str>
 				</group>
 
@@ -423,7 +409,7 @@
 					<str id="playAnim">Prova Animazione</str>
 					<str id="stopAnim">Ferma Animazione</str>
 					<str id="changeAnimUp">Cambia Animazione ↑</str>
-					<str id="changeAnimDown">ChaCambiange Animazione ↓</str>
+					<str id="changeAnimDown">Cambia Animazione ↓</str>
 					<str id="playAnimOnOffset">Prova Animazione sugli Scostamenti?</str>
 				</group>
 
@@ -451,7 +437,6 @@
 					<str id="name">Nome</str>
 					<str id="anim">Animazione</str>
 					<str id="position">Posizioni (X, Y)</str>
-					<str id="fps">FPS</str>
 					<str id="indices">Indici (Fotogrammi)</str>
 					<str id="looping">In Loop?</str>
 					<str id="label">Etichetta</str>
@@ -493,7 +478,6 @@
 
         <group name="AlphabetEditor">
 			<group name="TopBar">
-				<str id="topBar.file">File</str>
 				<group name="FileMenu" prefix="file.">
 					<str id="new">Nuovo</str>
 					<str id="save">Salva</str>
@@ -513,6 +497,7 @@
 					<str id="editGlyph">Modifica Glifo</str>
 					<str id="deleteGlyph">Elimina Glifo</str>
 					<str id="deleteCurGlyph">Elimina Glifo Attuale</str>
+					<str id="editMainData">Modifica Dati Principali</str>
 				</group>
 
 				<str id="topBar.offset">Scostamenti</str>
@@ -534,6 +519,12 @@
 					<str id="zoomOut">Zoom Indietro</str>
 					<str id="resetZoom">Resetta Zoom</str>
 				</group>
+
+				<str id="topBar.tape">Nastro</str>
+				<group name="ViewMenu" prefix="tape.">
+					<str id="moveLeft">Muovi il Nastro verso Sinistra</str>
+					<str id="moveRight">Muovi il Nastro verso Destra</str>
+				</group>
 			</group>
 		</group>
 	</group>
@@ -550,7 +541,6 @@
 
 		<group name="StageEditor" prefix="stageEditor.">
 			<group name="TopBar">
-				<str id="topBar.file">File</str>
 				<group name="FileMenu" prefix="file.">
 					<str id="save">Salva</str>
 					<str id="saveAs">Salva come...</str>
@@ -581,7 +571,6 @@
 					<str id="focusBF">Concentra su BF</str>
 				</group>
 
-				<str id="topBar.editor">Editor</str>
 				<group name="EditorMenu" prefix="editor.">
 					<str id="showCharacters">Mostra Personaggi</str>
 				</group>
@@ -611,7 +600,6 @@
 			<str id="stageName">Nome Palcoscenico</str>
 			<str id="spritePath">Percorso file Sprite\n(E' necessario ricaricare la pagina)</str>
 			<str id="startCamPos">Posizioni iniziali della Telecamera\n(X, Y)</str>
-			<str id="zoom">Zoom</str>
 			<str id="customAttributes">Parametri Personalizzati</str>
 		</group>
 
@@ -633,7 +621,7 @@
 			<str id="scale">Scala {0}</str>
 			<str id="width">Larghezza</str>
 			<str id="height">Altezza</str>
-			<str id="camera">Teleamera {0}</str>
+			<str id="camera">Telecamera {0}</str>
 			<str id="spacing">Spazio (X, Y)</str>
 			<str id="skew">Inclinaz. {0}</str>
 			<str id="alpha">Opacità</str>
@@ -641,7 +629,6 @@
 			<str id="zoomFactor">Fattore Zoom</str>
 			<str id="positionName">Nome Posizione</str>
 			<str id="flipX">Inverti X</str>
-			<str id="antialiasing">Antialiasing</str>
 			<str id="highMemory">Memoria alta</str>
 			<str id="lowMemory">Memoria bassa</str>
 			<str id="attributes">Attributi</str>
@@ -656,7 +643,6 @@
 				<str id="loop">IN LOOP</str>
 			</group>
 
-			<str id="blendMode">Blend Mode</str>
 			<group name="BlendModeDropdown" prefix="blendMode.">
 				<!--
 					90% of these dont show up yet !!     - And I ofc will not translate the comments - Nile
@@ -711,7 +697,6 @@
 
 		<group name="StageSprites" prefix="stageSprites.">
 			<str id="win-title">Sprite del palcoscenico</str>
-			<str id="sprite">Sprite</str>
 			<str id="box">Casella</str>
 			<str id="character">Personaggio</str>
 			<str id="warnings.not-implemented">La creazione di una casella non è ancora stata implementata!</str>
@@ -730,7 +715,7 @@
 	<!-- PlayTesting allows color in the description by doing *hello* -->
 	<!-- SaveWarning doesn't allow color in the description -->
 	<group name="PlayTesting" prefix="playtesting.">
-		<str id="chartPlaytesting" notrim="true">(Testando il chart)</str>
+		<str id="chartPlaytesting" notrim="true"> (Testando il Chart)</str>
 		<str id="exitGame">Esci dalla partita</str>
 		<str id="exitToMenu">Esci nel menù</str>
 		<str id="saveAndExitGame">Salva ed Esci dalla partita</str>
@@ -743,7 +728,7 @@
 
 	<group name="SaveWarning" prefix="saveWarning.">
 		<str id="warningTitle">Modifiche non salvate!</str>
-		<str id="warningDesc">Le tue modifiche andranno *perse* se non le salvi. (Non potrai più recuperarle)\n\n\nDesideri annullare?</str>
+		<str id="warningDesc">Le tue modifiche andranno perse se non le salvi. (Non potrai più recuperarle)\n\n\nDesideri annullare?</str>
 
 		<str id="exitGame">Esci dalla partita</str>
 		<str id="exitToMenu">Esci nel menù</str>
@@ -754,7 +739,7 @@
 
 	<group name="ModConfigWarning" prefix="modConfigWarning.">
 		<str id="warningTitle">Manca la configurazione della cartella della mod!</str>
-		<str id="warningDesc">Alla tua mod manca un file di configurazione della mod!\n\nDesideri generarne uno in automatico?\n\n(PS: Se questa non è la tua mod disabilità la Modalità Sviluppatore per evitare che ricompaia questo popup)</str>
+		<str id="warningDesc">Alla tua mod manca un file di configurazione della mod!\n\nDesideri generarne uno in automatico?\n\n(PS: Se questa non è la tua mod, disabilita la Modalità Sviluppatore per evitare che ricompaia questo popup.)</str>
 
 		<str id="createdTitle">Configurazione Mod Creata!</str>
 		<str id="createdDesc">Il tuo file di configurazione della mod è stato creato in {0}!</str>
@@ -762,6 +747,6 @@
 
 	<group name="ModAPIWarning" prefix="modApiWarning.">
 		<str id="warningTitle">Versione dell'API Obsoleta! (v{0} &lt; v{1})</str>
-		<str id="warningDesc">La tua configurazione della mod gira su una versione obsoleta dell'API! Questo causerà problemi di compatibilità e di codice\n\nTi onsigliamo di apportare modifiche alla mod e al suo file di configurazione per adattarli alla nuova versione.\n\nIntanto, il gioco proverà a fare il possibile per rendere la mod compatibile, ma dovresti comunque aggiornare la tua mod.\n\n(PS: Se questa non è la tua mod, per favore disabilita la Modalità Sviluppatore e avvisa i creatori della mod se necessario.)</str>
+		<str id="warningDesc">La tua configurazione della mod gira su una versione obsoleta dell'API! Questo causerà problemi di compatibilità e di codice!\n\nÈ consigliato di apportare modifiche alla mod e al suo file di configurazione per adattarli alla nuova versione.\n\nIntanto, il gioco proverà a fare il possibile per rendere la mod compatibile, ma dovresti comunque aggiornare la tua mod.\n\n(PS: Se questa non è la tua mod, per favore disabilita la Modalità Sviluppatore e avvisa i creatori della mod se necessario.)</str>
 	</group>
 </language>

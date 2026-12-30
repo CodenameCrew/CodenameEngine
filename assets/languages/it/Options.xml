@@ -11,7 +11,7 @@
 		<str id="optionsTree.controls-desc">Modifica i comandi per Giocatore 1 e Giocatore 2!</str>
 
 		<str id="optionsTree.gameplay-name">Giocabilità</str>
-		<str id="optionsTree.gameplay-desc">Modifica opzioni di giocabilità come Downscroll, Velocità di scorrimento, Volgarità...</str>
+		<str id="optionsTree.gameplay-desc">Modifica opzioni di giocabilità come Downscroll, Scostamento della Canzone, Volgarità...</str>
 		<str id="optionsTree.gameplay.advanced-desc">Cambia opzioni più avanzate come Streaming Audio...</str>
 
 		<str id="optionsTree.appearance-name">Grafica</str>
@@ -36,7 +36,6 @@
 
 		<str id="category.notes">Note</str>
 
-		<str id="category.ui">UI</str>
 		<group name="ui" prefix="ui.">
 			<str id="accept">Conferma</str>
 			<str id="back">Indietro</str>
@@ -45,13 +44,12 @@
 			<str id="changeMode">Cambia Modalità</str>
 		</group>
 
-		<str id="category.engine">Engine</str>
 		<group name="engine" prefix="engine.">
 			<str id="switchMod">Cambia Mod</str>
 			<str id="fpsCounter">Contatore FPS</str>
+			<str id="fullscreen">Schermo Intero</str>
 		</group>
 
-		<str id="category.volume">Volume</str>
 		<str id="volume.up">Su</str>
 		<str id="volume.down">Giù</str>
 		<str id="volume.mute">Muto</str>
@@ -73,8 +71,7 @@
 		<str id="framePacer-followDisplay">Schermo</str>
 		<str id="framePacer-unlimited">Illimitato</str>
 
-		<str id="framerate-name">Framerate</str>
-		<str id="framerate-desc">Abbastanza autoesplicativo, no?.</str>
+		<str id="framerate-desc">Abbastanza ovvio, no?</str>
 
 		<str id="fpsCounter-name">Contatore FPS</str>
 		<str id="fpsCounter-desc">Se attivato, mostra il Framerate e il Contatore della Memoria in alto a sinistra.</str>
@@ -91,7 +88,6 @@
 		<str id="week6PixelPerfect-name">Effetto Pixel Perfetti</str>
 		<str id="week6PixelPerfect-desc">Se attivato, la Week 6 o altri palcoscenici pixel avranno ogni pixel allineato con i pixel sullo schermo.</str>
 
-		<str id="discordRPC-name">Discord RPC</str>
 		<str id="discordRPC-desc">Se disattivato, Codename Engine e le sue mod non saranno mostrate nel widget "Sta giocando".</str>
 
 		<group name="AppearanceOptionsAdvanced" prefix="Advanced.">
@@ -101,7 +97,6 @@
 			<str id="quality-high">ALTA</str>
 			<str id="quality-custom">PERSONALIZZATA</str>
 
-			<str id="antialiasing-name">Antialiasing</str>
 			<str id="antialiasing-desc">Se disattivato, disabiliterà l'antialiasing su ogni sprite. Può aumentare le prestazioni, al costo di sprite più pixelate e accentuate.</str>
 
 			<str id="lowMemoryMode-name">Memoria bassa</str>
@@ -119,7 +114,7 @@
 			<str id="fpsCounterConductor-desc">Se abilitato, mostrerà informazioni sul conductor nel menù di debug del Contatore degli FPS.</str>
 
 			<str id="fpsCounterFlixel-name">Mostra Info su Flixel</str>
-			<str id="fpsCounterFlixel-desc">Se abilitato, mostreerà informazioni relative a Flixel nel menù di debug del Contatore degli FPS.</str>
+			<str id="fpsCounterFlixel-desc">Se abilitato, mostrerà informazioni relative a Flixel nel menù di debug del Contatore degli FPS.</str>
 
 			<str id="fpsCounterSystem-name">Mostra Info sul Sistema</str>
 			<str id="fpsCounterSystem-desc">Se abilitato, mostrerà informazioni relative al tuo sistema operativo nel menù di debug del Contatore degli FPS.</str>
@@ -132,10 +127,8 @@
 		</group>
 	</group>
 	<group name="GameplayOptions" prefix="GameplayOptions.">
-		<str id="downscroll-name">Downscroll</str>
 		<str id="downscroll-desc">Se attivato, le note andranno dall'alto al basso invece che dal basso all'alto, come se stessero cadendo.</str>
 
-		<str id="ghostTapping-name">Ghost Tapping</str>
 		<str id="ghostTapping-desc">Se disattivato, cliccare una strum in assenza di una nota risulterà in un miss.</str>
 
 		<str id="centeredFields-name">Strumline Centrate</str>
@@ -148,7 +141,7 @@
 		<str id="camZoomOnBeat-desc">Se disattivato, fermerà la telecamera dallo zoommare ogni 4 battiti.</str>
 
 		<str id="autoPause-name">Pausa automatica</str>
-		<str id="autoPause-desc">Se disattivato, cambiare finestra metterà in pausa il gioco.</str>
+		<str id="autoPause-desc">Se attivato, cambiare finestra metterà in pausa il gioco.</str>
 
 		<str id="volumeMusic-name">Volume Musica</str>
 		<str id="volumeMusic-desc">Cambia solo il volume della musica invece che tutto.</str>
@@ -161,7 +154,6 @@
 
 		<group name="GameplayOptionsAdvanced" prefix="Advanced.">
 			<str id="windowSize-name">Dimensioni Finestra</str>
-			<str id="windowSize-desc">...</str>
 
 			<str id="streamedMusic-name">Streaming Musica</str>
 			<str id="streamedMusic-desc">Se attivato, solo la musica avrà l'audio in streaming, liberando inoltre MOLTA memoria, ma con lo svantaggio di un uso maggiore della CPU se vengono trasmessi in streaming più audio contemporaneamente (SPERIMENTALE). Disattivarlo consumerà molta memoria, soprattutto su canzoni più lunghe. Se non sei sicuro, lascia questa opzione attivata.</str>
@@ -191,7 +183,7 @@
 		<str id="checkForUpdates-check">Controllo...</str>
 		<str id="checkForUpdates-noUpdateFound">Nessun aggiornamento disponibile</str>
 
-		<str id="devMode-name">Modal. Sviluppatore</str>
+		<str id="devMode-name">Modalità Sviluppatore</str>
 		<str id="devMode-desc">Se attivato, sarai in grado di accedere a risorse degli sviluppatori come determinati comandi, editors, opzioni per sviluppatori, ricariche di stati, console e altro.</str>
 
 		<str id="allowConfigWarning-name">Mostra Avvertimenti Modpack</str>
@@ -217,7 +209,6 @@
 		<str id="bypassEditorsResize-name">Bypassa l'Editor Resize</str>
 		<str id="bypassEditorsResize-desc">Disabilita la risoluzione minima per il ridimensionamento degli editor (è necessario che "Ridimensionamento Editor" sia abilitato).</str>
 
-		<str id="editorSFX-name">Editor SFXs</str>
 		<str id="editorSFX-desc">Se attivato, abiliterà suoni ad effetto quando si lavora su editors (esempio: suoneranno quando clicchi checkboxes...)</str>
 
 		<str id="charterSwapEventSides-name">Scambio di Pos. Eventi</str>
