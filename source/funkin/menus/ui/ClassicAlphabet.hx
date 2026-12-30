@@ -13,6 +13,7 @@ using StringTools;
 /**
  * Loosely based on FlxTypeText lolol
  */
+@:deprecated('This class is deprecated and marked for removal in the future. Use `funkin.menus.ui.Alphabet` instead')
 class ClassicAlphabet extends FlxSpriteGroup
 {
 	public var delay:Float = 0.05;
@@ -82,6 +83,8 @@ class ClassicAlphabet extends FlxSpriteGroup
 	public function new(x:Float, y:Float, text:String = "", ?bold:Bool = false, typed:Bool = false)
 	{
 		super(x, y);
+
+		Logs.warn('"ClassicAlphabet" and "data/alphabet.xml" are deprecated and will be removed in the future. Use "funkin.menus.ui.Alphabet" and refer to "data/alphabet/" instead');
 
 		_finalText = this.text = text;
 		isBold = bold;
