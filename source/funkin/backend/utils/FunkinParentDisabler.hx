@@ -28,10 +28,12 @@ class FunkinParentDisabler extends FlxBasic {
 		__restoreUponDestroy = restoreUponDestroy;
 		__excludeList = excludeList;
 
+		final excludeListValid:Bool = __excludeList != null && __excludeList.length != 0;
+
 		@:privateAccess {
 			// tweens
 			__tweens = FlxTween.globalManager._tweens.copy();
-			if (__excludeList != null && __excludeList.length != 0) {
+			if (excludeListValid) {
 				__tweens.filter(t -> !__excludeList.contains(t));
 				FlxTween.globalManager._tweens = [for (t in __excludeList) if (t is FlxTween) cast t];
 			}
@@ -39,18 +41,18 @@ class FunkinParentDisabler extends FlxBasic {
 
 			// timers
 			__timers = FlxTimer.globalManager._timers.copy();
-			if (__excludeList != null && __excludeList.length != 0) {
+			if (excludeListValid) {
 				__timers.filter(t -> !__excludeList.contains(t));
 				FlxTimer.globalManager._timers = [for (t in __excludeList) if (t is FlxTimer) cast t];
 			}
 			else FlxTimer.globalManager._timers.resize(0);
 
 			// cameras
-			__cameras = [for (c in FlxG.cameras.list) if (!c.paused && (__excludeList == null || __excludeList.length == 0 || !__excludeList.contains(c))) c];
+			__cameras = [for (c in FlxG.cameras.list) if (!c.paused && (!excludeListValid || !__excludeList.contains(c))) c];
 			for (c in __cameras) c.paused = true;
 
 			// sounds
-			__sounds = [for (s in FlxG.sound.list) if (s.playing && !s.persist && (__excludeList == null || __excludeList.length == 0 || !__excludeList.contains(s))) s];
+			__sounds = [for (s in FlxG.sound.list) if (s.playing && !s.persist && (!excludeListValid || !__excludeList.contains(s))) s];
 			for (s in __sounds) s.pause();
 		}
 	}
