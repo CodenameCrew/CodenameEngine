@@ -2,7 +2,7 @@ package funkin.options.type;
 
 import flixel.graphics.FlxGraphic;
 import flixel.util.FlxColor;
-import funkin.backend.shaders.CustomShader;
+import funkin.backend.shaders.FunkinShader;
 import funkin.backend.system.github.GitHub;
 import openfl.display.BitmapData;
 import funkin.backend.system.github.GitHubContributor.CreditsGitHubContributor;
@@ -16,7 +16,7 @@ class GithubIconOption extends TextOption
 	public function set_usePortrait(value:Bool)
 	{
 		if (icon == null) return usePortrait = false;
-		icon.shader = (value ? new CustomShader('engine/circleProfilePicture') : null);
+		icon.shader = (value ? FunkinShader.fromFile('engine/circleProfilePicture') : null);
 		return usePortrait = value;
 	}
 

@@ -217,12 +217,11 @@ class HScript extends Script {
 		interp.execute(parser.mk(EBlock([]), 0, 0));
 		if (expr != null) {
 			interp.execute(expr);
+			#if GLOBAL_SCRIPT
+			funkin.backend.scripting.GlobalScript.call("onScriptSetup", [this, "hscript"]);
+			#end
 			call("new", []);
 		}
-
-		#if GLOBAL_SCRIPT
-		funkin.backend.scripting.GlobalScript.call("onScriptSetup", [this, "hscript"]);
-		#end
 	}
 
 	public override function reload() {

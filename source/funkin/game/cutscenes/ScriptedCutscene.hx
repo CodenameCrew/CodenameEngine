@@ -34,7 +34,7 @@ class ScriptedCutscene extends Cutscene {
 	}
 
 	public function onErrorScriptLoading() {
-		Logs.trace('Could not find script for scripted cutscene at "${scriptPath}"', ERROR, RED);
+		Logs.error('Could not find script for scripted cutscene at "${scriptPath}"');
 		close();
 	}
 

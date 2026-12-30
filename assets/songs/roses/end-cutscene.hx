@@ -27,7 +27,7 @@ function create() {
 				if(red.alpha < 1) swagTimer.reset();
 				else {
 					if (Options.gameplayShaders) {
-						aberration = new CustomShader('chromaticAberration');
+						aberration = FunkinShader.fromFile('chromaticAberration');
 						camGame.addShader(aberration);
 						change = true;
 					}
@@ -54,7 +54,7 @@ function postUpdate(elapsed) {
 }
 
 var change:Bool = false;
-var aberration:CustomShader = null;
+var aberration:FunkinShader = null;
 function update(elapsed:Float) {
 	if(change && intens < (Options.week6PixelPerfect ? 0.005 : 0.005)) setGeneralIntensity(intens + 0.00001);
 }

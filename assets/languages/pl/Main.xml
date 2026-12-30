@@ -71,6 +71,7 @@
 	<group name="MainMenu">
 		<str id="mainMenu.commit">Udział: {0} ({1})</str>
 		<str id="mainMenu.openMods">[{0}] Otwórz menu modów</str>
+		<str id="mainMenu.devWarning">Musisz włączyć TRYB DEWELOPERA w opcjach "różnorodnych"!</str>
 	</group>
 
 	<group name="Updater">
@@ -96,7 +97,7 @@
 
 	<group name="Difficulties">
 		<str id="diff.easy">Łatwy</str>
-		<str id="diff.normal">Normalny</str>
+		<str id="diff.normal">Średni</str>
 		<str id="diff.hard">Trudny</str>
 		<str id="diff.erect">Erekcja</str>
 		<str id="diff.nightmare">Koszmarny</str>

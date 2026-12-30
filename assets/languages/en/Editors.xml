@@ -264,6 +264,8 @@
 					<str id="addSustainLength">Add sustain length</str>
 					<str id="subtractSustainLength">Subtract sustain length</str>
 					<str id="selectAll">Select all</str>
+					<str id="selectAllSustain">Select all Sustain Notes</str>
+					<str id="selectAllNonSustain">Select all Non-sustain Notes</str>
 					<str id="selectMeasure">Select measure</str>
 					<str id="selectStrumline">Select Strumline</str>
 					<str id="noteTypesList">Note Types List</str>
@@ -513,6 +515,7 @@
 					<str id="editGlyph">Edit Glyph</str>
 					<str id="deleteGlyph">Delete Glyph</str>
 					<str id="deleteCurGlyph">Delete Current Glyph</str>
+					<str id="editMainData">Edit Main Data</str>
 				</group>
 
 				<str id="topBar.offset">Offsets</str>
@@ -533,6 +536,12 @@
 					<str id="zoomIn">Zoom in</str>
 					<str id="zoomOut">Zoom out</str>
 					<str id="resetZoom">Reset Zoom</str>
+				</group>
+
+				<str id="topBar.tape">Tape</str>
+				<group name="ViewMenu" prefix="tape.">
+					<str id="moveLeft">Move Tape Left</str>
+					<str id="moveRight">Move Tape Right</str>
 				</group>
 			</group>
 		</group>
@@ -658,11 +667,6 @@
 
 			<str id="blendMode">Blend Mode</str>
 			<group name="BlendModeDropdown" prefix="blendMode.">
-				<!--
-					90% of these dont show up yet !!
-					but just future proofing so we don't
-					have to add them later
-				-->
 				<str id="none">NONE</str>
 				<str id="add">ADD</str>
 				<str id="alpha">ALPHA</str>

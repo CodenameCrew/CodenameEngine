@@ -9,12 +9,12 @@
 			return MARGIN + (200 + XOFFSET) * c;
 		}
 
-		if(sprite.animateAtlas == null) {
-			previewSprite =  new FunkinSprite(MARGIN, self.winHeight - (100 + MARGIN));
-			previewSprite.frame = sprite.frame;
+		previewSprite = FunkinSprite.copyFrom(sprite);
+		previewSprite.setPosition(MARGIN, self.winHeight - (100 + MARGIN));
+		previewSprite.active = false;
+		previewSprite.scale.set(sprite.scale.x, sprite.scale.y);
 
-			self.add(previewSprite);
-		}
+		self.add(previewSprite);
 
 		function animTypeToString(animType:AnimType) { 
 			return ["none", "beat", "loop"][animType]; 
@@ -30,7 +30,7 @@
 
 		<textbox name="nameTextBox" label="${translate('nameID')}" value="button.getName()"   x="col(0)" y="curY" width="200" height="32" />
 		<textbox name="spriteTextBox" value="getEx('imageFile')" x="last.x + last.bWidth + XOFFSET" y="curY" width="200" height="32" />
-		<stepper name="alphaStepper" label="Alpha" value="sprite.alpha" x="last.x + last.bWidth + XOFFSET" y="curY" precision="2" step="0.01" width="100" />
+		<stepper name="alphaStepper" label="${translate('alpha')}" value="sprite.alpha" x="last.x + last.bWidth + XOFFSET" y="curY" precision="2" step="0.01" width="100" />
 		<dropdown name="blendMode" label="${translate('blendMode')}" value="sprite.blend" x="last.x + last.bWidth + XOFFSET - 20" y="curY" width="150" height="32">
 			<item label="${translate('blendMode.none')}" value="null" />
 			<item label="${translate('blendMode.add')}" value="'add'" />
@@ -188,7 +188,9 @@
 			previewSprite.angle = angleStepper.value;
 			previewSprite.alpha = alphaStepper.value;
 			previewSprite.antialiasing = antialiasingCheckbox.checked;
-			previewSprite.setGraphicSize(85 * scaleXStepper.value * ratio, 85 * scaleYStepper.value);
+			CoolUtil.setUnstretchedGraphicSize(previewSprite, 85, 85);
+			previewSprite.scale.x *= scaleXStepper.value;
+			previewSprite.scale.y *= scaleYStepper.value;
 			previewSprite.updateHitbox();
 		}
 		

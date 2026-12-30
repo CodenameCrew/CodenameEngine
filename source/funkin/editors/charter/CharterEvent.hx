@@ -61,7 +61,6 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 		colorTransform.setMultipliers(color.redFloat, color.greenFloat, color.blueFloat, alpha);
 		colorTransform.setOffsets(0, 0, 0, 0);
 		selectedColorTransform(colorTransform);
-		useColorTransform = true;
 
 		for (sprite in icons) @:privateAccess {
 			sprite.colorTransform.__identity();
@@ -159,7 +158,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 		var graphic:FlxGraphicAsset = try {
 			isBase64 ? BitmapData.fromBase64(path, 'UTF8') : path;
 		} catch(e:Dynamic) {
-			Logs.trace('Failed to load event icon: ${e.toString()}', ERROR);
+			Logs.error('Failed to load event icon: ${e.toString()}');
 			isBase64 = false;
 			defaultPath;
 		}
@@ -184,7 +183,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 		var componentPath = Paths.image("editors/charter/event-icons/components/" + type);
 		if (Assets.exists(componentPath)) return new FlxSprite(x, y, componentPath);
 
-		Logs.trace('Could not find component $type', WARNING);
+		Logs.warn('Could not find component $type');
 		return null;
 	}
 

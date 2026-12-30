@@ -499,12 +499,12 @@ class Charter extends UIState {
 		};
 		uiGroup.add(scrollBar);
 
-		songPosInfo = new UIText(FlxG.width - 30 - 400, scrollBar.y + 10, 400, "00:00 / 00:00\nBeat: 0\nStep: 0\nMeasure: 0\nBPM: 0\nTime Signature: 4/4");
+		songPosInfo = new UIText(FlxG.width - 430, scrollBar.y + 10, 400, "00:00 / 00:00\nBeat: 0\nStep: 0\nMeasure: 0\nBPM: 0\nTime Signature: 4/4");
 		songPosInfo.alignment = RIGHT;
 		songPosInfo.fieldHeight = 115; // ?????
 		uiGroup.add(songPosInfo);
 
-		playBackSlider = new UISlider(FlxG.width - 160 - 26 - 20, (23/2) - (12/2), 160, 1, [{start: 0.25, end: 1, size: 0.5}, {start: 1, end: 2, size: 0.5}], true);
+		playBackSlider = new UISlider(FlxG.width - 206, 5, 160, 1, [{start: 0.25, end: 1, size: 0.5}, {start: 1, end: 2, size: 0.5}], true);
 		playBackSlider.onChange = function (v) {
 			FlxG.sound.music.pitch = vocals.pitch = v;
 			for (strumLine in strumLines.members) strumLine.vocals.pitch = v;
@@ -729,7 +729,7 @@ class Charter extends UIState {
 
 		// Just for now until i add event stacking -lunar
 		try {__relinkUndos();}
-		catch (e) {Logs.trace('Failed to relink undos: ${Std.string(e)}', ERROR);}
+		catch (e) {Logs.error('Failed to relink undos: ${Std.string(e)}');}
 
 		__applyPlaytestInfo();
 	}
@@ -1200,7 +1200,7 @@ class Charter extends UIState {
 						undos.addToUndo(CDeleteSelection(deletedNotes.copy()));
 					}
 					else if (noteDeleteAnims.garbageIcon.alpha <= .5) {
-						var mousePos = FlxG.mouse.getScreenPosition(uiCamera);
+						var mousePos = FlxG.mouse.getViewPosition(uiCamera);
 						closeCurrentContextMenu();
 						openContextMenu(topMenu[1].childs, null, mousePos.x, mousePos.y);
 					}
@@ -2393,6 +2393,18 @@ class Charter extends UIState {
 		selection = cast notesGroup.members.copy();
 	}
 
+	function _note_selectallsustain(_) {
+		Charter.selection = [for (note in notesGroup.members)
+			if (note.susLength > 0) note
+		];
+	}
+
+	function _note_selectallnonsustain(_) {
+		Charter.selection = [for (note in notesGroup.members)
+			if (note.susLength == 0) note
+		];
+	}
+
 	function _note_selectmeasure(_) {
 		selection = [for (note in notesGroup.members)
 			if (note.step > Conductor.curMeasure*Conductor.getMeasureLength() && note.step < (Conductor.curMeasure+1)*Conductor.getMeasureLength()) note
@@ -2464,6 +2476,16 @@ class Charter extends UIState {
 				label: translate("note.selectAll"),
 				keybind: [CONTROL, A],
 				onSelect: _note_selectall
+			},
+			{
+				label: translate("note.selectAllSustain"),
+				keybind: [CONTROL, SHIFT, E],
+				onSelect: _note_selectallsustain
+			},
+			{
+				label: translate("note.selectAllNonSustain"),
+				keybind: [CONTROL, SHIFT, Q],
+				onSelect: _note_selectallnonsustain
 			},
 			{
 				label: translate("note.selectMeasure"),

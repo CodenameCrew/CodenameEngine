@@ -15,6 +15,11 @@ class FlixelInfo extends FramerateCategory {
 		@:privateAccess {
 			var c:Int = Lambda.count(FlxG.bitmap._cache);
 			var buf = new StringBuf();
+			#if cpp
+			var bitmapMemUsage:cpp.Float64 = untyped __cpp__("(double)(unsigned long long){0}", FlxG.bitmap.memoryUsage);
+			#else
+			var bitmapMemUsage = (bitmapMemUsage.high >>> 0) * 4294967296.0 + (bitmapMemUsage.low >>> 0);
+			#end
 
 			if((FlxG.state is ModState)) {
 				var state:ModState = cast FlxG.state;
@@ -27,6 +32,7 @@ class FlixelInfo extends FramerateCategory {
 			StringMacro.addLine(buf, '\nBitmaps Count: ${c}');
 			StringMacro.addLine(buf, '\nSounds Count: ${FlxG.sound.list.length}');
 			StringMacro.addLine(buf, '\nFlxG.game Childs Count: ${FlxG.game.numChildren}');
+			StringMacro.addLine(buf, '\nBitmaps Memory: ${#if cpp CoolUtil.getSizeString64 #else CoolUtil.getSizeString #end(bitmapMemUsage)}');
 			if(FlxG.renderBlit) {
 				StringMacro.addLine(buf, '\nBlitting Render: true');
 			}

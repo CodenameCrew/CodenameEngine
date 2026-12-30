@@ -30,9 +30,18 @@ float getAmplitude(float x) {
 	else if (channel < 2.0) return pixel.g * volume;
 	else return pixel.b * volume;
 	#else
-	int i = int(x);
-	int pixelID = i / 3;
-	return texelFetch(waveformTexture, ivec2(mod(pixelID, waveformSize.x), pixelID / waveformSize.x), 0)[i - pixelID * 3] * volume;
+	if (x < 0.0) return 0.0;
+
+	uint width = uint(waveformSize.x);
+
+	uint i = uint(x);
+	uint pixelID = uint(x / 3.0);
+	ivec2 coord = ivec2(int((pixelID % width)), int(pixelID / width));
+	if (coord.x >= int(waveformSize.x) || coord.y >= int(waveformSize.y)) return 0.0;
+
+	int channel = int(x) - int(pixelID) * 3;
+	vec4 pixel = texelFetch(waveformTexture, coord, 0);
+	return (channel == 0 ? pixel.r : (channel == 1 ? pixel.g : pixel.b)) * volume;
 	#endif
 }
 
@@ -51,15 +60,15 @@ float getHighlight(float ampWidth) {
 	return 1.0-(abs(mappedCoord-0.5)*2.0);
 }
 
-void outlineWaveform(vec2 pixel, vec2 offset) {
+vec4 outlineWaveform(vec2 pixel, vec2 offset) {
 	float amplitude = getAmplitude(pixel.y - offset.y);
 	float ampWidth = (1.0-amplitude) * textureRes.x;
 
-	if (!inWaveForm(pixel, ampWidth))
-		gl_FragColor -= outlineColor*mix(0.5, 0.8, amplitude);
+	if (inWaveForm(pixel, ampWidth)) return vec4(0.0);
+	else return outlineColor*mix(0.5, 0.8, amplitude);
 }
 
-void highDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
+vec4 highDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
 	vec3 gradientColor = mix(gradient1, gradient2, openfl_TextureCoordv.x);
 	gradientColor *= pixel.y+pixelOffset>playerPosition ? 0.7 : 1.0;
 	gradientColor = mix(gradientColor, gradientColor * vec3(1.8), map(getHighlight(amplitude), 0.0, 1.0, 0.5, 1.0));
@@ -68,14 +77,13 @@ void highDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
 	if (inWaveForm(pixel, ampWidthHighlight))
 		gradientColor = mix(gradientColor, gradientColor * vec3(1.8), map(getHighlight(ampWidthHighlight), 0.0, 1.0, 0.5, 1.0));
 
-	gl_FragColor = vec4(vec3(gradientColor * mix(0.5, 0.8, amplitude))*openfl_Alphav, openfl_Alphav);
-
-	outlineWaveform(pixel, vec2(0.0, -1.0));
-	outlineWaveform(pixel, vec2(0.0, 1.0));
+	return vec4(vec3(gradientColor * mix(0.5, 0.8, amplitude))*openfl_Alphav, openfl_Alphav)
+		- outlineWaveform(pixel, vec2(0.0, -1.0))
+		- outlineWaveform(pixel, vec2(0.0, 1.0));
 }
 
-void lowDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
-	gl_FragColor = vec4(lowDetailCol * (pixel.y+pixelOffset>playerPosition ? 0.7 : 1.0), 1.0);
+vec4 lowDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
+	return vec4(lowDetailCol * (pixel.y+pixelOffset>playerPosition ? 0.7 : 1.0), 1.0);
 }
 
 void main()
@@ -86,9 +94,10 @@ void main()
 	float amplitude = getAmplitude(pixel.y);
 	float ampWidth = getAmpWidth(amplitude);
 
-	gl_FragColor = vec4(0.0);
-	if (!inWaveForm(pixel, ampWidth)) return;
+	vec4 col;
+	if (!inWaveForm(pixel, ampWidth)) col = vec4(0.0);
+	else if (lowDetail) col = lowDetailWaveform(pixel, amplitude, ampWidth);
+	else col = highDetailWaveform(pixel, amplitude, ampWidth);
 
-	if (lowDetail) lowDetailWaveform(pixel, amplitude, ampWidth);
-	else highDetailWaveform(pixel, amplitude, ampWidth);
+	gl_FragColor = col;
 }

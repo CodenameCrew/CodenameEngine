@@ -5,9 +5,7 @@ import sys.FileSystem;
 final class CommandLineHandler {
 	@:noPrivateAccess
 	private static function __showHelpText():Void {
-		// Just put it all in a string array =)
-
-		final STRINGS:Array<String> = [
+		for (s in [
 			"------------------------ Codename Engine Command Line help ------------------------",
 			"",
 			"-help                					| Show this help",
@@ -20,12 +18,11 @@ final class CommandLineHandler {
 			"-chart [song] [difficulty] [variation] | Go to Charter with that song",
 			"-nocolor             					| Disables colors in the terminal",
 			"-nogpubitmap         					| Forces GPU only bitmaps off",
-			"-nocwdfix            					| Turns off automatic working directory fix"
-		];
-
-		for (s in STRINGS) {
-			Sys.println(s);
-		}
+			"-nocwdfix            					| Turns off automatic working directory fix",
+			#if UPDATE_CHECKING
+			"-no-update-check     					| Turns off the updater"
+			#end
+		]) Sys.println(s);
 	}
 
 	public static function parseCommandLine(cmd:Array<String>) {
@@ -113,6 +110,10 @@ final class CommandLineHandler {
 					Main.forceGPUOnlyBitmapsOff = true;
 				case "-nocwdfix":
 					Main.noCwdFix = true;
+				#if UPDATE_CHECKING
+				case "-no-update-check":
+					funkin.backend.system.updating.UpdateUtil.disabled = true;
+				#end
 				case "-livereload":
 					// do nothing
 				case "-v" | "-verbose" | "--verbose":

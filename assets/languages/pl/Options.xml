@@ -138,16 +138,13 @@
 		<str id="forceCrash-name">Zmuś Zawieszenie</str>
 		<str id="forceCrash-desc">Wybierz by zmusić grę do zawieszenia.</str>
 
-		<str id="betaUpdates-name">Nocne Aktualizacje</str>
-		<str id="betaUpdates-desc">Jeśli włączone, uwzględni nocne budowy gry przy sprawdzaniu aktualizacji.</str>
-
 		<str id="checkForUpdates-name">Sprawdź Aktualizacje</str>
 		<str id="checkForUpdates-desc">Wybierz by sprawdzić czy nie ma nowszej wersji silnika.</str>
 		<str id="checkForUpdates-noUpdateFound">Nie znaleziono aktualizacji.</str>
 
 		<str id="devMode-name">Tryb Dewelopera</str>
 		<str id="devMode-desc">Jeśli włączone, otrzymasz dostęp do funkcji deweloperskich, na przykład niektóre skróty klawiszowe, edytory, konsola, itd.</str>
-		
+
 		<str id="resetSaveData-name">Usuń Zapis Gry</str>
 		<str id="resetSaveData-desc">Wybierz aby usunąć zapis gry. To usunie wszystkie twoje wyniki.</str>
 	</group>

@@ -598,6 +598,8 @@ final class AudioAnalyzer {
 
 	inline function _readData(startIndex:Int, endIndex:Int, callback:ReadCallback) {
 		if (endIndex > data.buffer.data.byteLength) endIndex = data.buffer.data.byteLength;
+		if (startIndex < 0) startIndex = 0;
+
 		var buffer = data.buffer.data.buffer, byteRate = data.bitsPerSample >> 3, c = 0;
 		while (startIndex < endIndex) {
 			callback(getByte(buffer, startIndex, byteRate), c);
@@ -616,20 +618,24 @@ final class AudioAnalyzer {
 		var byteRate = data.bitsPerSample >> 3, i = max - backend.queuedBuffers, buffer:ArrayBuffer, bufferLen:Int, bufferSample:Int, pos:Int, c:Int;
 
 		while (i < max && startSample < endSample) {
-			if (startSample >= (bufferSample = backend.bufferCurs[i])) {
-				if ((pos = (startSample - bufferSample) * _sampleSize) < (bufferLen = backend.bufferLens[i])) {
-					buffer = backend.bufferViews[i].buffer;
-					c = 0;
-					while (startSample < endSample) {
-						callback(getByte(buffer, pos, byteRate), c);
-						if ((pos += byteRate) >= bufferLen) {
-							startSample++;
-							break;
-						}
-						else if (++c == data.channels) {
-							c = 0;
-							startSample++;
-						}
+			bufferSample = backend.bufferCurs[i];
+			if (startSample < bufferSample) {
+				if (bufferSample >= endSample) break;
+				startSample = bufferSample;
+			}
+
+			if ((pos = (startSample - bufferSample) * _sampleSize) < (bufferLen = backend.bufferLens[i])) {
+				buffer = backend.bufferViews[i].buffer;
+				c = 0;
+				while (startSample < endSample) {
+					callback(getByte(buffer, pos, byteRate), c);
+					if ((pos += byteRate) >= bufferLen) {
+						startSample++;
+						break;
+					}
+					else if (++c == data.channels) {
+						c = 0;
+						startSample++;
 					}
 				}
 			}
