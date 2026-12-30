@@ -242,11 +242,9 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		scrollBar.follow(this, bWidth - SCROLLBAR_WIDTH - 2, PADDING);
 
 		#if REGION // clip the scrollbar too :sob:
+		// todo: rewrite this to clip the scrollbar to the box's inner area instead
 		final innerHeight = Math.max(0, bHeight - PADDING * 2);
-		final maxBarWidth = Math.max(0, bWidth - PADDING -2 - (bWidth - SCROLLBAR_WIDTH - 2));
-		final clipWidth = Math.min(SCROLLBAR_WIDTH, maxBarWidth);
-
-		__barClip.set(0, 0, clipWidth, innerHeight);
+		__barClip.set(0, 0, SCROLLBAR_WIDTH, innerHeight);
 		scrollBar.clipRect = __barClip;
 		#end
 
