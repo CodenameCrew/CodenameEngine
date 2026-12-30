@@ -171,6 +171,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	var __grabScroll:Float = 0;
 
 	var __clip:FlxRect = new FlxRect();
+	var __barClip:FlxRect = new FlxRect();
 
 	function __updateScroller(overBar:Bool, hovered:Bool) {
 		inline function __withinView(top:Float,height:Float):Bool {
@@ -239,6 +240,15 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		scrollBar.visible = scrollBar.active = maxScroll > 0;
 		scrollBar.follow(this, bWidth - SCROLLBAR_WIDTH - 2, PADDING);
+
+		#if REGION // clip the scrollbar too :sob:
+		final innerHeight = Math.max(0, bHeight - PADDING * 2);
+		final maxBarWidth = Math.max(0, bWidth - PADDING -2 - (bWidth - SCROLLBAR_WIDTH - 2));
+		final clipWidth = Math.min(SCROLLBAR_WIDTH, maxBarWidth);
+
+		__barClip.set(0, 0, clipWidth, innerHeight);
+		scrollBar.clipRect = __barClip;
+		#end
 
 		scrollBar.size = viewHeight / 1.5;
 		scrollBar.start = __scroll - scrollBar.size / 2;
