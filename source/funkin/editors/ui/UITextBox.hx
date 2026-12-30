@@ -3,6 +3,8 @@ package funkin.editors.ui;
 import flixel.math.FlxPoint;
 import lime.ui.KeyCode;
 import lime.ui.KeyModifier;
+import flixel.math.FlxMath;
+import flixel.math.FlxRect;
 import openfl.desktop.Clipboard;
 import openfl.geom.Rectangle;
 
@@ -13,9 +15,10 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	public var multiline:Bool = false;
 	public var caretSpr:FlxSprite;
 	public var selectionSpr:UISliceSprite;
-
+	public var scrollBar:UIScrollBar;
 	public var onChange:String->Void;
-
+	
+	var __lastPosition = -1;
 	var __selectionSprs:Array<UISliceSprite> = [];
 	var __wasFocused:Bool = false;
 	var __anchor:Int = -1; // the position of where the selection started, -1 if nothing
@@ -38,6 +41,17 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		this.multiline = multiline;
 		position = text.length;
 
+		#if REGION // scrollbar
+		if(multiline) {
+			// stop the text from going under the bar
+			label.fieldWidth = width - SCROLLBAR_WIDTH - 4;
+			scrollBar = new UIScrollBar(0, 0, 1, 0, 1, SCROLLBAR_WIDTH, height - PADDING * 2);
+			//scrollBar.onChange = v -> __scroll = v;
+			scrollBar.visible = scrollBar.active = false;
+			members.push(scrollBar);
+		}
+		#end
+
 		cursor = IBEAM;
 	}
 
@@ -53,7 +67,10 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	inline function __stampCaretActivity() __lastCaretActivityMs = FlxG.game.ticks;
 
 	public override function update(elapsed:Float) {
-		if (selectable && hovered && FlxG.mouse.justPressed && __lastDrawCameras.length > 0) {
+		final overBar = scrollBar != null && scrollBar.visible && (scrollBar.hovered || scrollBar.thumb.hovered || scrollBar.isScrolling); //ok
+		if(overBar && focused) UIState.state.dragFocus = this;
+
+		if (!overBar && selectable && hovered && FlxG.mouse.justPressed && __lastDrawCameras.length > 0) {
 			var index = __getIndexAtMouse();
 			// shift + click extends from where the caret was
 			if (focused && FlxG.keys.pressed.SHIFT) {
@@ -81,7 +98,8 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				__dragging = false;
 		}
 
-		super.update(elapsed);
+		final wasHovered:Bool = hovered;
+		super.update(elapsed); // super update sets hovered to false
 
 		var selected = selectable && focused;
 		if (autoAlpha) {
@@ -111,13 +129,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 					}
 				}
 
-				position = Std.int(FlxMath.bound(position, 0, label.text.length));
+				position = Std.int(CoolUtil.bound(position, 0, label.text.length));
 				this.__recordChange();
 				
 				final isCaretActive = __dragging || (FlxG.game.ticks - __lastCaretActivityMs) < CARET_ACTIVE_MS; 
 				caretSpr.alpha = (!hasSelection() && (isCaretActive || (FlxG.game.ticks % 666) >= 333)) ? 1 : 0; // so fast
 
-				final caretRect = __getCaretRects()[Std.int(FlxMath.bound(position, 0, label.text.length))];
+				final caretRect = __getCaretRects()[Std.int(CoolUtil.bound(position, 0, label.text.length))];
 				caretSpr.follow(this, 4 + caretRect.x, off + caretRect.y);
 			} else {
 				if (__wasFocused) {
@@ -136,7 +154,97 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		}
 
 		__updateSelectionSprite();
+
+		if(scrollBar != null) __updateScroller(overBar, wasHovered);
 	}
+
+	#if REGION // scrollbar
+	
+	static inline final SCROLLBAR_WIDTH:Int = 18;
+	static inline final PADDING = 2;
+	//static inline final MIN_THUMB
+
+	var __scroll:Float = 0;
+
+	var __barDragging:Bool = false;
+	var __grabY:Float = 0;
+	var __grabScroll:Float = 0;
+
+	var __clip:FlxRect = new FlxRect();
+
+	function __updateScroller(overBar:Bool, hovered:Bool) {
+		inline function __withinView(top:Float,height:Float):Bool {
+			return top >= y + PADDING - 2 && top + height <= y + bHeight - PADDING + 2;
+		}
+
+		final rects = __getCaretRects();
+		final viewHeight:Float = bHeight - PADDING * 2;
+		final maxScroll = Math.max(0, rects[rects.length - 1].bottom + 2 - viewHeight);
+
+		if(position != __lastPosition) {
+			final caret = rects[Std.int(CoolUtil.bound(position, 0, rects.length - 1))];
+			if(caret.y - 2 < __scroll) __scroll = caret.y - 2;
+			if(caret.bottom > __scroll + viewHeight) __scroll = caret.bottom - viewHeight;
+			__lastPosition = position;
+		}
+
+		if((hovered || overBar) && FlxG.mouse.wheel != 0) {
+			__scroll -= FlxG.mouse.wheel * rects[0].height * 3;
+		}
+
+		#if REGION // fixes the weird scrolling bug
+		if(scrollBar.isScrolling) {
+			final cam = __lastDrawCameras[0];
+			final mouse = FlxG.mouse.getViewPosition(cam, FlxPoint.get());
+			final mouseY = mouse.y + cam.scroll.y * scrollFactor.y;
+			mouse.put();
+
+			final ratio = (maxScroll + viewHeight) / scrollBar.height;
+
+			if(!__barDragging) {
+				__barDragging = true;
+
+				final clicked = FlxMath.remapToRange(mouseY, scrollBar.y, scrollBar.y + scrollBar.height, 0, maxScroll + viewHeight);
+				if (clicked < __scroll || clicked > __scroll + viewHeight) {
+					__scroll = clicked - viewHeight / 2;
+				}
+
+				__grabY = mouseY;
+				__grabScroll = CoolUtil.bound(__scroll, 0, maxScroll);
+			}
+			__scroll = __grabScroll + (mouseY - __grabY) * ratio;
+		} else __barDragging = false;
+		#end
+
+		__scroll = CoolUtil.bound(__scroll, 0, maxScroll);
+
+		label.y -= __scroll;
+		__clip.set(0, __scroll, label.width, viewHeight);
+		label.clipRect = __clip;
+
+		if(focused &&  selectable) {
+			caretSpr.y -= __scroll;
+			caretSpr.visible = __withinView(caretSpr.y, rects[0].height);
+		}
+
+		for(spr in __selectionSprs) {
+			if(!spr.visible) continue;
+
+			final top = Math.max(spr.y - __scroll, y + PADDING);
+			final bottom = Math.min(spr.y - __scroll + spr.bHeight, y + bHeight - PADDING);
+			spr.visible = bottom-top >= 2;
+			spr.y = top;
+			spr.bHeight = Std.int(bottom - top);
+		}
+
+		scrollBar.visible = scrollBar.active = maxScroll > 0;
+		scrollBar.follow(this, bWidth - SCROLLBAR_WIDTH - 2, PADDING);
+
+		scrollBar.size = viewHeight / 1.5;
+		scrollBar.start = __scroll - scrollBar.size / 2;
+		scrollBar.length = maxScroll + 1;
+	}
+	#end
 
 	#if REGION // redo/undo stuffs
 	public var changeHistory = new UndoList<TextChange>();
@@ -204,6 +312,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		return char == "\n" || char == "\r"; // yes
 	}
 
+	// i think we should cache this
 	// one rect per caret pos (including empty lines)
 	function __getCaretRects():Array<Rectangle> {
 		final text = label.text;
@@ -267,7 +376,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 	function __getIndexOnLine(direction:Int):Int {
 		final rects = __getCaretRects();
-		final rect = rects[Std.int(FlxMath.bound(position, 0, label.text.length))];
+		final rect = rects[Std.int(CoolUtil.bound(position, 0, label.text.length))];
 		
 		#if REGION // UP on anywhere on the first line puts you at the start
 		if(direction < 0 && rect.y <= rects[0].y) {
@@ -339,6 +448,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	function selectAll() {
 		__anchor = 0;
 		position = label.text.length;
+		__lastPosition = position;
 	}
 
 	// Moves the caret, holding shift selects any characters/spaces along the way
@@ -346,7 +456,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		if (!select) __anchor = -1;
 		else if (__anchor < 0) __anchor = position;
 
-		position = Std.int(FlxMath.bound(target, 0, label.text.length));
+		position = Std.int(CoolUtil.bound(target, 0, label.text.length));
 	}
 
 	function __deleteSelectedText():Bool {
@@ -429,7 +539,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 						anchor = -1;
 					}
 
-					position = __caretBefore = Std.int(FlxMath.bound(caret, 0, label.text.length));
+					position = __caretBefore = Std.int(CoolUtil.bound(caret, 0, label.text.length));
 					__anchor = __anchorBefore = anchor;
 					__lastDelta = 0;
 				}
@@ -558,7 +668,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	}
 
 	public function changeSelection(change:Int) {
-		position = Std.int(FlxMath.bound(position + change, 0, label.text.length));
+		position = Std.int(CoolUtil.bound(position + change, 0, label.text.length));
 	}
 
 	public function onKeyUp(e:KeyCode, modifier:KeyModifier) {}
