@@ -155,6 +155,20 @@ class UIDebugState extends UIState {
 		}, 130, 48)));
 		testingUIItems.push(cast add(new UITextBox(10, 220, "")));
 
+		#if REGION // text box stuffs
+		final left:Float = 350;
+		final top:Float = 70;
+
+		testingUIItems.push(cast add(new UITextBox(left, top, "----------------------------", 320, 32)));
+		testingUIItems.push(cast add(new UITextBox(left, top + 70, "smol", 60, 32)));
+		testingUIItems.push(cast add(new UINumericStepper(left + 120, top + 70, 123456, 1, 0, null, null, 180, 32)));
+		testingUIItems.push(cast add(new UITextBox(left, top + 140, "---------\n---------------\n--------------------", 320, 56, true)));
+
+		// scrolling
+		final meows = [for (i in 1...10) [for (_ in 0...i) "meow"].join(" ")].join("\n");
+		testingUIItems.push(cast add(new UITextBox(left, top + 210, meows, 320, 56, true)));
+		#end
+
 		spliceText = new UIText(0, 0, 0, "(0) Sprites");
 		add(spliceText);
 	}
