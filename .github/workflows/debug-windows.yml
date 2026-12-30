@@ -49,13 +49,15 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine Debug
+          name: Codename Engine-Windows Debug
           path: export/debug/windows/bin
+          overwrite: true
       - name: Uploading artifact (debug symbols)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine Debug Symbols
+          name: Codename Engine Debug Symbols-Windows
           path: export/debug/windows/obj/CodenameEngine.pdb
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:

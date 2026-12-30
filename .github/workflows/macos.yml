@@ -5,6 +5,12 @@ permissions:
 on:
   push:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        description: "Release kind of build?"
+        type: boolean
+        default: false
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
@@ -37,12 +43,13 @@ jobs:
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
+          haxelib run lime build mac ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }}
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-x64
+          name: Codename Engine-Mac-x64
           path: export/release/macos/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:
@@ -97,12 +104,13 @@ jobs:
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
+          haxelib run lime build mac ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }}
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64
+          name: Codename Engine-Mac-ARM64
           path: export/release/macos/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:
@@ -152,17 +160,17 @@ jobs:
       - name: Download Mac OS x64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-x64
+          name: Codename Engine-Mac-x64
           path: intel
       - name: Download Mac OS ARM64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-ARM64
+          name: Codename Engine-Mac-ARM64
           path: arm
       - name: Removing ARM64 and x64 artifacts
         uses: geekyeggo/delete-artifact@v6
         with:
-          name: Codename Engine-*
+          name: Codename Engine-Mac-*
       - name: Creating Universal App Bundle
         shell: bash
         run: |
@@ -188,5 +196,6 @@ jobs:
       - name: Uploading Universal Mac OS bundle (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
+          name: Codename Engine-Mac
           path: CodenameEngine.tar.gz
+          overwrite: true

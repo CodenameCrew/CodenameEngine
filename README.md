@@ -32,7 +32,7 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 - Allows modularity using addons and mods that apply on top of the core mod.
 - Advanced editors which allows for possibly better experience and easiness when creating the mod.
 - Advanced 3D rendering system.
-- Much more can be read [HERE](FEATURES.md).
+- Much more...
 
 > [!NOTE]
 > Please keep in mind that, despite these differences, we do not consider our engine to be any better or worse than the others (engine wars are straight up immature and stupid!!).

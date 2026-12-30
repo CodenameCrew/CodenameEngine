@@ -65,8 +65,9 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine Debug
+          name: Codename Engine-Linux Debug
           path: export/debug/linux/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:
@@ -152,8 +153,9 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64 Debug
+          name: Codename Engine-Linux-ARM64 Debug
           path: export/debug/linux/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:

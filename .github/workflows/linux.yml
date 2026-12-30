@@ -5,6 +5,12 @@ permissions:
 on:
   push:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        description: "Release kind of build?"
+        type: boolean
+        default: false
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
@@ -48,7 +54,7 @@ jobs:
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL
+          haxelib run lime build linux ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }}
       # - name: Adding packaging files  # actually its kind of useless adding them to non packages engine builds, i thought it would be nice to leave them as template but nahh
       #   run: |
       #     mkdir -p export/release/linux/bin/packaging
@@ -68,8 +74,9 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
+          name: Codename Engine-Linux
           path: export/release/linux/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:
@@ -136,7 +143,7 @@ jobs:
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime build linux -DCOMPILE_EXPERIMENTAL
+          haxelib run lime build linux ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }}
       # - name: Adding packaging files
       #   run: |
       #     mkdir -p export/release/linux/bin/packaging
@@ -156,8 +163,9 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64
+          name: Codename Engine-Linux-ARM64
           path: export/release/linux/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:

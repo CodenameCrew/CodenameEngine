@@ -38,8 +38,9 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-x64 Debug
+          name: Codename Engine-Mac-x64 Debug
           path: export/debug/macos/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:
@@ -97,8 +98,9 @@ jobs:
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64 Debug
+          name: Codename Engine-Mac-ARM64 Debug
           path: export/debug/macos/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:
@@ -148,12 +150,12 @@ jobs:
       - name: Download Mac OS x64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-x64 Debug
+          name: Codename Engine-Mac-x64 Debug
           path: intel
       - name: Download Mac OS ARM64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-ARM64 Debug
+          name: Codename Engine-Mac-ARM64 Debug
           path: arm
       - name: Removing ARM64 and x64 artifacts
         uses: geekyeggo/delete-artifact@v6
@@ -184,5 +186,6 @@ jobs:
       - name: Uploading Universal Mac OS bundle (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine Debug
+          name: Codename Engine-Mac Debug
           path: CodenameEngine.tar.gz
+          overwrite: true

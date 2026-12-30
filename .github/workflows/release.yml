@@ -1,8 +1,7 @@
 name: Create Release Builds
 
 permissions:
-  contents: write
-  actions: read
+  contents: read
 on:
   workflow_dispatch:
     inputs:
@@ -24,9 +23,28 @@ on:
         required: false
 
 jobs:
+  windows:
+    uses: ./.github/workflows/windows.yml
+    with:
+      release: true
+  linux:
+    uses: ./.github/workflows/linux.yml
+    with:
+      release: true
+  macos:
+    permissions:
+      contents: read
+      actions: write  # by default they may be overwritten automatically if called from here, so this is kinda needed ig
+    uses: ./.github/workflows/macos.yml
+    with:
+      release: true
+
   collect-release:
     name: Release ${{ inputs.tag_name }} Builds
+    needs: [windows, linux, macos]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -35,35 +53,27 @@ jobs:
           fetch-depth: 0
 
       - name: Download Windows x64 Full Build
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: windows.yml
-          commit: ${{ github.sha }}
-          name: Codename Engine
+          name: Codename Engine-Windows
           path: artifacts/windows/full_build
 
       - name: Download Mac OS Universal Full Build
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: macos.yml
-          commit: ${{ github.sha }}
-          name: Codename Engine
+          name: Codename Engine-Mac
           path: artifacts/macos/full_build
 
       - name: Download Linux x64 Full Build
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: linux.yml
-          commit: ${{ github.sha }}
-          name: Codename Engine
+          name: Codename Engine-Linux
           path: artifacts/linux/full_build
 
       - name: Download Linux ARM64 Full Build
-        uses: dawidd6/action-download-artifact@v28
+        uses: actions/download-artifact@v8
         with:
-          workflow: linux.yml
-          commit: ${{ github.sha }}
-          name: Codename Engine-ARM64
+          name: Codename Engine-Linux-ARM64
           path: artifacts/linux/full_build-arm64
 
       - name: Prepare artifacts
@@ -164,7 +174,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ inputs.tag_name }}
-          name: Release ${{ inputs.tag_name }}
+          name: ${{ inputs.tag_name }}
           prerelease: ${{ inputs.prerelease }}
           draft: ${{ inputs.draft }}
           target_commitish: ${{ github.sha }}
