@@ -46,11 +46,11 @@ class FunkinParentDisabler extends FlxBasic {
 			else FlxTimer.globalManager._timers.resize(0);
 
 			// cameras
-			__cameras = [for (c in FlxG.cameras.list) if (!c.paused && (__excludeList != null && __excludeList.length != 0 && !__excludeList.contains(c))) c];
+			__cameras = [for (c in FlxG.cameras.list) if (!c.paused && (__excludeList == null || __excludeList.length == 0 || !__excludeList.contains(c))) c];
 			for (c in __cameras) c.paused = true;
 
 			// sounds
-			__sounds = [for (s in FlxG.sound.list) if (s.playing && !s.persist && (__excludeList != null && __excludeList.length != 0 && !__excludeList.contains(s))) s];
+			__sounds = [for (s in FlxG.sound.list) if (s.playing && !s.persist && (__excludeList == null || __excludeList.length == 0 || !__excludeList.contains(s))) s];
 			for (s in __sounds) s.pause();
 		}
 	}
