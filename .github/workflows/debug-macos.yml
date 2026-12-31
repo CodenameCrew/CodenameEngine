@@ -160,7 +160,7 @@ jobs:
       - name: Removing ARM64 and x64 artifacts
         uses: geekyeggo/delete-artifact@v6
         with:
-          name: Codename Engine-*
+          name: Codename Engine-Mac-*
       - name: Creating Universal App Bundle
         shell: bash
         run: |
@@ -170,6 +170,7 @@ jobs:
           cp -R intel/CodenameEngine.app CodenameEngine.app
           lipo -create "$INTEL/CodenameEngine" "$ARM/CodenameEngine" -output "$BIN/CodenameEngine"
           lipo -create "$INTEL/lime.ndll" "$ARM/lime.ndll" -output "$BIN/lime.ndll"
+          chmod +x "$BIN/CodenameEngine"
           mkdir macosUniversal
           cp -R CodenameEngine.app macosUniversal
           cp packaging/mac/crash_guide.txt "macosUniversal/IF IT CRASHES AT STARTUP.txt"
