@@ -494,7 +494,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 	private static var seperators:Array<String> = [
 		" ", "\n", "\t", "\r", "-", "_", "=", "+", "/", "\\", "|", ",", ".", ";", ":", "!", "?", "@", "#", "$", "%", "^", "&", "*", "(", ")", "[", "]", "{",
-		"}",
+		"}", '"', "'", "<", ">"
 	];
 
 	public inline static function isSeperator(char:String):Bool
