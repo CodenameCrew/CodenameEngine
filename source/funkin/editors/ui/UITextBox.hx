@@ -459,8 +459,8 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	}
 
 	function hasSelection():Bool return __anchor >= 0 && __selectionStart() < __selectionEnd();
-	inline function __selectionStart():Int return Std.int(Math.max(0, Math.min(__anchor, position)));
-	inline function __selectionEnd():Int return Std.int(Math.min(label.text.length, Math.max(__anchor, position)));
+	inline function __selectionStart():Int return FlxMath.maxInt(0, FlxMath.minInt(__anchor, position));
+	inline function __selectionEnd():Int return FlxMath.minInt(label.text.length, FlxMath.maxInt(__anchor, position));
 
 	// As the name suggests, this selects everything, lol
 	function selectAll() {
