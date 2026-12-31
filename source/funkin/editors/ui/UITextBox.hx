@@ -469,6 +469,19 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		__lastPosition = position;
 	}
 
+	function __getLineSide(end:Bool) {
+		final rects = __getCaretRects();
+		final step = end ? 1 : -1;
+		var i = Std.int(CoolUtil.bound(position, 0, label.text.length));
+		final lineY = rects[i].y;
+
+		while(i + step >= 0 && i + step < rects.length && Math.abs(rects[i + step].y - lineY) < 1) {
+			i += step;
+		}
+
+		return i;
+	}
+
 	// Moves the caret, holding shift selects any characters/spaces along the way
 	function __moveCaret(target:Int, select:Bool) {
 		if (!select) __anchor = -1;
@@ -633,9 +646,9 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 					label.text = label.text.substr(0, position) + label.text.substr(position + 1);
 				}
 			case HOME:
-				__moveCaret(0, modifier.shiftKey);
+				__moveCaret(multiline && !modifier.ctrlKey ? __getLineSide(false) : 0, modifier.shiftKey);
 			case END:
-				__moveCaret(label.text.length, modifier.shiftKey);
+				__moveCaret(multiline && !modifier.ctrlKey ? __getLineSide(true) : label.text.length, modifier.shiftKey);
 			case V:
 				// Hey lj here, fixed copying because before we checked if the modifier was left or right ctrl
 				// but somehow it gave a int outside of the KeyModifier's range :sob:
