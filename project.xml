@@ -113,7 +113,8 @@
 	<!-- Remove transparent="true" if you are not planning to use window per-pixel transparency -->
 	<window hardware="true" fps="0" orientation="landscape"/>
 	<window unless="desktop" width="0" height="0" vsync="true" fullscreen="true"/>
-	<window if="desktop" transparent="true" width="1280" height="720" resizable="true" allowHighDPI="true"/>
+	<window if="desktop" unless="mac" transparent="true" width="1280" height="720" resizable="true" allowHighDPI="true"/>
+	<window if="mac" transparent="false" width="1280" height="720" resizable="true" allowHighDPI="true"/>
 	<window if="mobile" resizable="false"/>
 	<window if="html5 || switch" resizable="true"/>
 
