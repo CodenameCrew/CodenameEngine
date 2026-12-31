@@ -547,13 +547,8 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				}
 
 				focused = false;
-			case A:
-				if (!modifier.ctrlKey || modifier.altKey) {
-					UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
-					return;
-				}
-
-				selectAll();
+			case A | C | V | X if(!modifier.ctrlKey || (e == A && modifier.altKey)): UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
+			case A: selectAll();
 			case Z | Y if(modifier.ctrlKey):
 				__recordChange();
 				final undo = (e == Z) && !modifier.shiftKey;
@@ -604,12 +599,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 						target = label.text.length;
 				}
 				__moveCaret(target, modifier.shiftKey);
-			case UP:
-				if (multiline)
-					__moveCaret(__getIndexOnLine(-1), modifier.shiftKey);
-			case DOWN:
-				if (multiline)
-					__moveCaret(__getIndexOnLine(1), modifier.shiftKey);
+			case UP | DOWN: if (multiline) __moveCaret(__getIndexOnLine(e == UP ? -1 : 1), modifier.shiftKey);
 			case BACKSPACE:
 				UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTREMOVE_SOUND);
 
@@ -654,12 +644,6 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				// but somehow it gave a int outside of the KeyModifier's range :sob:
 				// apparently there is a boolean that just checks for you. yw :D
 
-				// if we are not holding ctrl, ignore
-				if (!modifier.ctrlKey) {
-					UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
-					return;
-				}
-
 				UIState.playEditorSound(Flags.DEFAULT_EDITOR_PASTE_SOUND);
 
 				// we pasting
@@ -667,23 +651,11 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				if (data != null)
 					onTextInput(data);
 			case C:
-				// if we are not holding ctrl, ignore
-				if (!modifier.ctrlKey) {
-					UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
-					return;
-				}
-
 				UIState.playEditorSound(Flags.DEFAULT_EDITOR_COPY_SOUND);
 
 				// copying
 				Clipboard.generalClipboard.setData(TEXT_FORMAT, hasSelection() ? label.text.substring(__selectionStart(), __selectionEnd()) : label.text);
 			case X:
-				// if we are not holding ctrl, ignore
-				if (!modifier.ctrlKey) {
-					UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
-					return;
-				}
-
 				UIState.playEditorSound(Flags.DEFAULT_EDITOR_CUT_SOUND);
 
 				// cutting
@@ -734,7 +706,6 @@ final class TextChange {
 	var caretAfter:Int;
 }
 
-//@:publicFields @:structInit
 final class CaretCache {
 	public final rects:Array<Rectangle>;
 
