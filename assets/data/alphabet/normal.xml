@@ -2278,22 +2278,16 @@
 		<component anim="diacritic-apostophe" y="24"/>
 		<component anim="character-n-lowercase" x="12"/>
 	</composite>
-	<composite char="ß">
-		<component anim="character-l-lowercase"/>
-		<component anim="character-three" x="-1" scaleX="0.88" scaleY="0.87"/>
-	</composite>
 	<composite char="ð">
 		<component anim="character-o-lowercase"/>
 		<component anim="diacritic-stroke60" x="3" y="6" scaleX="0.65" scaleY="0.55" flipX="true" flipY="false"/>
 		<component anim="diacritic-stroke0-short" x="1" y="35" scaleX="0.6" scaleY="0.65" angle="-25"/>
 	</composite>
-	<composite char="þ">
-		<component anim="character-p-lowercase" y="-10"/>
-		<component anim="character-l-lowercase"/>
-	</composite>
 	<composite char="Þ">
-		<component anim="character-l-lowercase"/>
-		<component anim="character-o-lowercase" y="8"/>
+		<component anim="character-thorn-capital"/>
+	</composite>
+	<composite char="þ">
+		<component anim="character-thorn-lowercase" y="-12"/>
 	</composite>
 	<composite char="ŋ">
 		<component anim="character-n-lowercase"/>
@@ -2316,8 +2310,10 @@
 		<component anim="diacritic-hookvertical" x="-10" y="-20"/>
 	</composite>
 	<composite char="ẞ">
-		<component anim="character-l-lowercase" scaleX="1.5" scaleY="1.5"/>
-		<component anim="character-three" x="6" scaleX="1.5" scaleY="1.37" angle="-10"/>
+		<component anim="character-eszett-capital"/>
+	</composite>
+	<composite char="ß">
+		<component anim="character-eszett-lowercase"/>
 	</composite>
 
 	<!-- Currency, math & symbols -->
