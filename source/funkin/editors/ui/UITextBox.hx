@@ -320,9 +320,18 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		return char == "\n" || char == "\r"; // yes
 	}
 
-	// i think we should cache this
-	// one rect per caret pos (including empty lines)
+	#if REGION // caret rects
+	@:noCompletion var __caretCache:CaretCache;
 	function __getCaretRects():Array<Rectangle> {
+		// if the label has changed, update the cache
+		if(__caretCache == null || !__caretCache.matches(label)) {
+			__caretCache = new CaretCache(label, __buildCaretRects());
+		}
+		return __caretCache.rects;
+	}
+
+	// one rect per caret pos (including empty lines)
+	function __buildCaretRects():Array<Rectangle> {
 		final text = label.text;
 		final metrics = text.length > 0 ? label.textField.getLineMetrics(0) : null;
 		final lineHeight:Float = metrics != null ? metrics.height : label.size + 4;
@@ -349,6 +358,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		return rects;
 	}
+	#end
 
 	// tHe closest caret position to the given point (relative to label)
 	function __getIndexAtPoint(point:FlxPoint):Int {
@@ -709,4 +719,29 @@ final class TextChange {
 	var caretBefore:Int;
 	var anchorBefore:Int;
 	var caretAfter:Int;
+}
+
+//@:publicFields @:structInit
+final class CaretCache {
+	public final rects:Array<Rectangle>;
+
+	final text:String;
+	final size:Int;
+	final width:Float;
+	final font:String;
+
+	public function new(label:UIText, rects:Array<Rectangle>) {
+		this.rects = rects;
+		text = label.text;
+		size = label.size;
+		width = label.fieldWidth;
+		font = label.font;
+	}
+
+	public inline function matches(label:UIText):Bool {
+		return text == label.text 
+			&& size == label.size
+			&& width == label.fieldWidth
+			&& font == label.font;
+	}
 }
