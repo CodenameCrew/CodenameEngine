@@ -3,7 +3,7 @@
 - Keep your history as **linear** as you can. Avoid merging from the upstream unless there's a merge conflict you have to reconcile.
 - If your PR is merged, remember to **sync your fork** as well.
 - Stay on topic and **avoid making changes other than what your PR states.**
-- Code must be **handwritten**. AI-generated code is an automatic close
+- Code must be **handwritten**. AI-generated code is an automatic close.
 
 # Contributing to Codename
 
