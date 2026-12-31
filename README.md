@@ -47,12 +47,12 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 > **Note:** *Friday Night Funkin'* assets and trademarks remain the property of *The Funkin' Crew Inc.* (All Rights Reserved). Codename Engine's original branding and artwork are excluded from Apache 2.0.
 
 > [!WARNING]
-> Before making issues or if you need help with something, check our website [HERE](https://codename-engine.com/).<br>
+> Before making issues or if you need help with something, check our [website](https://codename-engine.com/).<br>
 > It contains a wiki of how to mod with EXAMPLES, an API, lists of mods made with Codename Engine and more!
 
 > [!TIP]
 > Want to stay updated with this project?<br>
-> Check out our [patch notes](PATCHNOTES.md)!
+> Go follow our socials that you can find in our [website](https://codename-engine.com/)!
 
 ---
 
@@ -90,13 +90,13 @@ The engine uses [HaxeFlixel](https://haxeflixel.com/) and it mainly features:
 <details>
   <summary><h2>How to mod</h2></summary>
 
-  Check out our wiki [HERE](https://codename-engine.com/wiki/)
+  Check out our [wiki](https://codename-engine.com/wiki/).
 </details>
 
 <details>
   <summary><h2>How to setup and build the engine and its documentation</h2></summary>
 
-  Check out our guide [HERE](building/README.md)
+  Check out our [guide](building/README.md).
 </details>
 
 <details>
