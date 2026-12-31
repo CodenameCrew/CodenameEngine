@@ -132,12 +132,8 @@ class MainMenuState extends MusicBeatState
 				FlxTween.tween(devModeWarning, {y: FlxG.height - 50}, 0.4);
 			}
 
-			var upP = controls.UP_P;
-			var downP = controls.DOWN_P;
-			var scroll = FlxG.mouse.wheel;
-
-			if (upP || downP || scroll != 0)  // like this we wont break mods that expect a 0 change event when calling sometimes  - Nex
-				changeItem((upP ? -1 : 0) + (downP ? 1 : 0) - scroll);
+			final change:Int = CoolUtil.boolToInt(controls.DOWN_P) - CoolUtil.boolToInt(controls.UP_P) - FlxG.mouse.wheel;
+			if (change != 0) changeItem(change);
 
 			if (controls.BACK)
 				FlxG.switchState(new TitleState());
