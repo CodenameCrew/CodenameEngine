@@ -1,16 +1,16 @@
 name: Windows Debug Builds
 
+permissions:
+  contents: read
 on:
   workflow_dispatch:
-
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
 
 jobs:
-  debug_build:
-    name: Windows Debug Build
-    permissions: write-all
+  x64_debug_build:
+    name: Windows x64 Debug Build
     runs-on: windows-2022
     steps:
       - name: Pulling the new commit
@@ -30,16 +30,34 @@ jobs:
       #       export/debug/windows/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
+          haxelib --always --quiet --global --skip-dependencies update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime build windows -debug
+          haxelib run lime rebuild windows -nocolor -debug
+          haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -debug
+      - name: Adding packaging files
+        shell: bash
+        run: cp LICENSE NOTICE export/debug/windows/bin/
+      # - name: Uploading artifact (executable)
+      #   uses: actions/upload-artifact@v7
+      #   with:
+      #     name: Codename Engine Debug (Executable Only)
+      #     path: |
+      #       export/debug/windows/bin/CodenameEngine.exe
+      #       export/debug/windows/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine Debug
+          name: Codename Engine-Windows Debug
           path: export/debug/windows/bin
+          overwrite: true
+      - name: Uploading artifact (debug symbols)
+        uses: actions/upload-artifact@v7
+        with:
+          name: Codename Engine Debug Symbols-Windows
+          path: export/debug/windows/obj/CodenameEngine.pdb
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:

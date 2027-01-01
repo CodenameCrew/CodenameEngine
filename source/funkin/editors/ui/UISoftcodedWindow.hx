@@ -8,6 +8,7 @@ import funkin.editors.extra.PropertyButton;
 import funkin.editors.stage.elements.StageElementButton;
 import funkin.editors.ui.UIDropDown;
 import haxe.xml.Access;
+import hscript.utils.UnsafeReflect;
 import hscript.*;
 import hscript.Expr.Error;
 import hscript.Interp;
@@ -276,8 +277,8 @@ class UISoftcodedWindow extends UISubstateWindow {
 					// UIFileExplorer
 					// UIAutoCompleteTextbox
 					default: {
-						Logs.trace("Unknown element type: " + type, ERROR, RED);
-						Logs.trace("Skipping element: " + el.x.toString(), ERROR, RED);
+						Logs.error("Unknown element type: " + type);
+						Logs.error("Skipping element: " + el.x.toString());
 						continue;
 					}
 				}
@@ -325,7 +326,7 @@ class UISoftcodedWindow extends UISubstateWindow {
 
 		var func = interp.variables.get(name);
 		if (func != null && Reflect.isFunction(func))
-			return Reflect.callMethod(null, func, args);
+			return UnsafeReflect.callMethodSafe(null, func, args);
 
 		return null;
 	}

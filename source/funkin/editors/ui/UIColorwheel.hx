@@ -2,13 +2,13 @@ package funkin.editors.ui;
 
 import flixel.math.FlxPoint;
 import flixel.util.FlxColor;
-import funkin.backend.shaders.CustomShader;
+import funkin.backend.shaders.FunkinShader;
 
 using flixel.util.FlxSpriteUtil;
 
 class UIColorwheel extends UISliceSprite {
 	var colorPicker:FlxSprite;
-	var colorPickerShader:CustomShader;
+	var colorPickerShader:FunkinShader;
 	var colorPickerSelector:UIColorWheelSelector;
 
 	var colorSlider:FlxSprite;
@@ -30,7 +30,7 @@ class UIColorwheel extends UISliceSprite {
 		curColor = cast color;
 		hue = curColor.hue; saturation = curColor.saturation; brightness = curColor.brightness;
 
-		colorPickerShader = new CustomShader("engine/colorPicker");
+		colorPickerShader = FunkinShader.fromFile("engine/colorPicker");
 
 		colorPicker = new FlxSprite(x + 12.5, (y + 125/2) - (100/2)).makeGraphic(100, 100, FlxColor.TRANSPARENT);
 		colorPicker.drawRoundRect(0, 0, 100, 100, 10, 10, FlxColor.WHITE);
@@ -57,8 +57,7 @@ class UIColorwheel extends UISliceSprite {
 			curColor = FlxColor.fromString(colorString);
 			if (curColor == null) curColor = FlxColor.WHITE;
 
-			hue = curColor.hue; saturation = curColor.saturation; brightness = curColor.brightness;
-			updateWheel();
+			updateWheel(true, true);
 		}
 
 		var hexLabel:UIText = new UIText(colorHexTextBox.x - 2, colorHexTextBox.y - 18, 0, "Hex (#FFFFFF)", 13);
@@ -74,8 +73,7 @@ class UIColorwheel extends UISliceSprite {
 					case 1: curColor.green = val;
 					case 2: curColor.blue = val;
 				}
-				hue = curColor.hue; saturation = curColor.saturation; brightness = curColor.brightness;
-				updateWheel();
+				updateWheel(true, true);
 			};
 			members.push(numStepper); rgbNumSteppers.push(numStepper);
 		}
@@ -91,8 +89,8 @@ class UIColorwheel extends UISliceSprite {
 	}
 
 	public function setColor(color:FlxColor) {
-		hue = curColor.hue; saturation = curColor.saturation; brightness = curColor.brightness;
-		updateWheel(false);
+		curColor = color;
+		updateWheel(true, true);
 	}
 
 	inline function updateColorPickerSelector()
@@ -108,10 +106,18 @@ class UIColorwheel extends UISliceSprite {
 	inline function updateColorSliderMouse(mousePos:FlxPoint)
 		hue = (mousePos.y / colorSlider.height) * 360;
 
-	public function updateWheel(checkChanged:Bool = true) {
+	public function updateWheel(checkChanged:Bool = true, fromRaw:Bool = false) {
 		if(checkChanged) colorChanged = true;
+
+		if (fromRaw) {
+			hue = curColor.hue; saturation = curColor.saturation; brightness = curColor.brightness;
+		}
+		else {
+			curColor = FlxColor.fromHSB(hue, saturation, brightness);
+		}
 		colorPickerShader.hset("hue", hue / 360);
-		colorPickerSelector.curColor = color = curColor = FlxColor.fromHSB(hue, saturation, brightness); colorSliderSelector.curColor = FlxColor.fromHSB(hue, 1, 1);
+		colorPickerSelector.curColor = color = curColor;
+		colorSliderSelector.curColor = FlxColor.fromHSB(hue, 1, 1);
 
 		updateColorPickerSelector(); updateColorSliderPickerSelector();
 		colorHexTextBox.label.text = curColorString = curColor.toWebString();
@@ -133,7 +139,7 @@ class UIColorwheel extends UISliceSprite {
 	// Skibidi
 	var selectedSprite = null;
 	public override function update(elapsed:Float) {
-		var mousePos = FlxG.mouse.getScreenPosition(__lastDrawCameras[0], FlxPoint.get());
+		var mousePos = FlxG.mouse.getViewPosition(__lastDrawCameras[0], FlxPoint.get());
 		if (hovered && FlxG.mouse.justPressed) {
 			for (sprite in [colorPicker, colorSlider]) {
 				var spritePos:FlxPoint = sprite.getScreenPosition(FlxPoint.get(), __lastDrawCameras[0]);

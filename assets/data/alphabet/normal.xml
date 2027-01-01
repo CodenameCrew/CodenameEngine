@@ -1,17 +1,16 @@
 <!DOCTYPE codename-engine-alphabet-font>
-<alphabetFont fps="12" advance="30" lineGap="70" colorMode="offsets">
+<alphabetFont fps="12" advance="30" lineGap="70" forceCasing="none" colorMode="offsets" antialiasing="true">
 	<spritesheet>menus/alphabet</spritesheet>
+	<defaultAnim>character-LOWERLETTER-lowercase</defaultAnim>
 
-	<defaultAnim casing="upper">character-LOWERLETTER-capital</defaultAnim>
-	<defaultAnim casing="lower">character-LOWERLETTER-lowercase</defaultAnim>
-	<defaultAnim>LETTER</defaultAnim>
-
+	<!-- Default offsetted -->
 	<anim char="g" y="-15">character-g-lowercase</anim>
 	<anim char="j" y="-15">character-j-lowercase</anim>
 	<anim char="p" y="-15">character-p-lowercase</anim>
 	<anim char="q" y="-15">character-q-lowercase</anim>
 	<anim char="y" y="-15">character-y-lowercase</anim>
 
+	<!-- Digits -->
 	<anim char="0">character-zero</anim>
 	<anim char="1">character-one</anim>
 	<anim char="2">character-two</anim>
@@ -23,6 +22,7 @@
 	<anim char="8">character-eight</anim>
 	<anim char="9">character-nine</anim>
 
+	<!-- Punctuation & arrows -->
 	<anim char="&amp;">character-ampersand</anim>
 	<anim char="&lt;">character-anglebracket-left</anim>
 	<anim char="&gt;">character-anglebracket-right</anim>
@@ -40,79 +40,2676 @@
 	<anim char="{">character-curlybracket-left</anim>
 	<anim char="}">character-curlybracket-right</anim>
 	<anim char="$">character-dollar</anim>
-	<anim char='"' y="28">character-doublequote-start</anim>
+	<anim char="&quot;" y="28">character-doublequote-start</anim>
+	<anim char="”" y="25">character-doublequote-end</anim>
 	<anim char="=" y="13">character-equal</anim>
 	<anim char="!">character-exclamationmark</anim>
 	<anim char="-" y="20">character-minus</anim>
 	<anim char="%">character-percent</anim>
 	<anim char=".">character-period</anim>
 	<anim char="+" y="9">character-plus</anim>
+	<anim char="×" y="12">character-multiply</anim>
 	<anim char="#" y="5">character-pound</anim>
 	<anim char="?">character-questionmark</anim>
 	<anim char="(">character-roundbracket-left</anim>
 	<anim char=")">character-roundbracket-right</anim>
 	<anim char=";" y="-9">character-semicolon</anim>
-	<anim char="'" y="28">character-singlequote</anim>
+	<anim char="&#039;" y="28">character-singlequote</anim>
 	<anim char="/">character-slash</anim>
 	<anim char="[">character-squarebracket-left</anim>
 	<anim char="]">character-squarebracket-right</anim>
 	<anim char="~" y="17">character-tilde</anim>
 	<anim char="_">character-underscore</anim>
 	<anim char="|">character-verticalbar</anim>
+	<anim char="¡" y="-12" flipX="true" flipY="true">character-exclamationmark</anim>
+	<anim char="¿" y="-12" flipX="true" flipY="true">character-questionmark</anim>
+	<anim char="°" y="34">diacritic-ring</anim>
+	<anim char="·" y="18">diacritic-dot</anim>
+	<anim char="´" y="38">diacritic-acute</anim>
+	<anim char="¯" y="40">diacritic-macron</anim>
+	<anim char="¸" y="-16">diacritic-cadilla</anim>
+	<anim char="‘" y="28" flipX="true" flipY="true">character-singlequote</anim>
+	<anim char="‹" y="-10" scaleX="0.55" scaleY="0.55">character-anglebracket-left</anim>
+	<anim char="›" y="-10" scaleX="0.55" scaleY="0.55">character-anglebracket-right</anim>
+	<anim char="–" y="20" scaleX="1.5">character-minus</anim>
+	<anim char="“" y="28">character-doublequote-start</anim>
+	<anim char="’" y="28">character-singlequote</anim>
 
-	<!-- <composite char="á">
-		<component anim="a lowercase0" x="0" y="0"/>
-		<component anim="comma" scaleY="0.5" x="7" y="35"/>
+	<!-- Special glyphs -->
+	<anim char="ẞ">character-eszett-capital</anim>
+	<anim char="ß">character-eszett-lowercase</anim>
+	<anim char="Þ">character-thorn-capital</anim>
+	<anim char="þ" y="-12">character-thorn-lowercase</anim>
+	<anim char="ı" y="-10" scaleY="0.7">character-l-lowercase</anim>
+	<anim char="ĸ" x="-11" y="-8" scaleX="0.62" scaleY="0.62">character-k-capital</anim>
+	<anim char="ə" flipX="true" flipY="true">character-e-lowercase</anim>
+	<anim char="Ə" scaleX="1.5" scaleY="1.5" flipX="true" flipY="true">character-e-lowercase</anim>
+	<anim char="Æ">character-ash-capital</anim>
+	<anim char="æ">character-ash-lowercase</anim>
+	<anim char="Œ">character-ethel-capital</anim>
+	<anim char="œ">character-ethel-lowercase</anim>
+	<anim char="♥" y="8">character-heart</anim>
+	<anim char="">character-angryfaic</anim>
+
+	<!-- Tilde above -->
+	<composite char="ã">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-tilde" x="2" y="40"/>
+	</composite>
+	<composite char="Ã">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-tilde" x="7" y="61"/>
+	</composite>
+	<composite char="ẽ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-tilde" x="2" y="39"/>
+	</composite>
+	<composite char="Ẽ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-tilde" x="1" y="55"/>
+	</composite>
+	<composite char="ĩ">
+		<component anim="character-i-lowercase"/>
+		<component anim="diacritic-tilde" x="-10" y="45"/>
+	</composite>
+	<composite char="Ĩ">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-tilde" x="3" y="54"/>
+	</composite>
+	<composite char="ñ">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-tilde" x="-2" y="32"/>
+	</composite>
+	<composite char="Ñ">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-tilde" x="2" y="53"/>
+	</composite>
+	<composite char="õ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-tilde" y="34"/>
+	</composite>
+	<composite char="Õ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-tilde" x="5" y="56"/>
+	</composite>
+	<composite char="ũ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-tilde" x="2" y="35"/>
+	</composite>
+	<composite char="Ũ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-tilde" x="5" y="53"/>
+	</composite>
+	<composite char="ṽ">
+		<component anim="character-v-lowercase"/>
+		<component anim="diacritic-tilde" x="2" y="33"/>
+	</composite>
+	<composite char="Ṽ">
+		<component anim="character-v-capital"/>
+		<component anim="diacritic-tilde" x="6" y="53"/>
+	</composite>
+	<composite char="ỹ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-tilde" x="3" y="29"/>
+	</composite>
+	<composite char="Ỹ">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-tilde" x="6" y="54"/>
+	</composite>
+
+	<!-- Tilde below -->
+	<composite char="ḛ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-tilde" x="2" y="-19"/>
+	</composite>
+	<composite char="Ḛ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-tilde" x="1" y="-19"/>
+	</composite>
+	<composite char="ḭ">
+		<component anim="character-i-lowercase"/>
+		<component anim="diacritic-tilde" x="-8" y="-20"/>
+	</composite>
+	<composite char="Ḭ">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-tilde" x="2" y="-20"/>
+	</composite>
+	<composite char="ṵ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-tilde" x="2" y="-20"/>
+	</composite>
+	<composite char="Ṵ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-tilde" x="3" y="-20"/>
+	</composite>
+
+	<!-- Acute -->
+	<composite char="á">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-acute" x="13" y="39"/>
+	</composite>
+	<composite char="Á">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-acute" x="20" y="60"/>
+	</composite>
+	<composite char="ǽ">
+		<component anim="character-ash-lowercase"/>
+		<component anim="diacritic-acute" x="21" y="38"/>
+	</composite>
+	<composite char="Ǽ">
+		<component anim="character-ash-capital"/>
+		<component anim="diacritic-acute" x="30" y="56"/>
+	</composite>
+	<composite char="ć">
+		<component anim="character-c-lowercase"/>
+		<component anim="diacritic-acute" x="15" y="34"/>
+	</composite>
+	<composite char="Ć">
+		<component anim="character-c-capital"/>
+		<component anim="diacritic-acute" x="22" y="58"/>
 	</composite>
 	<composite char="é">
-		<component anim="e lowercase0" x="0" y="0"/>
-		<component anim="comma" scaleY="0.5" x="7" y="35"/>
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-acute" x="16" y="38"/>
+	</composite>
+	<composite char="É">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-acute" x="13" y="54"/>
+	</composite>
+	<composite char="ǵ">
+		<component anim="character-g-lowercase" y="-15"/>
+		<component anim="diacritic-acute" x="13" y="29"/>
+	</composite>
+	<composite char="Ǵ">
+		<component anim="character-g-capital"/>
+		<component anim="diacritic-acute" x="18" y="56"/>
 	</composite>
 	<composite char="í">
-		<component anim="l lowercase0" x="0" y="-10" scaleY="0.5" angle="-2"/>
-		<component anim="comma" x="-7" y="25" scaleY="0.5" angle="-5"/>
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-acute" y="35"/>
+	</composite>
+	<composite char="Í">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-acute" x="14" y="53"/>
+	</composite>
+	<composite char="ḱ">
+		<component anim="character-k-lowercase"/>
+		<component anim="diacritic-acute" x="10" y="45"/>
+	</composite>
+	<composite char="Ḱ">
+		<component anim="character-k-capital"/>
+		<component anim="diacritic-acute" x="9" y="53"/>
+	</composite>
+	<composite char="ĺ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-acute" x="2" y="49"/>
+	</composite>
+	<composite char="Ĺ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-acute" x="4" y="57"/>
+	</composite>
+	<composite char="ḿ">
+		<component anim="character-m-lowercase"/>
+		<component anim="diacritic-acute" x="17" y="28"/>
+	</composite>
+	<composite char="Ḿ">
+		<component anim="character-m-capital"/>
+		<component anim="diacritic-acute" x="20" y="54"/>
+	</composite>
+	<composite char="ń">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-acute" x="8" y="31"/>
+	</composite>
+	<composite char="Ń">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-acute" x="13" y="52"/>
 	</composite>
 	<composite char="ó">
-		<component anim="o lowercase0" x="0" y="0"/>
-		<component anim="comma" scaleY="0.5" x="7" y="28"/>
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-acute" x="13" y="33"/>
+	</composite>
+	<composite char="Ó">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-acute" x="18" y="55"/>
+	</composite>
+	<composite char="ṕ">
+		<component anim="character-p-lowercase" y="-15"/>
+		<component anim="diacritic-acute" x="11" y="29"/>
+	</composite>
+	<composite char="Ṕ">
+		<component anim="character-p-capital"/>
+		<component anim="diacritic-acute" x="12" y="57"/>
+	</composite>
+	<composite char="ŕ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-acute" x="8" y="30"/>
+	</composite>
+	<composite char="Ŕ">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-acute" x="16" y="56"/>
+	</composite>
+	<composite char="ś">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-acute" x="12" y="36"/>
+	</composite>
+	<composite char="Ś">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-acute" x="17" y="56"/>
 	</composite>
 	<composite char="ú">
-		<component anim="u lowercase0" x="0" y="0"/>
-		<component anim="comma" scaleY="0.5" x="5" y="28"/>
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-acute" x="12" y="34"/>
+	</composite>
+	<composite char="Ú">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-acute" x="16" y="52"/>
+	</composite>
+	<composite char="ẃ">
+		<component anim="character-w-lowercase"/>
+		<component anim="diacritic-acute" x="16" y="32"/>
+	</composite>
+	<composite char="Ẃ">
+		<component anim="character-w-capital"/>
+		<component anim="diacritic-acute" x="19" y="52"/>
+	</composite>
+	<composite char="ý">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-acute" x="17" y="28"/>
+	</composite>
+	<composite char="Ý">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-acute" x="18" y="53"/>
+	</composite>
+	<composite char="ź">
+		<component anim="character-z-lowercase"/>
+		<component anim="diacritic-acute" x="17" y="32"/>
+	</composite>
+	<composite char="Ź">
+		<component anim="character-z-capital"/>
+		<component anim="diacritic-acute" x="17" y="48"/>
 	</composite>
 
+	<!-- Double acute -->
+	<composite char="ő">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-acute" x="3" y="33"/>
+		<component anim="diacritic-acute" x="20" y="33"/>
+	</composite>
+	<composite char="Ő">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-acute" x="9" y="55"/>
+		<component anim="diacritic-acute" x="26" y="55"/>
+	</composite>
+	<composite char="ű">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-acute" x="4" y="34"/>
+		<component anim="diacritic-acute" x="21" y="34"/>
+	</composite>
+	<composite char="Ű">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-acute" x="8" y="52"/>
+		<component anim="diacritic-acute" x="25" y="52"/>
+	</composite>
+
+	<!-- Grave -->
+	<composite char="à">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-acute" x="1" y="39" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="À">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-acute" x="9" y="60" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="è">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-acute" x="5" y="38" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="È">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-acute" x="3" y="54" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ì">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-acute" x="-8" y="35" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ì">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-acute" x="3" y="53" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ǹ">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-acute" x="-4" y="31" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ǹ">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-acute" x="1" y="52" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ò">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-acute" y="33" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ò">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-acute" x="7" y="55" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ù">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-acute" y="34" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ù">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-acute" x="4" y="52" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ẁ">
+		<component anim="character-w-lowercase"/>
+		<component anim="diacritic-acute" x="5" y="32" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ẁ">
+		<component anim="character-w-capital"/>
+		<component anim="diacritic-acute" x="8" y="52" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ỳ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-acute" x="5" y="28" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ỳ">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-acute" x="5" y="53" flipX="true" flipY="false"/>
+	</composite>
+
+	<!-- Double grave -->
+	<composite char="ȁ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-acute" x="-5" y="39" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="12" y="39" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ȁ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-acute" x="2" y="60" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="19" y="60" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ȅ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-acute" x="-5" y="38" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="12" y="38" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ȅ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-acute" x="-4" y="54" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="13" y="54" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ȉ">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-acute" x="-15" y="36" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="2" y="36" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ȉ">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-acute" x="-3" y="53" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="14" y="53" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ȍ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-acute" x="-5" y="33" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="12" y="33" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ȍ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-acute" x="1" y="55" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="17" y="55" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ȑ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-acute" x="-7" y="30" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="10" y="30" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ȑ">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-acute" y="56" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="17" y="56" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ȕ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-acute" x="-3" y="34" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="14" y="34" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ȕ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-acute" x="1" y="52" flipX="true" flipY="false"/>
+		<component anim="diacritic-acute" x="18" y="52" flipX="true" flipY="false"/>
+	</composite>
+
+	<!-- Circumflex above -->
+	<composite char="â">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="40"/>
+	</composite>
+	<composite char="Â">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="61"/>
+	</composite>
+	<composite char="ĉ">
+		<component anim="character-c-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="35"/>
+	</composite>
+	<composite char="Ĉ">
+		<component anim="character-c-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="59"/>
+	</composite>
+	<composite char="ê">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="39"/>
+	</composite>
+	<composite char="Ê">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="55"/>
+	</composite>
+	<composite char="ĝ">
+		<component anim="character-g-lowercase" y="-15"/>
+		<component anim="diacritic-circumflex" x="3" y="30"/>
+	</composite>
+	<composite char="Ĝ">
+		<component anim="character-g-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="57"/>
+	</composite>
+	<composite char="ĥ">
+		<component anim="character-h-lowercase"/>
+		<component anim="diacritic-circumflex" x="-3" y="50"/>
+	</composite>
+	<composite char="Ĥ">
+		<component anim="character-h-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="56"/>
+	</composite>
+	<composite char="î">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-circumflex" x="-7" y="35"/>
+	</composite>
+	<composite char="Î">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-circumflex" x="5" y="54"/>
+	</composite>
+	<composite char="ĵ">
+		<component anim="character-j-lowercase" y="-15"/>
+		<component anim="diacritic-circumflex" x="10" y="23"/>
+	</composite>
+	<composite char="Ĵ">
+		<component anim="character-j-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="56"/>
+	</composite>
+	<composite char="ô">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-circumflex" x="3" y="34"/>
+	</composite>
+	<composite char="Ô">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="56"/>
+	</composite>
+	<composite char="ŝ">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-circumflex" x="2" y="37"/>
+	</composite>
+	<composite char="Ŝ">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-circumflex" x="6" y="57"/>
+	</composite>
+	<composite char="û">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-circumflex" x="2" y="35"/>
+	</composite>
+	<composite char="Û">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="53"/>
+	</composite>
+	<composite char="ŵ">
+		<component anim="character-w-lowercase"/>
+		<component anim="diacritic-circumflex" x="7" y="33"/>
+	</composite>
+	<composite char="Ŵ">
+		<component anim="character-w-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="53"/>
+	</composite>
+	<composite char="ŷ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-circumflex" x="6" y="29"/>
+	</composite>
+	<composite char="Ŷ">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-circumflex" x="9" y="54"/>
+	</composite>
+	<composite char="ẑ">
+		<component anim="character-z-lowercase"/>
+		<component anim="diacritic-circumflex" x="7" y="33"/>
+	</composite>
+	<composite char="Ẑ">
+		<component anim="character-z-capital"/>
+		<component anim="diacritic-circumflex" x="7" y="49"/>
+	</composite>
+
+	<!-- Circumflex below -->
+	<composite char="ḓ">
+		<component anim="character-d-lowercase"/>
+		<component anim="diacritic-circumflex" x="4" y="-20"/>
+	</composite>
+	<composite char="Ḓ">
+		<component anim="character-d-capital"/>
+		<component anim="diacritic-circumflex" x="11" y="-19"/>
+	</composite>
+	<composite char="ḙ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="-19"/>
+	</composite>
+	<composite char="Ḙ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="-19"/>
+	</composite>
+	<composite char="ḽ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-circumflex" x="-7" y="-20"/>
+	</composite>
+	<composite char="Ḽ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-circumflex" x="3" y="-19"/>
+	</composite>
+	<composite char="ṋ">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-circumflex" x="2" y="-20"/>
+	</composite>
+	<composite char="Ṋ">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-circumflex" x="6" y="-19"/>
+	</composite>
+	<composite char="ṱ">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-circumflex" x="1" y="-20"/>
+	</composite>
+	<composite char="Ṱ">
+		<component anim="character-t-capital"/>
+		<component anim="diacritic-circumflex" x="7" y="-20"/>
+	</composite>
+	<composite char="ṷ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="-20"/>
+	</composite>
+	<composite char="Ṷ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-circumflex" x="6" y="-20"/>
+	</composite>
+
+	<!-- Caron -->
+	<composite char="ǎ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="40" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ǎ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="61" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="č">
+		<component anim="character-c-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="35" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Č">
+		<component anim="character-c-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="59" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ď">
+		<component anim="character-d-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="58" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ě">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="39" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ě">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="55" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ǧ">
+		<component anim="character-g-lowercase" y="-15"/>
+		<component anim="diacritic-circumflex" x="3" y="30" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ǧ">
+		<component anim="character-g-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="57" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ȟ">
+		<component anim="character-h-lowercase"/>
+		<component anim="diacritic-circumflex" x="-5" y="50" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ȟ">
+		<component anim="character-h-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="56" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ǐ">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-circumflex" x="-7" y="35" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ǐ">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-circumflex" x="6" y="54" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ǰ">
+		<component anim="character-j-lowercase" y="-15"/>
+		<component anim="diacritic-circumflex" x="10" y="31" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ǩ">
+		<component anim="character-k-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="45" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ǩ">
+		<component anim="character-k-capital"/>
+		<component anim="diacritic-circumflex" x="5" y="54" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ľ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-circumflex" x="-5" y="58" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ň">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-circumflex" x="1" y="32" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ň">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="53" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ǒ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-circumflex" x="3" y="34" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ǒ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="56" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ř">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-circumflex" x="-1" y="31" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ř">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-circumflex" x="7" y="57" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="š">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-circumflex" x="2" y="37" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Š">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-circumflex" x="6" y="57" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ť">
+		<component anim="character-t-capital"/>
+		<component anim="diacritic-circumflex" x="9" y="52" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ǔ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-circumflex" x="2" y="35" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ǔ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-circumflex" x="6" y="53" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ž">
+		<component anim="character-z-lowercase"/>
+		<component anim="diacritic-circumflex" x="7" y="33" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ž">
+		<component anim="character-z-capital"/>
+		<component anim="diacritic-circumflex" x="7" y="49" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ď">
+		<component anim="character-d-lowercase"/>
+		<component anim="diacritic-apostophe" x="30" y="36"/>
+	</composite>
+	<composite char="ľ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-apostophe" x="11" y="34"/>
+	</composite>
+	<composite char="ť">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-apostophe" x="19" y="34"/>
+	</composite>
+
+	<!-- Breve above -->
+	<composite char="ă">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-breve" x="3" y="40"/>
+	</composite>
+	<composite char="Ă">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-breve" x="9" y="61"/>
+	</composite>
+	<composite char="ĕ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-breve" x="3" y="39"/>
+	</composite>
+	<composite char="Ĕ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-breve" x="2" y="55"/>
+	</composite>
+	<composite char="ğ">
+		<component anim="character-g-lowercase" y="-15"/>
+		<component anim="diacritic-breve" x="2" y="30"/>
+	</composite>
+	<composite char="Ğ">
+		<component anim="character-g-capital"/>
+		<component anim="diacritic-breve" x="6" y="57"/>
+	</composite>
+	<composite char="ĭ">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-breve" x="-8" y="35"/>
+	</composite>
+	<composite char="Ĭ">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-breve" x="4" y="54"/>
+	</composite>
+	<composite char="ŏ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-breve" x="1" y="34"/>
+	</composite>
+	<composite char="Ŏ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-breve" x="7" y="56"/>
+	</composite>
+	<composite char="ŭ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-breve" y="35"/>
+	</composite>
+	<composite char="Ŭ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-breve" x="4" y="53"/>
+	</composite>
+
+	<!-- Inverted breve -->
+	<composite char="ȃ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-breve" x="3" y="39" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ȃ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-breve" x="9" y="60" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ȇ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-breve" x="3" y="38" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ȇ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-breve" x="2" y="54" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ȋ">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-breve" x="-8" y="33" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ȋ">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-breve" x="4" y="53" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ȏ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-breve" x="1" y="33" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ȏ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-breve" x="7" y="55" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ȓ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-breve" x="-2" y="30" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ȓ">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-breve" x="5" y="56" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ȗ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-breve" x="3" y="34" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ȗ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-breve" x="6" y="52" flipX="false" flipY="true"/>
+	</composite>
+
+	<!-- Breve below -->
+	<composite char="ḫ">
+		<component anim="character-h-lowercase"/>
+		<component anim="diacritic-breve" x="2" y="-19"/>
+	</composite>
+	<composite char="Ḫ">
+		<component anim="character-h-capital"/>
+		<component anim="diacritic-breve" x="4" y="-19"/>
+	</composite>
+
+	<!-- Macron above -->
+	<composite char="ā">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-macron" x="-4" y="41"/>
+	</composite>
+	<composite char="Ā">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-macron" x="2" y="62"/>
+	</composite>
+	<composite char="ǣ">
+		<component anim="character-ash-lowercase"/>
+		<component anim="diacritic-macron" x="5" y="40"/>
+	</composite>
+	<composite char="Ǣ">
+		<component anim="character-ash-capital"/>
+		<component anim="diacritic-macron" x="18" y="58"/>
+	</composite>
+	<composite char="ē">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-macron" x="-4" y="40"/>
+	</composite>
+	<composite char="Ē">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-macron" x="-5" y="56"/>
+	</composite>
+	<composite char="ḡ">
+		<component anim="character-g-lowercase" y="-15"/>
+		<component anim="diacritic-macron" x="-5" y="31"/>
+	</composite>
+	<composite char="Ḡ">
+		<component anim="character-g-capital"/>
+		<component anim="diacritic-macron" x="-1" y="58"/>
+	</composite>
+	<composite char="ī">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-macron" x="-15" y="36"/>
+	</composite>
+	<composite char="Ī">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-macron" x="-3" y="55"/>
+	</composite>
+	<composite char="ō">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-macron" x="-6" y="35"/>
+	</composite>
+	<composite char="Ō">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-macron" y="57"/>
+	</composite>
+	<composite char="ū">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-macron" x="-4" y="36"/>
+	</composite>
+	<composite char="Ū">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-macron" x="-1" y="54"/>
+	</composite>
+	<composite char="ȳ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-macron" y="30"/>
+	</composite>
+	<composite char="Ȳ">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-macron" x="1" y="55"/>
+	</composite>
+
+	<!-- Macron below -->
+	<composite char="ḇ">
+		<component anim="character-b-lowercase"/>
+		<component anim="diacritic-macron" x="-6" y="-13"/>
+	</composite>
+	<composite char="Ḇ">
+		<component anim="character-b-capital"/>
+		<component anim="diacritic-macron" x="-2" y="-13"/>
+	</composite>
+	<composite char="ḏ">
+		<component anim="character-d-lowercase"/>
+		<component anim="diacritic-macron" x="-5" y="-14"/>
+	</composite>
+	<composite char="Ḏ">
+		<component anim="character-d-capital"/>
+		<component anim="diacritic-macron" x="3" y="-13"/>
+	</composite>
+	<composite char="ẖ">
+		<component anim="character-h-lowercase"/>
+		<component anim="diacritic-macron" x="-5" y="-13"/>
+	</composite>
+	<composite char="ḵ">
+		<component anim="character-k-lowercase"/>
+		<component anim="diacritic-macron" x="-3" y="-14"/>
+	</composite>
+	<composite char="Ḵ">
+		<component anim="character-k-capital"/>
+		<component anim="diacritic-macron" x="-3" y="-14"/>
+	</composite>
+	<composite char="ḻ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-macron" x="-16" y="-14"/>
+	</composite>
+	<composite char="Ḻ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-macron" x="-5" y="-13"/>
+	</composite>
+	<composite char="ṉ">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-macron" x="-6" y="-14"/>
+	</composite>
+	<composite char="Ṉ">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-macron" x="-2" y="-13"/>
+	</composite>
+	<composite char="ṟ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-macron" x="-15" y="-13"/>
+	</composite>
+	<composite char="Ṟ">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-macron" x="2" y="-13"/>
+	</composite>
+	<composite char="ṯ">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-macron" x="-7" y="-14"/>
+	</composite>
+	<composite char="Ṯ">
+		<component anim="character-t-capital"/>
+		<component anim="diacritic-macron" x="-1" y="-14"/>
+	</composite>
+	<composite char="ẕ">
+		<component anim="character-z-lowercase"/>
+		<component anim="diacritic-macron" x="-3" y="-13"/>
+	</composite>
+	<composite char="Ẕ">
+		<component anim="character-z-capital"/>
+		<component anim="diacritic-macron" x="-2" y="-14"/>
+	</composite>
+
+	<!-- Dot above -->
+	<composite char="ȧ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-dot" x="10" y="40"/>
+	</composite>
+	<composite char="Ȧ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-dot" x="16" y="61"/>
+	</composite>
+	<composite char="ḃ">
+		<component anim="character-b-lowercase"/>
+		<component anim="diacritic-dot" x="-2" y="52"/>
+	</composite>
+	<composite char="Ḃ">
+		<component anim="character-b-capital"/>
+		<component anim="diacritic-dot" x="11" y="61"/>
+	</composite>
+	<composite char="ċ">
+		<component anim="character-c-lowercase"/>
+		<component anim="diacritic-dot" x="10" y="35"/>
+	</composite>
+	<composite char="Ċ">
+		<component anim="character-c-capital"/>
+		<component anim="diacritic-dot" x="16" y="59"/>
+	</composite>
+	<composite char="ḋ">
+		<component anim="character-d-lowercase"/>
+		<component anim="diacritic-dot" x="19" y="55"/>
+	</composite>
+	<composite char="Ḋ">
+		<component anim="character-d-capital"/>
+		<component anim="diacritic-dot" x="16" y="58"/>
+	</composite>
+	<composite char="ė">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-dot" x="10" y="39"/>
+	</composite>
+	<composite char="Ė">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-dot" x="9" y="55"/>
+	</composite>
+	<composite char="ḟ">
+		<component anim="character-f-lowercase"/>
+		<component anim="diacritic-dot" x="7" y="50"/>
+	</composite>
+	<composite char="Ḟ">
+		<component anim="character-f-capital"/>
+		<component anim="diacritic-dot" x="10" y="57"/>
+	</composite>
+	<composite char="ġ">
+		<component anim="character-g-lowercase" y="-15"/>
+		<component anim="diacritic-dot" x="9" y="30"/>
+	</composite>
+	<composite char="Ġ">
+		<component anim="character-g-capital"/>
+		<component anim="diacritic-dot" x="13" y="57"/>
+	</composite>
+	<composite char="ḣ">
+		<component anim="character-h-lowercase"/>
+		<component anim="diacritic-dot" x="-2" y="50"/>
+	</composite>
+	<composite char="Ḣ">
+		<component anim="character-h-capital"/>
+		<component anim="diacritic-dot" x="10" y="56"/>
+	</composite>
+	<composite char="İ">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-dot" x="11" y="54"/>
+	</composite>
+	<composite char="ṁ">
+		<component anim="character-m-lowercase"/>
+		<component anim="diacritic-dot" x="13" y="29"/>
+	</composite>
+	<composite char="Ṁ">
+		<component anim="character-m-capital"/>
+		<component anim="diacritic-dot" x="16" y="55"/>
+	</composite>
+	<composite char="ṅ">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-dot" x="7" y="32"/>
+	</composite>
+	<composite char="Ṅ">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-dot" x="10" y="53"/>
+	</composite>
+	<composite char="ȯ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-dot" x="8" y="34"/>
+	</composite>
+	<composite char="Ȯ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-dot" x="14" y="56"/>
+	</composite>
+	<composite char="ṗ">
+		<component anim="character-p-lowercase" y="-15"/>
+		<component anim="diacritic-dot" x="6" y="30"/>
+	</composite>
+	<composite char="Ṗ">
+		<component anim="character-p-capital"/>
+		<component anim="diacritic-dot" x="9" y="58"/>
+	</composite>
+	<composite char="ṙ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-dot" x="5" y="31"/>
+	</composite>
+	<composite char="Ṙ">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-dot" x="12" y="57"/>
+	</composite>
+	<composite char="ṡ">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-dot" x="7" y="37"/>
+	</composite>
+	<composite char="Ṡ">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-dot" x="12" y="57"/>
+	</composite>
+	<composite char="ṫ">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-dot" x="7" y="50"/>
+	</composite>
+	<composite char="Ṫ">
+		<component anim="character-t-capital"/>
+		<component anim="diacritic-dot" x="14" y="52"/>
+	</composite>
+	<composite char="ẇ">
+		<component anim="character-w-lowercase"/>
+		<component anim="diacritic-dot" x="14" y="33"/>
+	</composite>
+	<composite char="Ẇ">
+		<component anim="character-w-capital"/>
+		<component anim="diacritic-dot" x="17" y="53"/>
+	</composite>
+	<composite char="ẋ">
+		<component anim="character-x-lowercase"/>
+		<component anim="diacritic-dot" x="11" y="35"/>
+	</composite>
+	<composite char="Ẋ">
+		<component anim="character-x-capital"/>
+		<component anim="diacritic-dot" x="14" y="55"/>
+	</composite>
+	<composite char="ẏ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-dot" x="12" y="29"/>
+	</composite>
+	<composite char="Ẏ">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-dot" x="13" y="54"/>
+	</composite>
 	<composite char="ż">
-		<component anim="z lowercase0" x="0" y="0"/>
-		<component anim="period" scaleX="0.6" scaleY="0.8" x="10" y="32"/>
+		<component anim="character-z-lowercase"/>
+		<component anim="diacritic-dot" x="13" y="33"/>
+	</composite>
+	<composite char="Ż">
+		<component anim="character-z-capital"/>
+		<component anim="diacritic-dot" x="12" y="49"/>
 	</composite>
 
-	<composite char="ą">
-		<component anim="a lowercase0" x="0" y="0"/>
-		<component anim="question hook0" scaleX="0.5" scaleY="0.5" x="10" y="-25" angle="200"/>
+	<!-- Dot below -->
+	<composite char="ạ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-dot" x="12" y="-16"/>
+	</composite>
+	<composite char="Ạ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-dot" x="16" y="-16"/>
+	</composite>
+	<composite char="ḅ">
+		<component anim="character-b-lowercase"/>
+		<component anim="diacritic-dot" x="8" y="-15"/>
+	</composite>
+	<composite char="Ḅ">
+		<component anim="character-b-capital"/>
+		<component anim="diacritic-dot" x="12" y="-15"/>
+	</composite>
+	<composite char="ḍ">
+		<component anim="character-d-lowercase"/>
+		<component anim="diacritic-dot" x="9" y="-16"/>
+	</composite>
+	<composite char="Ḍ">
+		<component anim="character-d-capital"/>
+		<component anim="diacritic-dot" x="17" y="-15"/>
+	</composite>
+	<composite char="ẹ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-dot" x="10" y="-15"/>
+	</composite>
+	<composite char="Ẹ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-dot" x="9" y="-15"/>
+	</composite>
+	<composite char="ḥ">
+		<component anim="character-h-lowercase"/>
+		<component anim="diacritic-dot" x="9" y="-15"/>
+	</composite>
+	<composite char="Ḥ">
+		<component anim="character-h-capital"/>
+		<component anim="diacritic-dot" x="11" y="-15"/>
+	</composite>
+	<composite char="ị">
+		<component anim="character-i-lowercase"/>
+		<component anim="diacritic-dot" x="1" y="-16"/>
+	</composite>
+	<composite char="Ị">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-dot" x="10" y="-16"/>
+	</composite>
+	<composite char="ḳ">
+		<component anim="character-k-lowercase"/>
+		<component anim="diacritic-dot" x="11" y="-16"/>
+	</composite>
+	<composite char="Ḳ">
+		<component anim="character-k-capital"/>
+		<component anim="diacritic-dot" x="11" y="-16"/>
+	</composite>
+	<composite char="ḷ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-dot" x="-2" y="-16"/>
+	</composite>
+	<composite char="Ḷ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-dot" x="9" y="-15"/>
+	</composite>
+	<composite char="ṃ">
+		<component anim="character-m-lowercase"/>
+		<component anim="diacritic-dot" x="13" y="-16"/>
+	</composite>
+	<composite char="Ṃ">
+		<component anim="character-m-capital"/>
+		<component anim="diacritic-dot" x="17" y="-15"/>
+	</composite>
+	<composite char="ṇ">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-dot" x="8" y="-16"/>
+	</composite>
+	<composite char="Ṇ">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-dot" x="12" y="-15"/>
+	</composite>
+	<composite char="ọ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-dot" x="8" y="-16"/>
+	</composite>
+	<composite char="Ọ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-dot" x="13" y="-16"/>
+	</composite>
+	<composite char="ṛ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-dot" x="-1" y="-15"/>
+	</composite>
+	<composite char="Ṛ">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-dot" x="16" y="-15"/>
+	</composite>
+	<composite char="ṣ">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-dot" x="7" y="-16"/>
+	</composite>
+	<composite char="Ṣ">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-dot" x="11" y="-15"/>
+	</composite>
+	<composite char="ṭ">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-dot" x="7" y="-16"/>
+	</composite>
+	<composite char="Ṭ">
+		<component anim="character-t-capital"/>
+		<component anim="diacritic-dot" x="13" y="-16"/>
+	</composite>
+	<composite char="ụ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-dot" x="11" y="-16"/>
+	</composite>
+	<composite char="Ụ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-dot" x="12" y="-16"/>
+	</composite>
+	<composite char="ṿ">
+		<component anim="character-v-lowercase"/>
+		<component anim="diacritic-dot" x="9" y="-16"/>
+	</composite>
+	<composite char="Ṿ">
+		<component anim="character-v-capital"/>
+		<component anim="diacritic-dot" x="13" y="-16"/>
+	</composite>
+	<composite char="ẉ">
+		<component anim="character-w-lowercase"/>
+		<component anim="diacritic-dot" x="13" y="-15"/>
+	</composite>
+	<composite char="Ẉ">
+		<component anim="character-w-capital"/>
+		<component anim="diacritic-dot" x="14" y="-15"/>
+	</composite>
+	<composite char="ỵ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-dot" x="-1" y="-31"/>
+	</composite>
+	<composite char="Ỵ">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-dot" x="12" y="-16"/>
+	</composite>
+	<composite char="ẓ">
+		<component anim="character-z-lowercase"/>
+		<component anim="diacritic-dot" x="11" y="-15"/>
+	</composite>
+	<composite char="Ẓ">
+		<component anim="character-z-capital"/>
+		<component anim="diacritic-dot" x="12" y="-16"/>
+	</composite>
+	<composite char="ŀ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-dot" x="12" y="18"/>
+	</composite>
+	<composite char="Ŀ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-dot" x="15" y="18"/>
 	</composite>
 
-	<composite char="ł">
-		<component anim="l lowercase0" x="0" y="0"/>
-		<component anim="-0" scaleY="0.8" x="-13" y="15" angle="-22"/>
+	<!-- Diaeresis above -->
+	<composite char="ä">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-dot" x="1" y="40"/>
+		<component anim="diacritic-dot" x="19" y="40"/>
 	</composite>
-
-	<composite char="Ś">
-		<component anim="S capital0" x="0" y="0"/>
-		<component anim="comma" scaleY="0.5" x="7" y="52.3"/>
-	</composite>
-
-	<composite char="å">
-		<component anim="a lowercase0" x="0" y="0"/>
-		<component anim="period" x="10" y="40"/>
+	<composite char="Ä">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-dot" x="7" y="61"/>
+		<component anim="diacritic-dot" x="25" y="61"/>
 	</composite>
 	<composite char="ë">
-		<component anim="e lowercase0" x="0" y="0"/>
-		<component anim="period" x="0" y="40"/>
-		<component anim="period" x="20" y="40"/>
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-dot" x="1" y="39"/>
+		<component anim="diacritic-dot" x="19" y="39"/>
+	</composite>
+	<composite char="Ë">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-dot" y="55"/>
+		<component anim="diacritic-dot" x="18" y="55"/>
+	</composite>
+	<composite char="ḧ">
+		<component anim="character-h-lowercase"/>
+		<component anim="diacritic-dot" x="-6" y="50"/>
+		<component anim="diacritic-dot" x="12" y="50"/>
+	</composite>
+	<composite char="Ḧ">
+		<component anim="character-h-capital"/>
+		<component anim="diacritic-dot" x="1" y="56"/>
+		<component anim="diacritic-dot" x="19" y="56"/>
+	</composite>
+	<composite char="ï">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-dot" x="-9" y="35"/>
+		<component anim="diacritic-dot" x="7" y="35"/>
+	</composite>
+	<composite char="Ï">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-dot" x="2" y="54"/>
+		<component anim="diacritic-dot" x="20" y="54"/>
 	</composite>
 	<composite char="ö">
-		<component anim="o lowercase0" x="0" y="0"/>
-		<component anim="period" x="0" y="35"/>
-		<component anim="period" x="20" y="35"/>
-	</composite> -->
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-dot" x="-1" y="34"/>
+		<component anim="diacritic-dot" x="17" y="34"/>
+	</composite>
+	<composite char="Ö">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-dot" x="5" y="56"/>
+		<component anim="diacritic-dot" x="23" y="56"/>
+	</composite>
+	<composite char="ẗ">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-dot" x="-2" y="50"/>
+		<component anim="diacritic-dot" x="16" y="50"/>
+	</composite>
+	<composite char="ü">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-dot" x="1" y="35"/>
+		<component anim="diacritic-dot" x="19" y="35"/>
+	</composite>
+	<composite char="Ü">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-dot" x="4" y="53"/>
+		<component anim="diacritic-dot" x="22" y="53"/>
+	</composite>
+	<composite char="ẅ">
+		<component anim="character-w-lowercase"/>
+		<component anim="diacritic-dot" x="5" y="33"/>
+		<component anim="diacritic-dot" x="23" y="33"/>
+	</composite>
+	<composite char="Ẅ">
+		<component anim="character-w-capital"/>
+		<component anim="diacritic-dot" x="8" y="53"/>
+		<component anim="diacritic-dot" x="26" y="53"/>
+	</composite>
+	<composite char="ẍ">
+		<component anim="character-x-lowercase"/>
+		<component anim="diacritic-dot" x="2" y="35"/>
+		<component anim="diacritic-dot" x="20" y="35"/>
+	</composite>
+	<composite char="Ẍ">
+		<component anim="character-x-capital"/>
+		<component anim="diacritic-dot" x="5" y="55"/>
+		<component anim="diacritic-dot" x="23" y="55"/>
+	</composite>
+	<composite char="ÿ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-dot" x="2" y="29"/>
+		<component anim="diacritic-dot" x="20" y="29"/>
+	</composite>
+	<composite char="Ÿ">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-dot" x="6" y="54"/>
+		<component anim="diacritic-dot" x="24" y="54"/>
+	</composite>
+
+	<!-- Diaeresis below -->
+	<composite char="ṳ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-dot" x="2" y="-16"/>
+		<component anim="diacritic-dot" x="20" y="-16"/>
+	</composite>
+	<composite char="Ṳ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-dot" x="3" y="-16"/>
+		<component anim="diacritic-dot" x="21" y="-16"/>
+	</composite>
+
+	<!-- Ring above -->
+	<composite char="å">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-ring" x="6" y="40"/>
+	</composite>
+	<composite char="Å">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-ring" x="11" y="61"/>
+	</composite>
+	<composite char="ů">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-ring" x="3" y="35"/>
+	</composite>
+	<composite char="Ů">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-ring" x="7" y="53"/>
+	</composite>
+	<composite char="ẘ">
+		<component anim="character-w-lowercase"/>
+		<component anim="diacritic-ring" x="10" y="33"/>
+	</composite>
+	<composite char="ẙ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-ring" x="7" y="29"/>
+	</composite>
+
+	<!-- Ring below -->
+	<composite char="ḁ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-ring" x="8" y="-22"/>
+	</composite>
+	<composite char="Ḁ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-ring" x="12" y="-22"/>
+	</composite>
+
+	<!-- Hook above -->
+	<composite char="ả">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-hookabove" x="7" y="40"/>
+	</composite>
+	<composite char="Ả">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-hookabove" x="14" y="61"/>
+	</composite>
+	<composite char="ẻ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-hookabove" x="7" y="39"/>
+	</composite>
+	<composite char="Ẻ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-hookabove" x="6" y="55"/>
+	</composite>
+	<composite char="ỉ">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-hookabove" x="-4" y="35"/>
+	</composite>
+	<composite char="Ỉ">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-hookabove" x="8" y="54"/>
+	</composite>
+	<composite char="ỏ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-hookabove" x="5" y="34"/>
+	</composite>
+	<composite char="Ỏ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-hookabove" x="10" y="56"/>
+	</composite>
+	<composite char="ủ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-hookabove" x="7" y="35"/>
+	</composite>
+	<composite char="Ủ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-hookabove" x="10" y="53"/>
+	</composite>
+	<composite char="ỷ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-hookabove" x="10" y="29"/>
+	</composite>
+	<composite char="Ỷ">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-hookabove" x="12" y="54"/>
+	</composite>
+
+	<!-- Ogonek -->
+	<composite char="ą">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-ogonek" x="18" y="-17"/>
+	</composite>
+	<composite char="Ą">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-ogonek" x="26" y="-16"/>
+	</composite>
+	<composite char="ę">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-ogonek" x="13" y="-13"/>
+	</composite>
+	<composite char="Ę">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-ogonek" x="13" y="-15"/>
+	</composite>
+	<composite char="į">
+		<component anim="character-i-lowercase"/>
+		<component anim="diacritic-ogonek" x="-5" y="-17"/>
+	</composite>
+	<composite char="Į">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-ogonek" x="13" y="-16"/>
+	</composite>
+	<composite char="ǫ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-ogonek" x="4" y="-15"/>
+	</composite>
+	<composite char="Ǫ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-ogonek" x="8" y="-15"/>
+	</composite>
+	<composite char="ų">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-ogonek" x="13" y="-17"/>
+	</composite>
+	<composite char="Ų">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-ogonek" x="7" y="-16"/>
+	</composite>
+
+	<!-- Cedilla -->
+	<composite char="ç">
+		<component anim="character-c-lowercase"/>
+		<component anim="diacritic-cadilla" x="9" y="-19"/>
+	</composite>
+	<composite char="Ç">
+		<component anim="character-c-capital"/>
+		<component anim="diacritic-cadilla" x="14" y="-19"/>
+	</composite>
+	<composite char="ḑ">
+		<component anim="character-d-lowercase"/>
+		<component anim="diacritic-cadilla" x="7" y="-19"/>
+	</composite>
+	<composite char="Ḑ">
+		<component anim="character-d-capital"/>
+		<component anim="diacritic-cadilla" x="15" y="-16"/>
+	</composite>
+	<composite char="ȩ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-cadilla" x="9" y="-19"/>
+	</composite>
+	<composite char="Ȩ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-cadilla" x="8" y="-19"/>
+	</composite>
+	<composite char="ḩ">
+		<component anim="character-h-lowercase"/>
+		<component anim="diacritic-cadilla" x="-3" y="-15"/>
+	</composite>
+	<composite char="Ḩ">
+		<component anim="character-h-capital"/>
+		<component anim="diacritic-cadilla" x="-3" y="-13"/>
+	</composite>
+	<composite char="ş">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-cadilla" x="6" y="-19"/>
+	</composite>
+	<composite char="Ş">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-cadilla" x="10" y="-19"/>
+	</composite>
+	<composite char="ţ">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-cadilla" x="5" y="-17"/>
+	</composite>
+	<composite char="Ţ">
+		<component anim="character-t-capital"/>
+		<component anim="diacritic-cadilla" x="11" y="-17"/>
+	</composite>
+
+	<!-- Comma below -->
+	<composite char="ģ">
+		<component anim="character-g-lowercase" y="-15"/>
+		<component anim="diacritic-sicilicus" x="5" y="30" flipX="true" flipY="true"/>
+	</composite>
+	<composite char="Ģ">
+		<component anim="character-g-capital"/>
+		<component anim="diacritic-sicilicus" x="15" y="-25"/>
+	</composite>
+	<composite char="ķ">
+		<component anim="character-k-lowercase"/>
+		<component anim="diacritic-sicilicus" x="12" y="-22"/>
+	</composite>
+	<composite char="Ķ">
+		<component anim="character-k-capital"/>
+		<component anim="diacritic-sicilicus" x="12" y="-23"/>
+	</composite>
+	<composite char="ļ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-sicilicus" y="-25"/>
+	</composite>
+	<composite char="Ļ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-sicilicus" x="10" y="-25"/>
+	</composite>
+	<composite char="ņ">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-sicilicus" x="6" y="-25"/>
+	</composite>
+	<composite char="Ņ">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-sicilicus" x="11" y="-25"/>
+	</composite>
+	<composite char="ŗ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-sicilicus" x="3" y="-25"/>
+	</composite>
+	<composite char="Ŗ">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-sicilicus" x="17" y="-25"/>
+	</composite>
+	<composite char="ș">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-sicilicus" x="8" y="-25"/>
+	</composite>
+	<composite char="Ș">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-sicilicus" x="12" y="-25"/>
+	</composite>
+	<composite char="ț">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-sicilicus" x="9" y="-25"/>
+	</composite>
+	<composite char="Ț">
+		<component anim="character-t-capital"/>
+		<component anim="diacritic-sicilicus" x="15" y="-25"/>
+	</composite>
+
+	<!-- Horn -->
+	<composite char="ơ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-horn" x="22" y="18"/>
+	</composite>
+	<composite char="Ơ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-horn" x="31" y="36"/>
+	</composite>
+	<composite char="ư">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-horn" x="24" y="19"/>
+	</composite>
+	<composite char="Ư">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-horn" x="31" y="35"/>
+	</composite>
+
+	<!-- Strokes & bars -->
+	<composite char="đ">
+		<component anim="character-d-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="7" y="34"/>
+	</composite>
+	<composite char="Đ">
+		<component anim="character-d-capital"/>
+		<component anim="diacritic-stroke0-short" y="23"/>
+	</composite>
+	<composite char="ǥ">
+		<component anim="character-g-lowercase" y="-15"/>
+		<component anim="diacritic-stroke0-short" x="5" y="-7" scaleY="0.5"/>
+	</composite>
+	<composite char="Ǥ">
+		<component anim="character-g-capital"/>
+		<component anim="diacritic-stroke0-long" x="7" y="10" scaleX="0.6" scaleY="0.7"/>
+	</composite>
+	<composite char="ħ">
+		<component anim="character-h-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-7" y="30"/>
+	</composite>
+	<composite char="Ħ">
+		<component anim="character-h-capital"/>
+		<component anim="diacritic-stroke0-long" x="-7" y="36"/>
+	</composite>
+	<composite char="ł">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-11" y="20" angle="-30"/>
+	</composite>
+	<composite char="Ł">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-stroke0-short" x="-9" y="22" angle="-30"/>
+	</composite>
+	<composite char="ø">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-stroke45-short" x="-2" y="-1"/>
+	</composite>
+	<composite char="Ø">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-stroke45-long" x="-2" y="2"/>
+	</composite>
+	<composite char="ŧ">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-2" y="34"/>
+	</composite>
+	<composite char="Ŧ">
+		<component anim="character-t-capital"/>
+		<component anim="diacritic-stroke0-long" x="-3" y="22"/>
+	</composite>
+	<composite char="ƶ">
+		<component anim="character-z-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="3" y="11" scaleX="0.9" scaleY="0.7"/>
+	</composite>
+	<composite char="Ƶ">
+		<component anim="character-z-capital"/>
+		<component anim="diacritic-stroke0-long" x="-4" y="18" scaleX="0.7"/>
+	</composite>
+	<composite char="ƀ">
+		<component anim="character-b-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-5" y="33"/>
+	</composite>
+	<composite char="Ƀ">
+		<component anim="character-b-capital"/>
+		<component anim="diacritic-stroke0-short" x="-7" y="11"/>
+	</composite>
+	<composite char="ɨ">
+		<component anim="character-i-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-8" y="10" scaleX="0.7" scaleY="0.8"/>
+	</composite>
+	<composite char="Ɨ">
+		<component anim="diacritic-stroke0-short" x="2" y="20"/>
+		<component anim="character-i-capital"/>
+	</composite>
+	<composite char="ƚ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-11" y="20"/>
+	</composite>
+	<composite char="Ƚ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-stroke0-short" x="-7" y="22"/>
+	</composite>
+	<composite char="ʉ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-1" y="16" scaleX="1.2" scaleY="0.8"/>
+	</composite>
+	<composite char="Ʉ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-stroke0-short" x="3" y="20" scaleX="1.5"/>
+	</composite>
+	<composite char="ɇ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-stroke45-short" y="2" scaleX="0.7" scaleY="1.5"/>
+	</composite>
+	<composite char="Ɇ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-stroke45-long" x="-6" y="2" scaleX="0.7" scaleY="1.5"/>
+	</composite>
+	<composite char="ɉ">
+		<component anim="character-j-lowercase" y="-15"/>
+		<component anim="diacritic-stroke0-short" x="7" y="4" scaleX="0.8" scaleY="0.8"/>
+	</composite>
+	<composite char="Ɉ">
+		<component anim="character-j-capital"/>
+		<component anim="diacritic-stroke0-short" x="7" y="30"/>
+	</composite>
+	<composite char="ɍ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-10" y="7" scaleX="0.8" scaleY="0.8"/>
+	</composite>
+	<composite char="Ɍ">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-stroke0-short" x="-4" y="20"/>
+	</composite>
+	<composite char="ɏ">
+		<component anim="character-y-lowercase" y="-15"/>
+		<component anim="diacritic-stroke0-short" x="3" y="15" scaleX="1.2" scaleY="0.5"/>
+	</composite>
+	<composite char="Ɏ">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-stroke0-short" x="5" y="36" scaleX="1.7" scaleY="0.7"/>
+	</composite>
+	<composite char="ⱥ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-stroke45-short" y="4" scaleX="0.7" scaleY="1.5"/>
+	</composite>
+	<composite char="Ⱥ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-stroke45-long" x="1" y="4" scaleX="0.7" scaleY="1.5"/>
+	</composite>
+	<composite char="ȼ">
+		<component anim="character-c-lowercase"/>
+		<component anim="diacritic-stroke45-short" x="-1" scaleX="0.7" scaleY="1.5"/>
+	</composite>
+	<composite char="Ȼ">
+		<component anim="character-c-capital"/>
+		<component anim="diacritic-stroke45-long" y="4" scaleX="0.7" scaleY="1.5"/>
+	</composite>
+	<composite char="ⱦ">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-stroke45-short" x="-1" y="3" scaleX="0.6" scaleY="1.8" angle="5"/>
+	</composite>
+	<composite char="Ⱦ">
+		<component anim="character-t-capital"/>
+		<component anim="diacritic-stroke45-long" scaleX="0.7" scaleY="1.4" angle="5"/>
+	</composite>
+	<composite char="Ᵽ">
+		<component anim="character-p-capital"/>
+		<component anim="diacritic-stroke0-short" x="-14" y="34" scaleX="0.9" scaleY="0.8"/>
+	</composite>
+	<composite char="ɵ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-1" y="11" scaleX="0.9" scaleY="0.5"/>
+	</composite>
+	<composite char="Ɵ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-stroke0-long" x="-4" y="21" scaleX="0.8"/>
+	</composite>
+	<composite char="ᵽ">
+		<component anim="character-p-lowercase" y="-15"/>
+		<component anim="diacritic-stroke0-short" x="-5" y="9" scaleY="0.5"/>
+	</composite>
+	<composite char="Ꝁ">
+		<component anim="character-k-capital"/>
+		<component anim="diacritic-stroke0-short" x="-12" y="38" scaleX="0.7" scaleY="0.8"/>
+	</composite>
+	<composite char="ꝁ">
+		<component anim="character-k-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-10" y="35" scaleX="0.85" scaleY="0.8"/>
+	</composite>
+	<composite char="Ꝑ">
+		<component anim="character-p-capital"/>
+		<component anim="diacritic-stroke0-short" x="-10" y="8" scaleX="0.95" scaleY="0.85"/>
+	</composite>
+	<composite char="ꝑ">
+		<component anim="character-p-lowercase" y="-5"/>
+		<component anim="diacritic-stroke0-short" x="-10" y="-1" scaleX="0.85" scaleY="0.8"/>
+	</composite>
+	<composite char="Ꝗ">
+		<component anim="character-q-capital"/>
+		<component anim="diacritic-stroke0-short" x="17" scaleX="0.75" scaleY="0.5" angle="-35"/>
+	</composite>
+	<composite char="ꝗ">
+		<component anim="character-q-lowercase" y="-15"/>
+		<component anim="diacritic-stroke0-short" x="-3" y="-6" scaleX="0.8" scaleY="0.5"/>
+	</composite>
+	<composite char="Ꝋ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-stroke0-long" x="-4" y="21"/>
+	</composite>
+	<composite char="ꝋ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-1" y="10" scaleX="1.2" scaleY="0.7"/>
+	</composite>
+	<composite char="Ꞓ">
+		<component anim="character-c-capital"/>
+		<component anim="diacritic-stroke0-short" x="-4" y="23"/>
+	</composite>
+	<composite char="ꞓ">
+		<component anim="character-c-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-6" y="12" scaleX="0.8" scaleY="0.8"/>
+	</composite>
+	<composite char="Ꞙ">
+		<component anim="character-f-capital"/>
+		<component anim="diacritic-stroke0-short" x="-10" y="35" scaleX="0.9" scaleY="0.6"/>
+	</composite>
+	<composite char="ꞙ">
+		<component anim="character-f-lowercase"/>
+		<component anim="diacritic-stroke0-short" x="-15" y="24" scaleX="0.9" scaleY="0.6"/>
+	</composite>
+	<composite char="Ꞹ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-stroke45-long" y="-2" scaleX="0.7" scaleY="1.5" angle="20"/>
+	</composite>
+	<composite char="ꞹ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-stroke45-short" y="2" scaleX="0.7" scaleY="1.5" angle="40"/>
+	</composite>
+
+	<!-- Vietnamese & stacked -->
+	<composite char="ấ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="40"/>
+		<component anim="diacritic-acute" x="28" y="48"/>
+	</composite>
+	<composite char="Ấ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="61"/>
+		<component anim="diacritic-acute" x="33" y="69"/>
+	</composite>
+	<composite char="ầ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="40"/>
+		<component anim="diacritic-acute" x="-10" y="48" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ầ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="61"/>
+		<component anim="diacritic-acute" x="-5" y="69" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ẩ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="40"/>
+		<component anim="diacritic-hookabove" x="28" y="48"/>
+	</composite>
+	<composite char="Ẩ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="61"/>
+		<component anim="diacritic-hookabove" x="33" y="69"/>
+	</composite>
+	<composite char="ẫ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="40"/>
+		<component anim="diacritic-tilde" x="2" y="59"/>
+	</composite>
+	<composite char="Ẫ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-circumflex" x="10" y="61"/>
+		<component anim="diacritic-tilde" x="7" y="80"/>
+	</composite>
+	<composite char="ậ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-dot" x="12" y="-16"/>
+		<component anim="diacritic-circumflex" x="5" y="40"/>
+	</composite>
+	<composite char="Ậ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-dot" x="16" y="-16"/>
+		<component anim="diacritic-circumflex" x="10" y="61"/>
+	</composite>
+	<composite char="ế">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="39"/>
+		<component anim="diacritic-acute" x="28" y="47"/>
+	</composite>
+	<composite char="Ế">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="55"/>
+		<component anim="diacritic-acute" x="27" y="63"/>
+	</composite>
+	<composite char="ề">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="39"/>
+		<component anim="diacritic-acute" x="-10" y="47" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ề">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="55"/>
+		<component anim="diacritic-acute" x="-11" y="63" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ể">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="39"/>
+		<component anim="diacritic-hookabove" x="28" y="47"/>
+	</composite>
+	<composite char="Ể">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="55"/>
+		<component anim="diacritic-hookabove" x="27" y="63"/>
+	</composite>
+	<composite char="ễ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-circumflex" x="5" y="39"/>
+		<component anim="diacritic-tilde" x="2" y="58"/>
+	</composite>
+	<composite char="Ễ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-circumflex" x="4" y="55"/>
+		<component anim="diacritic-tilde" x="1" y="74"/>
+	</composite>
+	<composite char="ệ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-dot" x="10" y="-15"/>
+		<component anim="diacritic-circumflex" x="5" y="39"/>
+	</composite>
+	<composite char="Ệ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-dot" x="9" y="-15"/>
+		<component anim="diacritic-circumflex" x="4" y="55"/>
+	</composite>
+	<composite char="ố">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-circumflex" x="3" y="34"/>
+		<component anim="diacritic-acute" x="26" y="42"/>
+	</composite>
+	<composite char="Ố">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="56"/>
+		<component anim="diacritic-acute" x="31" y="64"/>
+	</composite>
+	<composite char="ồ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-circumflex" x="3" y="34"/>
+		<component anim="diacritic-acute" x="-12" y="42" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ồ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="56"/>
+		<component anim="diacritic-acute" x="-7" y="64" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ổ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-circumflex" x="3" y="34"/>
+		<component anim="diacritic-hookabove" x="26" y="42"/>
+	</composite>
+	<composite char="Ổ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="56"/>
+		<component anim="diacritic-hookabove" x="31" y="64"/>
+	</composite>
+	<composite char="ỗ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-circumflex" x="3" y="34"/>
+		<component anim="diacritic-tilde" y="53"/>
+	</composite>
+	<composite char="Ỗ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-circumflex" x="8" y="56"/>
+		<component anim="diacritic-tilde" x="5" y="75"/>
+	</composite>
+	<composite char="ộ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-dot" x="8" y="-16"/>
+		<component anim="diacritic-circumflex" x="3" y="34"/>
+	</composite>
+	<composite char="Ộ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-dot" x="13" y="-16"/>
+		<component anim="diacritic-circumflex" x="8" y="56"/>
+	</composite>
+	<composite char="ắ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-breve" x="3" y="40"/>
+		<component anim="diacritic-acute" x="14" y="58"/>
+	</composite>
+	<composite char="Ắ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-breve" x="9" y="61"/>
+		<component anim="diacritic-acute" x="20" y="79"/>
+	</composite>
+	<composite char="ằ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-breve" x="3" y="40"/>
+		<component anim="diacritic-acute" x="3" y="58" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ằ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-breve" x="9" y="61"/>
+		<component anim="diacritic-acute" x="9" y="79" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ẳ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-breve" x="3" y="40"/>
+		<component anim="diacritic-hookabove" x="8" y="57"/>
+	</composite>
+	<composite char="Ẳ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-breve" x="9" y="61"/>
+		<component anim="diacritic-hookabove" x="13" y="78"/>
+	</composite>
+	<composite char="ẵ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-breve" x="3" y="40"/>
+		<component anim="diacritic-tilde" x="2" y="59"/>
+	</composite>
+	<composite char="Ẵ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-breve" x="9" y="61"/>
+		<component anim="diacritic-tilde" x="7" y="80"/>
+	</composite>
+	<composite char="ặ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-dot" x="10" y="-16"/>
+		<component anim="diacritic-breve" x="3" y="40"/>
+	</composite>
+	<composite char="Ặ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-dot" x="16" y="-16"/>
+		<component anim="diacritic-breve" x="9" y="61"/>
+	</composite>
+	<composite char="ớ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-horn" x="22" y="18"/>
+		<component anim="diacritic-acute" x="4" y="33"/>
+	</composite>
+	<composite char="Ớ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-horn" x="31" y="36"/>
+		<component anim="diacritic-acute" x="9" y="55"/>
+	</composite>
+	<composite char="ờ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-horn" x="22" y="18"/>
+		<component anim="diacritic-acute" x="5" y="33" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ờ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-horn" x="31" y="36"/>
+		<component anim="diacritic-acute" x="10" y="55" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ở">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-horn" x="22" y="18"/>
+		<component anim="diacritic-hookabove" x="5" y="34"/>
+	</composite>
+	<composite char="Ở">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-horn" x="31" y="36"/>
+		<component anim="diacritic-hookabove" x="12" y="56"/>
+	</composite>
+	<composite char="ỡ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-horn" x="22" y="18"/>
+		<component anim="diacritic-tilde" y="39"/>
+	</composite>
+	<composite char="Ỡ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-horn" x="31" y="36"/>
+		<component anim="diacritic-tilde" x="5" y="56"/>
+	</composite>
+	<composite char="ợ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-horn" x="22" y="18"/>
+		<component anim="diacritic-dot" x="8" y="-16"/>
+	</composite>
+	<composite char="Ợ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-horn" x="31" y="36"/>
+		<component anim="diacritic-dot" x="13" y="-16"/>
+	</composite>
+	<composite char="ứ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-horn" x="24" y="19"/>
+		<component anim="diacritic-acute" x="12" y="34"/>
+	</composite>
+	<composite char="Ứ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-horn" x="31" y="35"/>
+		<component anim="diacritic-acute" x="16" y="52"/>
+	</composite>
+	<composite char="ừ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-horn" x="24" y="19"/>
+		<component anim="diacritic-acute" x="2" y="34" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ừ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-horn" x="31" y="35"/>
+		<component anim="diacritic-acute" x="5" y="52" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ử">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-horn" x="24" y="19"/>
+		<component anim="diacritic-hookabove" x="6" y="35"/>
+	</composite>
+	<composite char="Ử">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-horn" x="31" y="35"/>
+		<component anim="diacritic-hookabove" x="9" y="53"/>
+	</composite>
+	<composite char="ữ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-horn" x="24" y="19"/>
+		<component anim="diacritic-tilde" y="40"/>
+	</composite>
+	<composite char="Ữ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-horn" x="31" y="35"/>
+		<component anim="diacritic-tilde" x="2" y="53"/>
+	</composite>
+	<composite char="ự">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-horn" x="24" y="19"/>
+		<component anim="diacritic-dot" x="11" y="-16"/>
+	</composite>
+	<composite char="Ự">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-horn" x="31" y="35"/>
+		<component anim="diacritic-dot" x="12" y="-16"/>
+	</composite>
+
+	<!-- Digraphs & ligatures -->
+	<composite char="Ĳ">
+		<component anim="character-i-capital"/>
+		<component anim="character-j-capital" x="32"/>
+	</composite>
+	<composite char="ĳ">
+		<component anim="character-i-lowercase"/>
+		<component anim="character-j-lowercase" x="-3" y="-15"/>
+	</composite>
+	<composite char="Ǆ">
+		<component anim="character-d-capital"/>
+		<component anim="character-z-capital" x="45"/>
+		<component anim="diacritic-circumflex" x="50" y="49" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ǅ">
+		<component anim="character-d-capital"/>
+		<component anim="character-z-lowercase" x="47"/>
+		<component anim="diacritic-circumflex" x="53" y="33" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ǆ">
+		<component anim="character-d-lowercase"/>
+		<component anim="character-z-lowercase" x="32"/>
+		<component anim="diacritic-circumflex" x="38" y="33" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ǉ">
+		<component anim="character-l-capital"/>
+		<component anim="character-j-capital" x="33"/>
+	</composite>
+	<composite char="ǈ">
+		<component anim="character-l-capital"/>
+		<component anim="character-j-lowercase" x="18" y="-15"/>
+	</composite>
+	<composite char="ǉ">
+		<component anim="character-l-lowercase"/>
+		<component anim="character-j-lowercase" x="-6" y="-15"/>
+	</composite>
+	<composite char="Ǌ">
+		<component anim="character-n-capital"/>
+		<component anim="character-j-capital" x="33"/>
+	</composite>
+	<composite char="ǋ">
+		<component anim="character-n-capital"/>
+		<component anim="character-j-lowercase" x="16" y="-15"/>
+	</composite>
+	<composite char="ǌ">
+		<component anim="character-n-lowercase"/>
+		<component anim="character-j-lowercase" x="11" y="-15"/>
+	</composite>
+	<composite char="Ǳ">
+		<component anim="character-d-capital"/>
+		<component anim="character-z-capital" x="45"/>
+	</composite>
+	<composite char="ǲ">
+		<component anim="character-d-capital"/>
+		<component anim="character-z-lowercase" x="46"/>
+	</composite>
+	<composite char="ǳ">
+		<component anim="character-d-lowercase"/>
+		<component anim="character-z-lowercase" x="31"/>
+	</composite>
+	<composite char="ŉ">
+		<component anim="diacritic-apostophe" y="24"/>
+		<component anim="character-n-lowercase" x="12"/>
+	</composite>
+	<composite char="ð">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-stroke60" x="3" y="6" scaleX="0.65" scaleY="0.55" flipX="true" flipY="false"/>
+		<component anim="diacritic-stroke0-short" x="1" y="35" scaleX="0.6" scaleY="0.65" angle="-25"/>
+	</composite>
+	<composite char="ŋ">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-hookvertical" x="5" y="-18"/>
+	</composite>
+	<composite char="Ŋ">
+		<component anim="character-n-capital"/>
+		<component anim="diacritic-hookvertical" x="10" y="-18"/>
+	</composite>
+	<composite char="ſ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-hookvertical" y="25" scaleX="0.9" scaleY="0.8" flipX="true" flipY="true"/>
+	</composite>
+	<composite char="ƒ">
+		<component anim="character-f-lowercase"/>
+		<component anim="diacritic-hookvertical" x="-11" y="-16"/>
+	</composite>
+	<composite char="Ƒ">
+		<component anim="character-f-capital"/>
+		<component anim="diacritic-hookvertical" x="-10" y="-20"/>
+	</composite>
+
+	<!-- Currency, math & symbols -->
+	<composite char="—">
+		<component anim="character-minus" x="20" y="20" scaleX="2"/>
+	</composite>
+	<composite char="«">
+		<component anim="character-anglebracket-left" y="-10" scaleX="0.55" scaleY="0.55"/>
+		<component anim="character-anglebracket-left" x="12" y="-10" scaleX="0.55" scaleY="0.55"/>
+	</composite>
+	<composite char="»">
+		<component anim="character-anglebracket-right" y="-10" scaleX="0.55" scaleY="0.55"/>
+		<component anim="character-anglebracket-right" x="12" y="-10" scaleX="0.55" scaleY="0.55"/>
+	</composite>
+	<composite char="±">
+		<component anim="character-plus" y="16"/>
+		<component anim="character-minus" x="2" y="2"/>
+	</composite>
+	<composite char="÷">
+		<component anim="diacritic-dot" x="12" y="36"/>
+		<component anim="character-minus" y="20"/>
+		<component anim="diacritic-dot" x="12" y="3"/>
+	</composite>
+	<composite char="≠">
+		<component anim="character-equal" y="13"/>
+		<component anim="diacritic-stroke45-short" x="4" y="13" scaleY="1.5"/>
+	</composite>
+	<composite char="≤">
+		<component anim="character-anglebracket-left" y="6" scaleX="0.85" scaleY="0.75"/>
+		<component anim="character-minus" scaleX="0.85" scaleY="0.8"/>
+	</composite>
+	<composite char="≥">
+		<component anim="character-anglebracket-right" y="6" scaleX="0.85" scaleY="0.75"/>
+		<component anim="character-minus" scaleX="0.85" scaleY="0.8"/>
+	</composite>
+	<composite char="¢">
+		<component anim="character-c-lowercase"/>
+		<component anim="diacritic-stroke90-short" x="12" y="-2" scaleX="0.6"/>
+	</composite>
+	<composite char="¨">
+		<component anim="diacritic-dot" y="38"/>
+		<component anim="diacritic-dot" x="18" y="38"/>
+	</composite>
+	<composite char="…">
+		<component anim="character-period"/>
+		<component anim="character-period" x="15"/>
+		<component anim="character-period" x="30"/>
+	</composite>
+	<composite char="€">
+		<component anim="character-c-capital"/>
+		<component anim="diacritic-stroke0-short" x="-6" y="30" scaleX="0.95" scaleY="0.8"/>
+		<component anim="diacritic-stroke0-short" x="-6" y="18" scaleX="0.95" scaleY="0.8"/>
+	</composite>
+	<composite char="¥">
+		<component anim="character-y-capital"/>
+		<component anim="diacritic-stroke0-short" x="4" y="13" scaleX="0.9" scaleY="0.8"/>
+		<component anim="diacritic-stroke0-short" x="4" y="4" scaleX="0.9" scaleY="0.8"/>
+	</composite>
+	<composite char="™">
+		<component anim="character-t-capital" x="-14" y="20" scaleX="0.35" scaleY="0.35"/>
+		<component anim="character-m-capital" y="18" scaleX="0.35" scaleY="0.35"/>
+	</composite>
+
+	<!-- Other -->
+	<composite char="ǻ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-ring" x="6" y="40"/>
+		<component anim="diacritic-acute" x="15" y="61"/>
+	</composite>
+	<composite char="Ǻ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-ring" x="11" y="61"/>
+		<component anim="diacritic-acute" x="20" y="82"/>
+	</composite>
+	<composite char="ǿ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-stroke45-short" x="-2" y="-1"/>
+		<component anim="diacritic-acute" x="12" y="33"/>
+	</composite>
+	<composite char="Ǿ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-stroke45-long" x="-2" y="2"/>
+		<component anim="diacritic-acute" x="18" y="55"/>
+	</composite>
+	<composite char="ǟ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-dot" x="1" y="40"/>
+		<component anim="diacritic-dot" x="19" y="40"/>
+		<component anim="diacritic-macron" x="-4" y="56"/>
+	</composite>
+	<composite char="Ǟ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-dot" x="7" y="61"/>
+		<component anim="diacritic-dot" x="25" y="61"/>
+		<component anim="diacritic-macron" x="2" y="77"/>
+	</composite>
+	<composite char="ǡ">
+		<component anim="character-a-lowercase"/>
+		<component anim="diacritic-dot" x="10" y="40"/>
+		<component anim="diacritic-macron" x="-4" y="56"/>
+	</composite>
+	<composite char="Ǡ">
+		<component anim="character-a-capital"/>
+		<component anim="diacritic-dot" x="16" y="61"/>
+		<component anim="diacritic-macron" x="2" y="77"/>
+	</composite>
+	<composite char="ḉ">
+		<component anim="character-c-lowercase"/>
+		<component anim="diacritic-cadilla" x="9" y="-19"/>
+		<component anim="diacritic-acute" x="13" y="34"/>
+	</composite>
+	<composite char="Ḉ">
+		<component anim="character-c-capital"/>
+		<component anim="diacritic-cadilla" x="14" y="-19"/>
+		<component anim="diacritic-acute" x="22" y="58"/>
+	</composite>
+	<composite char="ḝ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-cadilla" x="9" y="-19"/>
+		<component anim="diacritic-breve" x="3" y="39"/>
+	</composite>
+	<composite char="Ḝ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-cadilla" x="8" y="-19"/>
+		<component anim="diacritic-breve" x="2" y="55"/>
+	</composite>
+	<composite char="ḕ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-macron" x="-4" y="40"/>
+		<component anim="diacritic-acute" x="3" y="52" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ḕ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-macron" x="-5" y="56"/>
+		<component anim="diacritic-acute" x="1" y="68" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ḗ">
+		<component anim="character-e-lowercase"/>
+		<component anim="diacritic-macron" x="-4" y="40"/>
+		<component anim="diacritic-acute" x="12" y="52"/>
+	</composite>
+	<composite char="Ḗ">
+		<component anim="character-e-capital"/>
+		<component anim="diacritic-macron" x="-5" y="56"/>
+		<component anim="diacritic-acute" x="12" y="68"/>
+	</composite>
+	<composite char="ḯ">
+		<component anim="character-l-lowercase" y="-10" scaleY="0.7"/>
+		<component anim="diacritic-dot" x="-9" y="35"/>
+		<component anim="diacritic-dot" x="7" y="35"/>
+		<component anim="diacritic-acute" x="3" y="50"/>
+	</composite>
+	<composite char="Ḯ">
+		<component anim="character-i-capital"/>
+		<component anim="diacritic-dot" x="2" y="54"/>
+		<component anim="diacritic-dot" x="20" y="54"/>
+		<component anim="diacritic-acute" x="15" y="69"/>
+	</composite>
+	<composite char="ḹ">
+		<component anim="character-l-lowercase"/>
+		<component anim="diacritic-dot" x="-1" y="-16"/>
+		<component anim="diacritic-macron" x="-16" y="51"/>
+	</composite>
+	<composite char="Ḹ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-dot" x="9" y="-15"/>
+		<component anim="diacritic-macron" x="-13" y="59"/>
+	</composite>
+	<composite char="ṑ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-macron" x="-6" y="35"/>
+		<component anim="diacritic-acute" x="1" y="47" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ṑ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-macron" y="57"/>
+		<component anim="diacritic-acute" x="7" y="69" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ṓ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-macron" x="-6" y="35"/>
+		<component anim="diacritic-acute" x="12" y="47"/>
+	</composite>
+	<composite char="Ṓ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-macron" y="57"/>
+		<component anim="diacritic-acute" x="17" y="69"/>
+	</composite>
+	<composite char="ṍ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-tilde" y="34"/>
+		<component anim="diacritic-acute" x="13" y="53"/>
+	</composite>
+	<composite char="Ṍ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-tilde" x="5" y="56"/>
+		<component anim="diacritic-acute" x="19" y="75"/>
+	</composite>
+	<composite char="ṏ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-tilde" x="1" y="34"/>
+		<component anim="diacritic-dot" x="1" y="54"/>
+		<component anim="diacritic-dot" x="19" y="54"/>
+	</composite>
+	<composite char="Ṏ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-tilde" x="6" y="56"/>
+		<component anim="diacritic-dot" x="7" y="76"/>
+		<component anim="diacritic-dot" x="25" y="76"/>
+	</composite>
+	<composite char="ǭ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-ogonek" x="4" y="-15"/>
+		<component anim="diacritic-macron" x="-6" y="35"/>
+	</composite>
+	<composite char="Ǭ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-ogonek" x="8" y="-15"/>
+		<component anim="diacritic-macron" y="57"/>
+	</composite>
+	<composite char="ṝ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-dot" y="-15"/>
+		<component anim="diacritic-macron" x="-9" y="32"/>
+	</composite>
+	<composite char="Ṝ">
+		<component anim="character-r-capital"/>
+		<component anim="diacritic-dot" x="16" y="-15"/>
+		<component anim="diacritic-macron" x="-2" y="58"/>
+	</composite>
+	<composite char="ṥ">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-acute" x="6" y="36"/>
+		<component anim="diacritic-dot" x="7" y="55"/>
+	</composite>
+	<composite char="Ṥ">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-acute" x="10" y="56"/>
+		<component anim="diacritic-dot" x="12" y="75"/>
+	</composite>
+	<composite char="ṧ">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-circumflex" x="2" y="37" flipX="false" flipY="true"/>
+		<component anim="diacritic-dot" x="7" y="57"/>
+	</composite>
+	<composite char="Ṧ">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-circumflex" x="6" y="57" flipX="false" flipY="true"/>
+		<component anim="diacritic-dot" x="12" y="77"/>
+	</composite>
+	<composite char="ṩ">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-dot" x="7" y="-16"/>
+		<component anim="diacritic-dot" x="7" y="37"/>
+	</composite>
+	<composite char="Ṩ">
+		<component anim="character-s-capital"/>
+		<component anim="diacritic-dot" x="11" y="-15"/>
+		<component anim="diacritic-dot" x="12" y="57"/>
+	</composite>
+	<composite char="ṹ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-tilde" x="1" y="35"/>
+		<component anim="diacritic-acute" x="9" y="54"/>
+	</composite>
+	<composite char="Ṹ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-tilde" x="4" y="53"/>
+		<component anim="diacritic-acute" x="12" y="72"/>
+	</composite>
+	<composite char="ṻ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-macron" x="-4" y="36"/>
+		<component anim="diacritic-dot" x="1" y="49"/>
+		<component anim="diacritic-dot" x="19" y="49"/>
+	</composite>
+	<composite char="Ṻ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-macron" x="-1" y="54"/>
+		<component anim="diacritic-dot" x="4" y="67"/>
+		<component anim="diacritic-dot" x="22" y="67"/>
+	</composite>
+	<composite char="ǖ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-dot" x="1" y="35"/>
+		<component anim="diacritic-dot" x="19" y="35"/>
+		<component anim="diacritic-macron" x="-4" y="51"/>
+	</composite>
+	<composite char="Ǖ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-dot" x="4" y="53"/>
+		<component anim="diacritic-dot" x="22" y="53"/>
+		<component anim="diacritic-macron" x="-1" y="69"/>
+	</composite>
+	<composite char="ǘ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-dot" x="1" y="35"/>
+		<component anim="diacritic-dot" x="19" y="35"/>
+		<component anim="diacritic-acute" x="15" y="50"/>
+	</composite>
+	<composite char="Ǘ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-dot" x="4" y="53"/>
+		<component anim="diacritic-dot" x="22" y="53"/>
+		<component anim="diacritic-acute" x="17" y="68"/>
+	</composite>
+	<composite char="ǚ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-dot" x="1" y="35"/>
+		<component anim="diacritic-dot" x="19" y="35"/>
+		<component anim="diacritic-circumflex" x="5" y="51" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="Ǚ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-dot" x="4" y="53"/>
+		<component anim="diacritic-dot" x="22" y="53"/>
+		<component anim="diacritic-circumflex" x="8" y="69" flipX="false" flipY="true"/>
+	</composite>
+	<composite char="ǜ">
+		<component anim="character-u-lowercase"/>
+		<component anim="diacritic-dot" x="1" y="35"/>
+		<component anim="diacritic-dot" x="19" y="35"/>
+		<component anim="diacritic-acute" x="3" y="50" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="Ǜ">
+		<component anim="character-u-capital"/>
+		<component anim="diacritic-dot" x="4" y="53"/>
+		<component anim="diacritic-dot" x="22" y="53"/>
+		<component anim="diacritic-acute" x="6" y="68" flipX="true" flipY="false"/>
+	</composite>
+	<composite char="ȫ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-dot" x="-1" y="34"/>
+		<component anim="diacritic-dot" x="17" y="34"/>
+		<component anim="diacritic-macron" x="-6" y="50"/>
+	</composite>
+	<composite char="Ȫ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-dot" x="5" y="56"/>
+		<component anim="diacritic-dot" x="23" y="56"/>
+		<component anim="diacritic-macron" y="72"/>
+	</composite>
+	<composite char="ȭ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-tilde" x="-1" y="34"/>
+		<component anim="diacritic-macron" x="-6" y="54"/>
+	</composite>
+	<composite char="Ȭ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-tilde" x="4" y="56"/>
+		<component anim="diacritic-macron" y="76"/>
+	</composite>
+	<composite char="ȱ">
+		<component anim="character-o-lowercase"/>
+		<component anim="diacritic-dot" x="8" y="34"/>
+		<component anim="diacritic-macron" x="-5" y="50"/>
+	</composite>
+	<composite char="Ȱ">
+		<component anim="character-o-capital"/>
+		<component anim="diacritic-dot" x="14" y="56"/>
+		<component anim="diacritic-macron" x="1" y="72"/>
+	</composite>
+	<composite char="Ɫ">
+		<component anim="character-l-capital"/>
+		<component anim="diacritic-tilde" x="-10" y="20"/>
+	</composite>
+	<composite char="ᵬ">
+		<component anim="character-b-lowercase"/>
+		<component anim="diacritic-tilde" x="-10" y="30"/>
+	</composite>
+	<composite char="ᵭ">
+		<component anim="character-d-lowercase"/>
+		<component anim="diacritic-tilde" x="10" y="30"/>
+	</composite>
+	<composite char="ᵮ">
+		<component anim="character-f-lowercase"/>
+		<component anim="diacritic-tilde" x="-10" y="-1" scaleX="0.85" scaleY="0.5"/>
+	</composite>
+	<composite char="ᵯ">
+		<component anim="character-m-lowercase"/>
+		<component anim="diacritic-tilde" x="5" scaleX="2" scaleY="0.5"/>
+	</composite>
+	<composite char="ᵰ">
+		<component anim="character-n-lowercase"/>
+		<component anim="diacritic-tilde" x="-2" y="4" scaleX="1.2" scaleY="0.5"/>
+	</composite>
+	<composite char="ᵱ">
+		<component anim="character-p-lowercase" y="-15"/>
+		<component anim="diacritic-tilde" x="-10" y="-13" scaleY="0.6"/>
+	</composite>
+	<composite char="ᵲ">
+		<component anim="character-r-lowercase"/>
+		<component anim="diacritic-tilde" x="-8" y="3" scaleY="0.6"/>
+	</composite>
+	<composite char="ᵴ">
+		<component anim="character-s-lowercase"/>
+		<component anim="diacritic-tilde" x="-2" y="8" scaleY="0.5"/>
+	</composite>
+	<composite char="ᵵ">
+		<component anim="character-t-lowercase"/>
+		<component anim="diacritic-tilde" x="-2" y="5" scaleX="0.9" scaleY="0.7"/>
+	</composite>
+	<composite char="ᵶ">
+		<component anim="character-z-lowercase"/>
+		<component anim="diacritic-tilde" x="4" y="7" scaleY="0.5"/>
+	</composite>
 </alphabetFont>

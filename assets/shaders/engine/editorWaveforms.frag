@@ -1,7 +1,4 @@
-// this causes issues apparently?? need to check GLSLSourceAssembler
-// but it could just be unnecessary too anyway
-// if not, put this also in editorWaveformsRainbow.frag
-//#version 120
+// i think i wanna rewrite waveforms so bad
 
 #pragma header
 
@@ -21,34 +18,31 @@ uniform vec2 waveformSize;
 
 uniform bool lowDetail;
 
-float catmullRom(
-	float p0, float p1, float p2, float p3,
-	float t
-) {
-	float t2 = t * t;
-	float t3 = t2 * t;
+uniform float volume;
 
-	return 0.5 * (
-		(2.0 * p1) +
-		(-p0 + p2) * t +
-		(2.0*p0 - 5.0*p1 + 4.0*p2 - p3) * t2 +
-		(-p0 + 3.0*p1 - 3.0*p2 + p3) * t3
-	);
-}
+float getAmplitude(float x) {
+	#if (defined(GL_ES) || __VERSION__ < 130)
+	float pixelID = floor(x / 3.0);
+	vec4 pixel = texture2D(waveformTexture, vec2(mod(pixelID, waveformSize.x) + 0.5, floor(pixelID / waveformSize.x) + 0.5) / waveformSize);
 
-float getAmplitude(vec2 pixel) {
-	float pixelID = floor((pixel.y+pixelOffset)/3.0);
+	float channel = x - pixelID * 3.0;
+	if (channel < 1.0) return pixel.r * volume;
+	else if (channel < 2.0) return pixel.g * volume;
+	else return pixel.b * volume;
+	#else
+	if (x < 0.0) return 0.0;
 
-	// TODO: INVESTIGATE THE 1.+ AND WHY IT WORKS (SRSLY I GOT NO CLUE) -lunar
-	// Somehow using 0.999 instead of 1.0 fixes weird glitches on some systems -Ne_Eo
-	vec2 wavePixel = vec2(mod(pixelID, waveformSize.x), 0.999+floor(pixelID/waveformSize.x));
-	vec4 waveData = texture2D(waveformTexture, wavePixel / waveformSize);
+	uint width = uint(waveformSize.x);
 
-	int id = int(mod(wavePixel.x, 3.0));
-	if(id == 0) return waveData.r;
-	if(id == 1) return waveData.g;
-	if(id == 2) return waveData.b;
-	return 0.0;
+	uint i = uint(x);
+	uint pixelID = uint(x / 3.0);
+	ivec2 coord = ivec2(int((pixelID % width)), int(pixelID / width));
+	if (coord.x >= int(waveformSize.x) || coord.y >= int(waveformSize.y)) return 0.0;
+
+	int channel = int(x) - int(pixelID) * 3;
+	vec4 pixel = texelFetch(waveformTexture, coord, 0);
+	return (channel == 0 ? pixel.r : (channel == 1 ? pixel.g : pixel.b)) * volume;
+	#endif
 }
 
 float getAmpWidth(float amplitude) {
@@ -66,15 +60,15 @@ float getHighlight(float ampWidth) {
 	return 1.0-(abs(mappedCoord-0.5)*2.0);
 }
 
-void outlineWaveform(vec2 pixel, vec2 offset) {
-	float amplitude = getAmplitude(pixel - offset);
+vec4 outlineWaveform(vec2 pixel, vec2 offset) {
+	float amplitude = getAmplitude(pixel.y - offset.y);
 	float ampWidth = (1.0-amplitude) * textureRes.x;
 
-	if (!inWaveForm(pixel, ampWidth))
-		gl_FragColor -= outlineColor*mix(0.5, 0.8, amplitude);
+	if (inWaveForm(pixel, ampWidth)) return vec4(0.0);
+	else return outlineColor*mix(0.5, 0.8, amplitude);
 }
 
-void highDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
+vec4 highDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
 	vec3 gradientColor = mix(gradient1, gradient2, openfl_TextureCoordv.x);
 	gradientColor *= pixel.y+pixelOffset>playerPosition ? 0.7 : 1.0;
 	gradientColor = mix(gradientColor, gradientColor * vec3(1.8), map(getHighlight(amplitude), 0.0, 1.0, 0.5, 1.0));
@@ -83,25 +77,27 @@ void highDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
 	if (inWaveForm(pixel, ampWidthHighlight))
 		gradientColor = mix(gradientColor, gradientColor * vec3(1.8), map(getHighlight(ampWidthHighlight), 0.0, 1.0, 0.5, 1.0));
 
-	gl_FragColor = vec4(vec3(gradientColor * mix(0.5, 0.8, amplitude))*openfl_Alphav, openfl_Alphav);
-
-	outlineWaveform(pixel, vec2(0.0, -1.0));
-	outlineWaveform(pixel, vec2(0.0, 1.0));
+	return vec4(vec3(gradientColor * mix(0.5, 0.8, amplitude))*openfl_Alphav, openfl_Alphav)
+		- outlineWaveform(pixel, vec2(0.0, -1.0))
+		- outlineWaveform(pixel, vec2(0.0, 1.0));
 }
 
-void lowDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
-	gl_FragColor = vec4(lowDetailCol * (pixel.y+pixelOffset>playerPosition ? 0.7 : 1.0), 1.0);
+vec4 lowDetailWaveform(vec2 pixel, float amplitude, float ampWidth) {
+	return vec4(lowDetailCol * (pixel.y+pixelOffset>playerPosition ? 0.7 : 1.0), 1.0);
 }
 
 void main()
 {
 	vec2 pixel = openfl_TextureCoordv * textureRes;
-	float amplitude = getAmplitude(pixel);
+	pixel.y += pixelOffset;
+
+	float amplitude = getAmplitude(pixel.y);
 	float ampWidth = getAmpWidth(amplitude);
 
-	gl_FragColor = vec4(0.0);
-	if (!inWaveForm(pixel, ampWidth)) return;
+	vec4 col;
+	if (!inWaveForm(pixel, ampWidth)) col = vec4(0.0);
+	else if (lowDetail) col = lowDetailWaveform(pixel, amplitude, ampWidth);
+	else col = highDetailWaveform(pixel, amplitude, ampWidth);
 
-	if (lowDetail) lowDetailWaveform(pixel, amplitude, ampWidth);
-	else highDetailWaveform(pixel, amplitude, ampWidth);
+	gl_FragColor = col;
 }

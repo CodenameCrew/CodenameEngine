@@ -77,18 +77,8 @@ final class WindowUtils {
 	 * Resets the window icon to the application or mod default icons.
 	**/
 	public static function resetIcon() {
-		if (Flags.modIconImages.length > 0) Lib.application.window.setIcon(Flags.modIconImages[0]);
-
-		#if windows
-		final smallMetric = Windows.getWindowIconMetrics(false);
-
-		var image:Image = Flags.modIconImages[0], i = Flags.modIconImages.length;
-		while (i-- > 0)
-			if (smallMetric <= Math.max((image = Flags.modIconImages[i]).width, image.height)) break;
-
-		if (image != null && (image != Flags.modIconImages[0] || smallMetric == Math.max(image.width, image.height)))
-			Windows.setWindowIconImage(false, Lib.application.window.title, image);
-		#end
+		if (Flags.modIconImages.length == 0) Lib.application.window.setIcon(null);
+		else Lib.application.window.setIcons(Flags.modIconImages);
 	}
 
 	/**

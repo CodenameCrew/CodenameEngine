@@ -1,0 +1,199 @@
+name: Publish to itch.io
+
+permissions:
+  contents: read
+on:
+  release:
+    types: [published]
+  workflow_run:
+    workflows: ["Create Release Builds"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (e.g. v1.0.5)"
+        required: true
+        type: string
+      force:
+        description: "Skip version checks (required for tags like vX.X.X-SOMETHING)?"
+        type: boolean
+        default: false
+
+jobs:
+  push:
+    name: Push to itch.io
+    environment: itch
+    if: >-
+      ${{ (github.event_name != 'release' || !github.event.release.prerelease) &&
+          (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: itch-publish
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ITCH_GAME: ${{ vars.ITCH_GAME }}
+
+    steps:
+      - name: Find the release
+        id: release
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+
+          skip() {
+            if [ "$EVENT" = workflow_dispatch ]; then
+              echo "::error::$1"
+              exit 1
+            fi
+            echo "::notice::$1"
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+
+          case "$EVENT" in
+            release)
+              tag="$RELEASE_TAG"
+              ;;
+            workflow_run)
+              tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" | jq -r --arg sha "$RUN_SHA" '
+                [.[] | select(.target_commitish == $sha and .draft == false and .prerelease == false)]
+                | sort_by(.published_at) | last | .tag_name // empty')
+              ;;
+            *)
+              tag="$INPUT_TAG"
+              ;;
+          esac
+          [ -n "$tag" ] || skip "No public release found."
+
+          if ! state=$(gh release view "$tag" --json isDraft,isPrerelease --jq '"\(.isDraft) \(.isPrerelease)"' 2>/dev/null); then
+            skip "Release $tag was not found."
+          fi
+          [ "$state" = "false false" ] || skip "Release $tag is a draft or a prerelease."
+
+          version="${tag#v}"
+
+          stable=$(gh release list --exclude-drafts --limit 200 --json tagName,isPrerelease \
+            --jq '.[] | select(.isPrerelease | not) | .tagName | ltrimstr("v")' \
+            | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' || true)
+
+          newest=$(printf '%s\n' "$stable" | sort -V | tail -n1)
+          latest=false
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            newest=$(printf '%s\n%s\n' "$stable" "$version" | grep . | sort -V | tail -n1)
+            [ "$newest" = "$version" ] && latest=true
+          fi
+
+          if [ "$latest" != true ] && [ "$FORCE" != true ]; then
+            skip "Release $tag is not the newest stable release (${newest:-none} is). Use 'force' to push it anyway."
+          fi
+
+          {
+            echo "found=true"
+            echo "tag=$tag"
+            echo "version=$version"
+            echo "newest=$newest"
+            echo "latest=$latest"
+          } >> "$GITHUB_OUTPUT"
+          echo "Release: $tag (newest stable release: ${newest:-none}, this is the newest: $latest)"
+
+      - name: Download the release builds
+        if: steps.release.outputs.found == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          gh release download "$TAG" --dir downloads \
+            --pattern '*-Windows.zip' \
+            --pattern '*-Linux.zip' \
+            --pattern '*-Linux-ARM64.zip' \
+            --pattern '*-Mac.tar.gz'
+          ls -l downloads
+
+      - name: Get the itch.io manifest
+        if: steps.release.outputs.found == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: packaging/itch/.itch.toml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Prepare the folders to push
+        if: steps.release.outputs.found == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+        run: |
+          set -euo pipefail
+
+          one() {
+            local found
+            found=$(compgen -G "downloads/$1" || true)
+            if [ "$(printf '%s\n' "$found" | grep -c .)" -ne 1 ]; then
+              echo "::error::Expected exactly one asset matching '$1' in release $TAG, found: ${found:-none}" >&2
+              return 1
+            fi
+            printf '%s\n' "$found"
+          }
+
+          for channel in windows-build linux-build linux-arm-build; do
+            case "$channel" in
+              windows-build)   asset='*-Windows.zip' ;;
+              linux-build)     asset='*-Linux.zip' ;;
+              linux-arm-build) asset='*-Linux-ARM64.zip' ;;
+            esac
+            file=$(one "$asset")
+            mkdir -p "push/$channel"
+            unzip -q "$file" -d "push/$channel"
+          done
+
+          file=$(one '*-Mac.tar.gz')
+          mkdir -p push/macos-build
+          tar -xzf "$file" -C push/macos-build
+
+          chmod +x push/linux-build/CodenameEngine \
+                   push/linux-arm-build/CodenameEngine \
+                   push/macos-build/CodenameEngine.app/Contents/MacOS/CodenameEngine
+
+          [ -f packaging/itch/.itch.toml ] || { echo "::error::packaging/itch/.itch.toml is missing on the default branch" >&2; exit 1; }  # better safe than sorry once more
+          for channel in windows-build macos-build linux-build linux-arm-build; do
+            cp packaging/itch/.itch.toml "push/$channel/.itch.toml"
+          done
+
+          find push -maxdepth 2 | sort
+
+      - name: Install butler
+        if: steps.release.outputs.found == 'true'
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/butler/butler" -V
+
+      - name: Push to itch.io
+        if: steps.release.outputs.found == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          TAG: ${{ steps.release.outputs.tag }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          : "${ITCH_GAME:?Set the variable ITCH_GAME (user/game) in the 'itch' environment}"
+          : "${BUTLER_API_KEY:?Set the secret BUTLER_API_KEY in the 'itch' environment}"
+
+          for channel in windows-build macos-build linux-build linux-arm-build; do
+            butler push "push/$channel" "$ITCH_GAME:$channel" --userversion "$VERSION" --if-changed
+          done
+
+          {
+            echo "### Pushed $TAG to itch.io"
+            echo
+            echo "Version on itch.io: $VERSION"
+            echo "Channels: windows-build, macos-build, linux-build, linux-arm-build"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,18 +1,31 @@
 name: Mac OS Builds
 
+permissions:
+  contents: read
 on:
   push:
+  pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
-
+  workflow_call:
+    inputs:
+      release:
+        description: "Release kind of build?"
+        type: boolean
+        default: false
+concurrency:
+  group: macos-build-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  HXCPP_OPTIMIZE_LINK: 1
 
 jobs:
   intel_build:
     name: Mac OS x64 Build
-    permissions: write-all
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - name: Pulling the new commit
         uses: actions/checkout@v7
@@ -32,19 +45,17 @@ jobs:
       #       export/release/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          haxelib --always --quiet --global --skip-dependencies update haxelib
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          arch -x86_64 haxelib run lime rebuild mac -nocolor -release
-          arch -x86_64 haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
-      - name: Tar files
-        run: tar -zcvf CodenameEngine.tar.gz -C export/release/macos/bin .
+          haxelib run lime build mac ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }}
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-x64
-          path: CodenameEngine.tar.gz
+          name: Codename Engine-Mac-x64
+          path: export/release/macos/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:
@@ -75,7 +86,6 @@ jobs:
 
   arm_build:
     name: Mac OS ARM64 Build
-    permissions: write-all
     runs-on: macos-26
     steps:
       - name: Pulling the new commit
@@ -96,19 +106,17 @@ jobs:
       #       export/release/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-lime-rebuild --no-gitcheck
+          haxelib --always --quiet --global --skip-dependencies update haxelib
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
-          haxelib run lime rebuild mac -nocolor -release
-          haxelib run lime build mac -DCOMPILE_EXPERIMENTAL
-      - name: Tar files
-        run: tar -zcvf CodenameEngine.tar.gz -C export/release/macos/bin .
+          haxelib run lime build mac ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }}
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine-ARM64
-          path: CodenameEngine.tar.gz
+          name: Codename Engine-Mac-ARM64
+          path: export/release/macos/bin/
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:
@@ -139,30 +147,37 @@ jobs:
 
   universal_build:
     name: Mac OS Universal Build
-    permissions: write-all
+    permissions:
+      contents: read
+      actions: write
     runs-on: macos-26
     needs:
       - intel_build
       - arm_build
     steps:
+      - name: Download Packaging related files
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            packaging/mac/crash_guide.txt
+            LICENSE
+            NOTICE
+          sparse-checkout-cone-mode: false  # just to avoid downloading the entire folder if in the future we add more stuff
       - name: Download Mac OS x64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-x64
+          name: Codename Engine-Mac-x64
           path: intel
       - name: Download Mac OS ARM64 Full Build
         uses: actions/download-artifact@v8
         with:
-          name: Codename Engine-ARM64
+          name: Codename Engine-Mac-ARM64
           path: arm
-      - name: Tar files (x64)
-        run: tar -xvf intel/CodenameEngine.tar.gz -C intel
-      - name: Tar files (ARM64)
-        run: tar -xvf arm/CodenameEngine.tar.gz -C arm
-      - name: Removing ARM64 and x64 artifacts
+      - name: Removing ARM64 and x64 artifacts  # pr's tokens are limited for security reasons so not letting this run with pull requests
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: geekyeggo/delete-artifact@v6
         with:
-          name: Codename Engine-*
+          name: Codename Engine-Mac-*
       - name: Creating Universal App Bundle
         shell: bash
         run: |
@@ -172,19 +187,23 @@ jobs:
           cp -R intel/CodenameEngine.app CodenameEngine.app
           lipo -create "$INTEL/CodenameEngine" "$ARM/CodenameEngine" -output "$BIN/CodenameEngine"
           lipo -create "$INTEL/lime.ndll" "$ARM/lime.ndll" -output "$BIN/lime.ndll"
+          chmod +x "$BIN/CodenameEngine"
+          mkdir macosUniversal
+          cp -R CodenameEngine.app macosUniversal
+          cp packaging/mac/crash_guide.txt "macosUniversal/IF IT CRASHES AT STARTUP.txt"
+          cp LICENSE NOTICE macosUniversal
       - name: Tar files
-        run: |
-          cp "CodenameEngine.app/Contents/Resources/IF IT CRASHES AT STARTUP.txt" .
-          tar -zcvf CodenameEngine.tar.gz CodenameEngine.app "IF IT CRASHES AT STARTUP.txt"
-      - name: Uploading Universal Mac OS bundle (executable)
-        uses: actions/upload-artifact@v7
-        with:
-          name: Codename Engine (Executable Only)
-          path: |
-            CodenameEngine.app/Contents/MacOS/CodenameEngine
-            CodenameEngine.app/Contents/MacOS/lime.ndll
+        run: tar -zcvf CodenameEngine.tar.gz -C macosUniversal .
+      # - name: Uploading Universal Mac OS bundle (executable)
+      # uses: actions/upload-artifact@v7
+      # with:
+      #   name: Codename Engine (Executable Only)
+      #   path: |
+      #     macosUniversal/CodenameEngine.app/Contents/MacOS/CodenameEngine
+      #     macosUniversal/CodenameEngine.app/Contents/MacOS/lime.ndll
       - name: Uploading Universal Mac OS bundle (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
+          name: Codename Engine-Mac
           path: CodenameEngine.tar.gz
+          overwrite: true

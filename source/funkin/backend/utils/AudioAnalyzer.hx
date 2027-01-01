@@ -325,6 +325,11 @@ final class AudioAnalyzer {
 	 */
 	public var byteSize(default, null):Int;
 
+	/**
+	 * Whether or not should it ignore FlxSoundData.volume
+	 */
+	public var ignoreDataVolume:Bool = false;
+
 	var _sampleSize:Int;
 	var _mins:Array<Int> = [];
 	var _maxs:Array<Int> = [];
@@ -524,23 +529,41 @@ final class AudioAnalyzer {
 		else _sampleValue += idiv(b, data.channels);
 
 		if (c == _sampleChannel) {
-			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += _sampleValue / byteSize;
-			else _sampleOutput[_sampleIndex] = _sampleValue / byteSize;
+			if (ignoreDataVolume) {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += _sampleValue / byteSize;
+				else _sampleOutput[_sampleIndex] = _sampleValue / byteSize;
+			}
+			else {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += _sampleValue / byteSize * data.volume;
+				else _sampleOutput[_sampleIndex] = _sampleValue / byteSize * data.volume;
+			}
 			_sampleIndex++;
 		}
 	}
 
 	function _getSamplesCallbackChannel(b:Int, c:Int):Void if (_sampleIndex < _sampleOutputLength) {
 		if (c == _sampleChannel) {
-			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
-			else _sampleOutput[_sampleIndex] = b / byteSize;
+			if (ignoreDataVolume) {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
+				else _sampleOutput[_sampleIndex] = b / byteSize;
+			}
+			else {
+				if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize * data.volume;
+				else _sampleOutput[_sampleIndex] = b / byteSize * data.volume;
+			}
 			_sampleIndex++;
 		}
 	}
 
 	function _getSamplesCallback(b:Int, c:Int):Void if (_sampleIndex < _sampleOutputLength) {
-		if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
-		else _sampleOutput[_sampleIndex] = b / byteSize;
+		if (ignoreDataVolume) {
+			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize;
+			else _sampleOutput[_sampleIndex] = b / byteSize;
+		}
+		else {
+			if (_sampleOutputMerge) _sampleOutput[_sampleIndex] += b / byteSize * data.volume;
+			else _sampleOutput[_sampleIndex] = b / byteSize * data.volume;
+		}
 		_sampleIndex++;
 	}
 
@@ -575,6 +598,8 @@ final class AudioAnalyzer {
 
 	inline function _readData(startIndex:Int, endIndex:Int, callback:ReadCallback) {
 		if (endIndex > data.buffer.data.byteLength) endIndex = data.buffer.data.byteLength;
+		if (startIndex < 0) startIndex = 0;
+
 		var buffer = data.buffer.data.buffer, byteRate = data.bitsPerSample >> 3, c = 0;
 		while (startIndex < endIndex) {
 			callback(getByte(buffer, startIndex, byteRate), c);
@@ -593,20 +618,24 @@ final class AudioAnalyzer {
 		var byteRate = data.bitsPerSample >> 3, i = max - backend.queuedBuffers, buffer:ArrayBuffer, bufferLen:Int, bufferSample:Int, pos:Int, c:Int;
 
 		while (i < max && startSample < endSample) {
-			if (startSample >= (bufferSample = backend.bufferCurs[i])) {
-				if ((pos = (startSample - bufferSample) * _sampleSize) < (bufferLen = backend.bufferLens[i])) {
-					buffer = backend.bufferViews[i].buffer;
-					c = 0;
-					while (startSample < endSample) {
-						callback(getByte(buffer, pos, byteRate), c);
-						if ((pos += byteRate) >= bufferLen) {
-							startSample++;
-							break;
-						}
-						else if (++c == data.channels) {
-							c = 0;
-							startSample++;
-						}
+			bufferSample = backend.bufferCurs[i];
+			if (startSample < bufferSample) {
+				if (bufferSample >= endSample) break;
+				startSample = bufferSample;
+			}
+
+			if ((pos = (startSample - bufferSample) * _sampleSize) < (bufferLen = backend.bufferLens[i])) {
+				buffer = backend.bufferViews[i].buffer;
+				c = 0;
+				while (startSample < endSample) {
+					callback(getByte(buffer, pos, byteRate), c);
+					if ((pos += byteRate) >= bufferLen) {
+						startSample++;
+						break;
+					}
+					else if (++c == data.channels) {
+						c = 0;
+						startSample++;
 					}
 				}
 			}

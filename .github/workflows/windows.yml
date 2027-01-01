@@ -1,17 +1,30 @@
 name: Windows Builds
 
+permissions:
+  contents: read
 on:
   push:
+  pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
-
+  workflow_call:
+    inputs:
+      release:
+        description: "Release kind of build?"
+        type: boolean
+        default: false
+concurrency:
+  group: windows-build-${{ github.event_name }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
 env:
   HAXE_VERSION: 4.3.7
   HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+  HXCPP_OPTIMIZE_LINK: 1
 
 jobs:
-  build:
-    name: Windows Build
-    permissions: write-all
+  x64_build:
+    name: Windows x64 Build
     runs-on: windows-2022
     steps:
       - name: Pulling the new commit
@@ -32,23 +45,32 @@ jobs:
       #       export/release/windows/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --global update haxelib
+          haxelib --always --quiet --global --skip-dependencies update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
-        run: |
-          haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -DHXCPP_OPTIMIZE_LINK
-      - name: Uploading artifact (executable)
-        uses: actions/upload-artifact@v7
-        with:
-          name: Codename Engine (Executable Only)
-          path: |
-            export/release/windows/bin/CodenameEngine.exe
-            export/release/windows/bin/lime.ndll
+        run: haxelib run lime build windows ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }} -DHXCPP_PDB_FILE="CodenameEngine.pdb"
+      - name: Adding packaging files
+        shell: bash  # fuck the comma, at least we're sure
+        run: cp LICENSE NOTICE export/release/windows/bin/
+      # - name: Uploading artifact (executable)
+      # uses: actions/upload-artifact@v7
+      # with:
+      #   name: Codename Engine (Executable Only)
+      #   path: |
+      #     export/release/windows/bin/CodenameEngine.exe
+      #     export/release/windows/bin/lime.ndll
       - name: Uploading artifact (entire build)
         uses: actions/upload-artifact@v7
         with:
-          name: Codename Engine
+          name: Codename Engine-Windows
           path: export/release/windows/bin
+          overwrite: true  # mainly if rerunning all jobs instead of just failed ones while having some of the artifacts already uploaded
+      - name: Uploading artifact (debug symbols)
+        uses: actions/upload-artifact@v7
+        with:
+          name: Codename Engine Debug Symbols-Windows
+          path: export/release/windows/obj/CodenameEngine.pdb
+          overwrite: true
       # - name: Clearing already existing cache
       #   uses: actions/github-script@v9
       #   with:

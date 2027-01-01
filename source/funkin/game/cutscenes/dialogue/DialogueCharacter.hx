@@ -42,18 +42,18 @@ class DialogueCharacter extends FunkinSprite {
 			if(!charData.has.updateHitbox) charData.x.set("updateHitbox", "true");
 			XMLUtil.loadSpriteFromXML(this, charData, defPath, LOOP);
 
-			animation.finishCallback = (name:String) -> {
+			animation.onFinish.add((name:String) -> {
 				if(finishAnimCallback != null) finishAnimCallback(name);
 
 				if(name.endsWith("-show") || name == 'show') hasAnimation(defaultAnim) ? playAnim(defaultAnim, true) : animation.stop();
 				else if(name.endsWith("-hide") || name == 'hide') alpha = 0;
-			}
+			});
 
 			offset.set(x, y + height);
 			x = 0; y = 0;
 		} catch(e) {
 			var message:String = e.toString();
-			Logs.trace('Failed to load dialogue character $name: ${message}', ERROR, RED);
+			Logs.error('Failed to load dialogue character $name: ${message}');
 			dialogueCharScript.call("loadingError", [message]);
 		}
 

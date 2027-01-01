@@ -109,7 +109,7 @@ class ControlsUtil {
 				try {
 					access = new Access(Xml.parse(Paths.assetsTree.getSpecificAsset(source, "TEXT")).firstElement());
 				} catch(e) {
-					Logs.trace('Error while parsing controls.xml: ${Std.string(e)}', ERROR);
+					Logs.error('Error while parsing controls.xml: ${Std.string(e)}');
 				}
 
 				if (access != null) {
@@ -122,15 +122,13 @@ class ControlsUtil {
 	private static inline function parseControlsXml(xml:Access) {
 		for (category in xml.elements) {
 			for (control in category.elements) {
-				if (!control.has.name) {
-					continue;
-				} 
+				if (!control.has.name) continue;
 
 				var name = control.getAtt("name");
 				var saveName = control.getAtt("saveName").getDefault("");
 				var defaultKeyP1 = control.getAtt("keyP1").getDefault("");
 				var defaultKeyP2 = control.getAtt("keyP2").getDefault("");
-				
+
 				var keyP1:Null<FlxKey> = 0;
 				var keyP2:Null<FlxKey> = 0;
 
@@ -149,7 +147,7 @@ class ControlsUtil {
 						if (defaultKeyP1 != "") keyP1 = FlxKey.fromString(defaultKeyP1);
 						Reflect.setProperty(FlxG.save.data, "P1_"+saveName, keyP1);
 					}
-						
+
 					if (p2 != null) {
 						keyP2 = p2;
 					} else {

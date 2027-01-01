@@ -10,6 +10,7 @@ import funkin.backend.utils.XMLUtil.AnimData;
 import funkin.editors.stage.elements.*;
 import funkin.editors.stage.elements.StageSpriteButton.StageSpriteEditScreen;
 import funkin.editors.ui.UIContextMenu.UIContextMenuOption;
+import funkin.editors.ui.UIContextMenu.UIContextMenuOptionSpr;
 import funkin.editors.extra.AxisGizmo;
 import funkin.game.Character;
 import funkin.game.Stage;
@@ -124,6 +125,8 @@ class StageEditor extends UIState {
 					null,
 					{
 						label: translate("edit.editStageInfo"),
+						color: 0xFF959829, icon: 4,
+						onCreate: function (button:UIContextMenuOptionSpr) {button.label.offset.x = button.icon.offset.x = -2;},
 						onSelect: (_) -> {
 							openSubState(new UISoftcodedWindow(
 								"layouts/stage/stageInfoScreen",

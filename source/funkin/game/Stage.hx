@@ -66,7 +66,7 @@ class Stage extends FlxBasic implements IBeatReceiver {
 		stageFile = stage;
 		stagePath = Paths.xml('stages/$stageFile');
 		try if (Assets.exists(stagePath)) stageXML = new Access(Xml.parse(Assets.getText(stagePath)).firstElement())
-		catch(e) Logs.trace('Couldn\'t load stage "$stageFile": ${e.message}', ERROR);
+		catch(e) Logs.error('Couldn\'t load stage "$stageFile": ${e.message}');
 
 		if (autoLoad) loadXml(stageXML);
 	}
@@ -76,7 +76,8 @@ class Stage extends FlxBasic implements IBeatReceiver {
 	public function loadXml(xml:Access, forceLoadAll:Bool = false) {
 		if (PlayState.instance == state) {
 			stageScript = Script.create(Paths.script('data/stages/$stageFile'));
-			PlayState.instance.scripts.add(stageScript);
+			if (!(stageScript is DummyScript))
+				PlayState.instance.scripts.add(stageScript);
 			stageScript.load();
 		}
 
@@ -143,11 +144,23 @@ class Stage extends FlxBasic implements IBeatReceiver {
 						var isSolid = node.name == "solid";
 
 						var spr = new FunkinSprite();
-						(isSolid ? spr.makeSolid : spr.makeGraphic)(
-							Std.parseInt(node.att.width),
-							Std.parseInt(node.att.height),
-							(node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1
-						);
+
+						if ((node.has.color && node.att.color.contains(",")) || (node.has.colors && node.att.colors.contains(","))) {
+							spr.loadGraphic(flixel.util.FlxGradient.createGradientBitmapData(
+								Std.parseInt(node.att.width),
+								Std.parseInt(node.att.height),
+								[for (a in (node.has.color ? node.att.color : node.att.colors).split(",")) CoolUtil.getColorFromDynamic(a)],
+								node.has.chunksize ? Std.parseInt(node.att.chunksize) : 1,
+								node.has.rotation ? Std.parseInt(node.att.rotation) : 90,
+								node.has.interpolate && node.att.interpolate != "false"
+							));
+						} else {
+							(isSolid ? spr.makeSolid : spr.makeGraphic)(
+								Std.parseInt(node.att.width),
+								Std.parseInt(node.att.height),
+								(node.has.color) ? CoolUtil.getColorFromDynamic(node.att.color) : -1
+							);
+						}
 
 						if (isSolid) tempRemove(node.x, "updateHitbox");
 						for (a in ["width", "height", "color"]) tempRemove(node.x, a);
@@ -522,6 +535,18 @@ class StageCharPos extends FlxObject {
 			}
 		}
 		oldInfo = null;
+	}
+
+	public function resetCharacter(char:Character) {
+		char.scrollFactor.set(1, 1);
+		if (!Std.isOfType(FlxG.state, CharacterEditor)) {
+			char.scale.x = char.defaultScale;
+			char.scale.y = char.defaultScale;
+		}
+		char.cameraOffset -= FlxPoint.weak(camxoffset, camyoffset);
+		char.skew.set();
+		char.angle = 0;
+		char.alpha = char.zoomFactor = 1;
 	}
 }
 //@:deprecated typedef StageCharPosInfo = funkin.game.stage.Stage.StageCharPosInfo;

@@ -11,7 +11,7 @@
 		<str id="optionsTree.controls-desc">Change Controls for Player 1 and Player 2!</str>
 
 		<str id="optionsTree.gameplay-name">Gameplay</str>
-		<str id="optionsTree.gameplay-desc">Change Gameplay options such as Downscroll, Scroll Speed, Naughtyness...</str>
+		<str id="optionsTree.gameplay-desc">Change Gameplay options such as Downscroll, Song Offset, Naughtyness...</str>
 		<str id="optionsTree.gameplay.advanced-desc">Change more advanced options such as Streaming Audio...</str>
 
 		<str id="optionsTree.appearance-name">Appearance</str>
@@ -49,6 +49,7 @@
 		<group name="engine" prefix="engine.">
 			<str id="switchMod">Switch Mod</str>
 			<str id="fpsCounter">FPS Counter</str>
+			<str id="fullscreen">Fullscreen</str>
 		</group>
 
 		<str id="category.volume">Volume</str>
@@ -181,11 +182,15 @@
 		<str id="forceCrash-name">Force Crash</str>
 		<str id="forceCrash-desc">Select this option to force a crash.</str>
 
-		<str id="betaUpdates-name">Nightly Updates</str>
-		<str id="betaUpdates-desc">If checked, will also include nightly builds (the engine repository's commit updates basically, using Actions' builds) in the update checking.</str>
+		<str id="allowUpdates-name">Allow Updates</str>
+		<str id="allowUpdates-desc">Should the game check for updates for you?</str>
+		
+		<str id="allowReleaseCandidates-name">Allow Pre-Releases</str>
+		<str id="allowReleaseCandidates-desc">Do you want to include Pre-Releases in the check?</str>
 
 		<str id="checkForUpdates-name">Check for Updates</str>
-		<str id="checkForUpdates-desc">Select this option to check for new engine updates.</str>
+		<str id="checkForUpdates-desc">Select this option to check for new engine updates. Holding shift will forcefully check and update.</str>
+		<str id="checkForUpdates-check">Checking...</str>
 		<str id="checkForUpdates-noUpdateFound">No update found.</str>
 
 		<str id="devMode-name">Developer Mode</str>
