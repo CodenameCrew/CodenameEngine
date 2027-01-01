@@ -16,8 +16,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	public var caretSpr:FlxSprite;
 	public var scrollBar:UIScrollBar;
 	public var onChange:String->Void;
-
-	var selectionGroup:FlxTypedGroup<UISliceSprite>;
+	public var selection:UITextSelection;
 
 	var __lastPosition = -1;
 	var __wasFocused:Bool = false;
@@ -30,7 +29,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		label = new UIText(0, 0, width, text, small ? 12 : 15);
 		members.push(label);
 
-		members.push(selectionGroup = new FlxTypedGroup<UISliceSprite>());
+		members.push(selection = new UITextSelection(this, label));
 
 		caretSpr = new FlxSprite(0, 0);
 		caretSpr.makeGraphic(1, 1, -1);
@@ -45,7 +44,6 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			// stop the text from going under the bar
 			label.fieldWidth = width - SCROLLBAR_WIDTH - 4;
 			scrollBar = new UIScrollBar(0, 0, 1, 0, 1, SCROLLBAR_WIDTH, height - PADDING * 2);
-			//scrollBar.onChange = v -> __scroll = v;
 			scrollBar.visible = scrollBar.active = false;
 			members.push(scrollBar);
 		}
@@ -136,7 +134,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				final isCaretActive = __dragging || (FlxG.game.ticks - __lastCaretActivityMs) < CARET_ACTIVE_MS;
 				caretSpr.alpha = (!hasSelection && (isCaretActive || (FlxG.game.ticks % 666) >= 333)) ? 1 : 0; // so fast
 
-				final caretRect = rects[Std.int(CoolUtil.bound(clampedPos, 0, rects.length - 1))];
+				final caretRect = rects[clampedPos];
 				caretSpr.follow(this, 4 + caretRect.x, off + caretRect.y);
 			} else {
 				if (__wasFocused) {
@@ -153,7 +151,9 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			}
 		}
 
-		__updateSelectionSprite();
+		final showSelection = (focused || __dragging) && hasSelection;
+		selection.start = showSelection ? __selectionStart() : 0;
+		selection.end = showSelection ? __selectionEnd() : 0;
 
 		if(scrollBar != null) updateScroller(overBar, wasHovered, rects, clampedPos);
 	}
@@ -178,7 +178,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		final maxScroll = Math.max(0, rects[rects.length - 1].bottom + SCROLL_MARGIN * 2 - viewHeight);
 
 		if(clampedPos != __lastPosition) {
-			final caret = rects[clampedPos < rects.length ? clampedPos : rects.length - 1];
+			final caret = rects[clampedPos];
 			if(caret.y - SCROLL_MARGIN < __scroll) __scroll = caret.y - SCROLL_MARGIN;
 			if(caret.bottom + SCROLL_MARGIN > __scroll + viewHeight) __scroll = caret.bottom + SCROLL_MARGIN- viewHeight;
 			__lastPosition = clampedPos;
@@ -224,13 +224,10 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			caretSpr.visible = caretSpr.y >= y + PADDING - 2 && caretSpr.y + caretHeight <= y + bHeight - PADDING + 2;
 		}
 
-		selectionGroup.forEachAlive(spr -> {
-			final top = Math.max(spr.y - __scroll, y + PADDING);
-			final bottom = Math.min(spr.y - __scroll + spr.bHeight, y + bHeight - PADDING);
-			spr.visible = bottom - top >= 2;
-			spr.y = top;
-			spr.bHeight = Std.int(bottom - top);
-		});
+		#if REGION // refresh the selection
+		selection.minY = y + PADDING;
+		selection.maxY = y + bHeight - PADDING;
+		#end
 
 		scrollBar.visible = scrollBar.active = maxScroll > 0;
 		scrollBar.follow(this, bWidth - SCROLLBAR_WIDTH - 2, PADDING);
@@ -318,6 +315,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		// if the label has changed, update the cache
 		if(__caretCache == null || !__caretCache.matches(label)) {
 			__caretCache = new CaretCache(label, __buildCaretRects());
+			selection.dirty = true;
 		}
 		return __caretCache.rects;
 	}
@@ -408,41 +406,6 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	#end
 
 	#if REGION // Selection stuff
-	function __selectionFactory():UISliceSprite {
-		// stolen from charting state
-		final spr = new UISliceSprite (0, 0, 2,2, 'editors/ui/selection');
-		spr.visible = false;
-		spr.incorporeal = true;
-		return spr;
-	}
-
-	@:noCompletion function __updateSelectionSprite() {
-		final lines:Array<Rectangle> = [];
-		if((focused || __dragging) && hasSelection) {
-			for(i in __selectionStart()...__selectionEnd()) {
-				if(!__getCharacterRect(i)) continue;
-
-				final last = lines[lines.length - 1];
-				if(last != null && Math.abs(last.y - __cacheRect.y) < 1) {
-					last.width = __cacheRect.right - last.x;
-				} else {
-					lines.push(__cacheRect.clone());
-				}
-			}
-		}
-
-		for(spr in selectionGroup) spr.kill();
-
-		for(line in lines) {
-			final spr = selectionGroup.recycle(null, __selectionFactory);
-			spr.visible = true;
-			spr.bWidth = Std.int(line.width);
-			spr.bHeight = Std.int(line.height);
-			spr.alpha = .45;
-			spr.follow(this, label.x - x + line.x, label.y - y + line.y);
-		}
-	}
-
 	public var hasSelection(get, never):Bool;
 	@:noCompletion function get_hasSelection():Bool return __anchor >= 0 && __selectionStart() < __selectionEnd();
 
@@ -696,6 +659,7 @@ final class TextChange {
 	var caretAfter:Int;
 }
 
+// TODO: rework this?
 final class CaretCache {
 	public final rects:Array<Rectangle>;
 
