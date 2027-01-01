@@ -208,7 +208,7 @@
 					<str id="editMetadata">Modifica informazioni Metadata</str>
 				</group>
 
-				<str id="topBar.view">Vedi</str>
+				<str id="topBar.view">Interfaccia</str>
 				<group name="ViewMenu" prefix="view.">
 					<str id="zoomIn">Zoom avanti</str>
 					<str id="zoomOut">Zoom indietro</str>
@@ -292,15 +292,21 @@
 				<!-- Just need to do some conversion from the raw name to the id -->
 				<!-- Example: HScript Call -> hscriptCall -->
 				<!-- Example: Change Character -> changeCharacter -->
-				<str id="hscriptCall">Chiama HScript</str>
+				<str id="hscriptCall">Chiamata HScript</str>
 				<str id="cameraMovement">Movimento della Telecamera</str>
-				<str id="addCameraZoom">Aggiungi Zoom alla Telecamera</str>
-				<str id="cameraModuloChange">Cambia Modulo della Telecamera</str>
+				<str id="cameraPosition">Impostazione Posizione della Telecamera</str>
+				<str id="addCameraZoom">Aggiunta Zoom alla Telecamera</str>
+				<str id="cameraBop">Bop della Telecamera</str>
+				<str id="cameraZoom">Impostazione Zoom della Telecamera</str>
+				<str id="cameraModuloChange">Cambiamento Modulo della Telecamera</str>
 				<str id="cameraFlash">Flash della Telecamera</str>
-				<str id="bpmChange">Cambia BPM</str>
-				<str id="scrollSpeedChange">Cambia Velocità di Scorrimento</str>
-				<str id="altAnimationToggle">Abilita Animazione Alternativa</str>
-				<str id="playAnimation">Chiama Animazione Personaggio</str>
+				<str id="bpmChange">Cambiamento BPM</str>
+				<str id="continuousBpmChange">Cambiamento BPM continuativo</str>
+				<str id="timeSignatureChange">Cambio di Indicazione di Tempo</str>
+				<str id="characterChange">Cambio di Personaggio</str>
+				<str id="scrollSpeedChange">Cambiamento Velocità di Scorrimento</str>
+				<str id="altAnimationToggle">Attivazione/Disattivazione Animazioni Alternative</str>
+				<str id="playAnimation">Riproduci Animazione</str>
 			</group>
 
 			<group name="StrumlineOptions" prefix="strumLine.">
@@ -730,9 +736,9 @@
 		<str id="warningTitle">Modifiche non salvate!</str>
 		<str id="warningDesc">Le tue modifiche andranno perse se non le salvi. (Non potrai più recuperarle)\n\n\nDesideri annullare?</str>
 
-		<str id="exitGame">Esci dalla partita</str>
+		<str id="exitGame">Esci dal gioco</str>
 		<str id="exitToMenu">Esci nel menù</str>
-		<str id="saveAndExitGame">Salva ed Esci dalla partita</str>
+		<str id="saveAndExitGame">Salva ed Esci dal gioco</str>
 		<str id="saveAndExitToMenu">Salva ed Esci nel menù</str>
 		<str id="cancel">Annulla</str>
 	</group>
