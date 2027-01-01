@@ -516,12 +516,12 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		final first:Int = text.charCodeAt(step < 0 ? i - 1 : i);
 
-		// Treats newlines as their own type of, y'know, thingy 
+		// Treats newlines as their own type of, y'know, thingy
 		if (separateNewlines && first == "\n".code) return i + step;
 
 		// Whether we've left the starting word/seperator
 		var passedFirst = false;
-		
+
 		final startingSep = separators.contains(String.fromCharCode(first));
 		while (step < 0 ? i > 0 : i < text.length) {
 			final char:Int = text.charCodeAt(step < 0 ? i - 1 : i);
@@ -636,7 +636,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 					if(start < position) {
 						this.recordChange();
 						label.text = label.text.substr(0, start) + label.text.substr(position);
-						position = start;
+						__moveCaret(start, false);
 					}
 					return;
 				}
@@ -644,7 +644,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 				if (position > 0) {
 					label.text = label.text.substr(0, position - 1) + label.text.substr(position);
-					changeSelection(-1);
+					__moveCaret(position - 1, false);
 				}
 			case DELETE:
 				UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTREMOVE_SOUND);
@@ -676,10 +676,6 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		}
 	}
 
-	public function changeSelection(change:Int) {
-		position = Std.int(CoolUtil.bound(position + change, 0, label.text.length));
-	}
-
 	public function onKeyUp(e:KeyCode, modifier:KeyModifier) {}
 
 	public function onTextInput(text:String):Void {
@@ -695,7 +691,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		__deleteSelectedText();
 		label.text = label.text.substr(0, position) + text + label.text.substr(position);
-		position += text.length;
+		__moveCaret(position + text.length, false);
 	}
 
 	public function onTextEdit(text:String, start:Int, end:Int):Void {}
