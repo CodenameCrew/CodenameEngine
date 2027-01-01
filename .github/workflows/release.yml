@@ -24,14 +24,17 @@ on:
 
 jobs:
   windows:
+    name: Building Windows
     uses: ./.github/workflows/windows.yml
     with:
       release: true
   linux:
+    name: Building Linux
     uses: ./.github/workflows/linux.yml
     with:
       release: true
   macos:
+    name: Building Mac OS
     permissions:
       contents: read
       actions: write  # by default they may be overwritten automatically if called from here, so this is kinda needed ig
