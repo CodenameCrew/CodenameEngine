@@ -113,6 +113,10 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		label.follow(this, label.autoSize ? (bWidth - label.textField.width) / 2 : 4, off);
 		framesOffset = (selected ? 18 : (hovered ? 9 : 0));
+	
+		final rects = getCaretRects();
+		final clampedPos:Int = Std.int(CoolUtil.bound(position, 0, label.text.length));
+
 		@:privateAccess {
 			if (selected) {
 				if (!__wasFocused) {
@@ -127,13 +131,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 					}
 				}
 
-				position = Std.int(CoolUtil.bound(position, 0, label.text.length));
+				position = clampedPos;
 				this.recordChange();
 
 				final isCaretActive = __dragging || (FlxG.game.ticks - __lastCaretActivityMs) < CARET_ACTIVE_MS;
 				caretSpr.alpha = (!hasSelection && (isCaretActive || (FlxG.game.ticks % 666) >= 333)) ? 1 : 0; // so fast
 
-				final caretRect = getCaretRects()[Std.int(CoolUtil.bound(position, 0, label.text.length))];
+				final caretRect = rects[Std.int(CoolUtil.bound(clampedPos, 0, rects.length - 1))];
 				caretSpr.follow(this, 4 + caretRect.x, off + caretRect.y);
 			} else {
 				if (__wasFocused) {
@@ -144,8 +148,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 					__wasFocused = false;
 					__anchor = -1;
 					__lastCaretActivityMs = -1000;
-					if (onChange != null)
-						onChange(label.text);
+					if (onChange != null) onChange(label.text);
 				}
 				caretSpr.alpha = 0;
 			}
@@ -153,7 +156,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		__updateSelectionSprite();
 
-		if(scrollBar != null) updateScroller(overBar, wasHovered);
+		if(scrollBar != null) updateScroller(overBar, wasHovered, rects, clampedPos);
 	}
 
 	#if REGION // scrollbar
@@ -171,20 +174,19 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	var __clip:FlxRect = new FlxRect();
 	var __barClip:FlxRect = new FlxRect();
 
-	function updateScroller(overBar:Bool, hovered:Bool) {
+	function updateScroller(overBar:Bool, hovered:Bool, rects:Array<Rectangle>, clampedPos:Int) {
 		inline function __withinView(top:Float,height:Float):Bool {
 			return top >= y + PADDING - 2 && top + height <= y + bHeight - PADDING + 2;
 		}
 
-		final rects = getCaretRects();
 		final viewHeight:Float = bHeight - PADDING * 2;
 		final maxScroll = Math.max(0, rects[rects.length - 1].bottom + 2 - viewHeight);
 
-		if(position != __lastPosition) {
-			final caret = rects[Std.int(CoolUtil.bound(position, 0, rects.length - 1))];
+		if(clampedPos != __lastPosition) {
+			final caret = rects[clampedPos < rects.length ? clampedPos : rects.length - 1];
 			if(caret.y - 2 < __scroll) __scroll = caret.y - 2;
 			if(caret.bottom > __scroll + viewHeight) __scroll = caret.bottom - viewHeight;
-			__lastPosition = position;
+			__lastPosition = clampedPos;
 		}
 
 		if((hovered || overBar) && FlxG.mouse.wheel != 0) {
