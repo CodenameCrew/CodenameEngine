@@ -162,8 +162,8 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	#if REGION // scrollbar
 
 	static inline final SCROLLBAR_WIDTH:Int = 18;
+	static inline final SCROLL_MARGIN:Float = 2;
 	static inline final PADDING = 2;
-	//static inline final MIN_THUMB
 
 	var __scroll:Float = 0;
 
@@ -180,12 +180,12 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		}
 
 		final viewHeight:Float = bHeight - PADDING * 2;
-		final maxScroll = Math.max(0, rects[rects.length - 1].bottom + 2 - viewHeight);
+		final maxScroll = Math.max(0, rects[rects.length - 1].bottom + SCROLL_MARGIN * 2 - viewHeight);
 
 		if(clampedPos != __lastPosition) {
 			final caret = rects[clampedPos < rects.length ? clampedPos : rects.length - 1];
-			if(caret.y - 2 < __scroll) __scroll = caret.y - 2;
-			if(caret.bottom > __scroll + viewHeight) __scroll = caret.bottom - viewHeight;
+			if(caret.y - SCROLL_MARGIN < __scroll) __scroll = caret.y - SCROLL_MARGIN;
+			if(caret.bottom + SCROLL_MARGIN > __scroll + viewHeight) __scroll = caret.bottom + SCROLL_MARGIN- viewHeight;
 			__lastPosition = clampedPos;
 		}
 
