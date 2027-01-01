@@ -456,7 +456,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 	public var hasSelection(get, never):Bool;
 	@:noCompletion function get_hasSelection():Bool return __anchor >= 0 && __selectionStart() < __selectionEnd();
-	
+
 	@:noCompletion inline function __selectionStart():Int return FlxMath.maxInt(0, FlxMath.minInt(__anchor, position));
 	@:noCompletion inline function __selectionEnd():Int return FlxMath.minInt(label.text.length, FlxMath.maxInt(__anchor, position));
 
@@ -614,22 +614,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			#end
 
 			#if REGION // caret movement
-			// todo: shorten this somehow
-			case LEFT:
+			case LEFT | RIGHT:
 				if (hasSelection && !modifier.shiftKey) {
-					__moveCaret(__selectionStart(), false);
+					__moveCaret(e == LEFT ? __selectionStart() : __selectionEnd(), false);
 					return;
 				}
 
-				final target = modifier.ctrlKey ? __findWordEdge(position, -1) : position - 1;
-				__moveCaret(target, modifier.shiftKey);
-			case RIGHT:
-				if (hasSelection && !modifier.shiftKey) {
-					__moveCaret(__selectionEnd(), false);
-					return;
-				}
-
-				final target = modifier.ctrlKey ? __findWordEdge(position, 1) : position + 1;
+				final target = modifier.ctrlKey ? __findWordEdge(position, e == LEFT ? -1 : 1) : position + (e == LEFT ? -1 : 1);
 				__moveCaret(target, modifier.shiftKey);
 			case UP | DOWN: if (multiline) __moveCaret(__getIndexOnLine(e == UP ? -1 : 1), modifier.shiftKey);
 			#end
