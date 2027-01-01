@@ -70,13 +70,15 @@
 	<anim char="’" y="35">character-singlequote</anim>
 
 	<!-- Special glyphs -->
+	<anim char="ß">character-eszett</anim>
+	<anim char="þ">character-thorn</anim>
+	<anim char="ı">character-i0</anim>
+	<anim char="ĸ" x="-8" y="-14" scaleX="0.62" scaleY="0.62">character-k0</anim>
+	<anim char="ə" flipX="true" flipY="true">character-e0</anim>
 	<anim char="æ">character-ash</anim>
 	<anim char="œ">character-ethel</anim>
 	<anim char="♥">character-heart0</anim>
 	<anim char="">character-angryfaic0</anim>
-	<anim char="ı">character-i0</anim>
-	<anim char="ĸ" x="-8" y="-14" scaleX="0.62" scaleY="0.62">character-k0</anim>
-	<anim char="ə" flipX="true" flipY="true">character-e0</anim>
 
 	<!-- Tilde above -->
 	<composite char="ã">
@@ -1203,17 +1205,9 @@
 		<component anim="diacritic-apostophe-fill" x="6" y="56" hasOutline="true" outline="diacritic-apostophe-outline" outlineX="-1"/>
 		<component anim="character-n0" x="18"/>
 	</composite>
-	<composite char="ß">  <!-- WIP, maybe draw it in the spritesheet instead of compose it?? -->
-		<component anim="character-l0" colorMode="none"/>
-		<component anim="character-three" x="10"/>
-	</composite>
 	<composite char="ð">
 		<component anim="character-d0"/>
 		<component anim="diacritic-stroke0-short-fill" x="2" y="32" scaleY="1.5" hasOutline="true" outline="diacritic-stroke0-short-outline" outlineX="-1"/>
-	</composite>
-	<composite char="þ">  <!-- WIP, draw it this one too?? -->
-		<component anim="character-p0"/>
-		<component anim="character-l0" y="-14"/>
 	</composite>
 	<composite char="ŋ">
 		<component anim="character-n0"/>
@@ -1280,6 +1274,10 @@
 		<component anim="character-y0"/>
 		<component anim="diacritic-stroke0-short-fill" x="10" y="27" scaleX="1.23" hasOutline="true" outline="diacritic-stroke0-short-outline" outlineX="-1"/>
 		<component anim="diacritic-stroke0-short-fill" x="10" y="15" scaleX="1.23" hasOutline="true" outline="diacritic-stroke0-short-outline" outlineX="-1"/>
+	</composite>
+	<composite char="™">
+		<component anim="character-t0" x="-14" y="20" scaleX="0.35" scaleY="0.35"/>
+		<component anim="character-m0" x="-4" y="20" scaleX="0.35" scaleY="0.35"/>
 	</composite>
 
 	<!-- Other -->
@@ -1475,9 +1473,5 @@
 	<composite char="ᵶ">
 		<component anim="character-z0"/>
 		<component anim="diacritic-tilde-fill" x="9" y="29" scaleX="1.2" scaleY="0.8" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1"/>
-	</composite>
-	<composite char="™">
-		<component anim="character-t0" x="-14" y="20" scaleX="0.35" scaleY="0.35"/>
-		<component anim="character-m0" x="-4" y="20" scaleX="0.35" scaleY="0.35"/>
 	</composite>
 </alphabetFont>
