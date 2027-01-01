@@ -159,6 +159,8 @@ class Main extends Sprite
 		game.focusLostFramerate = 30;
 		FlxG.fixedTimestep = false;
 		FlxG.scaleMode = scaleMode = new FunkinRatioScaleMode();
+		if (FlxG.camera != null && FlxG.camera.bgColor.alpha == 0)
+			FlxG.camera.bgColor = 0xFF000000;
 		FlxG.sound.applySoundCurve = applySoundCurve;
 		FlxG.sound.reverseSoundCurve = reverseSoundCurve;
 
