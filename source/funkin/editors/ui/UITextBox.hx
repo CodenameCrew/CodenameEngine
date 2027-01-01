@@ -14,12 +14,12 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	public var position:Int = 0;
 	public var multiline:Bool = false;
 	public var caretSpr:FlxSprite;
-	public var selectionSpr:UISliceSprite;
 	public var scrollBar:UIScrollBar;
 	public var onChange:String->Void;
 
+	var selectionGroup:FlxTypedGroup<UISliceSprite>;
+
 	var __lastPosition = -1;
-	var __selectionSprs:Array<UISliceSprite> = [];
 	var __wasFocused:Bool = false;
 	var __anchor:Int = -1; // the position of where the selection started, -1 if nothing
 	var __dragging:Bool = false;
@@ -30,8 +30,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		label = new UIText(0, 0, width, text, small ? 12 : 15);
 		members.push(label);
 
-		members.push(selectionSpr = makeSelectionSprite());
-		__selectionSprs.push(selectionSpr);
+		members.push(selectionGroup = new FlxTypedGroup<UISliceSprite>());
 
 		caretSpr = new FlxSprite(0, 0);
 		caretSpr.makeGraphic(1, 1, -1);
@@ -225,15 +224,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			caretSpr.visible = caretSpr.y >= y + PADDING - 2 && caretSpr.y + caretHeight <= y + bHeight - PADDING + 2;
 		}
 
-		for(spr in __selectionSprs) {
-			if(!spr.visible) continue;
-
+		selectionGroup.forEachAlive(spr -> {
 			final top = Math.max(spr.y - __scroll, y + PADDING);
 			final bottom = Math.min(spr.y - __scroll + spr.bHeight, y + bHeight - PADDING);
-			spr.visible = bottom-top >= 2;
+			spr.visible = bottom - top >= 2;
 			spr.y = top;
 			spr.bHeight = Std.int(bottom - top);
-		}
+		});
 
 		scrollBar.visible = scrollBar.active = maxScroll > 0;
 		scrollBar.follow(this, bWidth - SCROLLBAR_WIDTH - 2, PADDING);
@@ -411,7 +408,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	#end
 
 	#if REGION // Selection stuff
-	function makeSelectionSprite():UISliceSprite {
+	function __selectionFactory():UISliceSprite {
 		// stolen from charting state
 		final spr = new UISliceSprite (0, 0, 2,2, 'editors/ui/selection');
 		spr.visible = false;
@@ -434,18 +431,11 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			}
 		}
 
-		while(__selectionSprs.length < lines.length) {
-			final spr = makeSelectionSprite();
-			members.insert(members.indexOf(caretSpr), spr);
-			__selectionSprs.push(spr);
-		}
+		for(spr in selectionGroup) spr.kill();
 
-		for(i => spr in __selectionSprs) {
-			spr.visible = i < lines.length;
-			if(!spr.visible) continue;
-
-			final line = lines[i];
-
+		for(line in lines) {
+			final spr = selectionGroup.recycle(null, __selectionFactory);
+			spr.visible = true;
 			spr.bWidth = Std.int(line.width);
 			spr.bHeight = Std.int(line.height);
 			spr.alpha = .45;
@@ -675,8 +665,6 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		}
 	}
 
-	public function onKeyUp(e:KeyCode, modifier:KeyModifier) {}
-
 	public function onTextInput(text:String):Void {
 		// caret can still blink while typing
 		__stampCaretActivity();
@@ -693,7 +681,10 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		__moveCaret(position + text.length, false);
 	}
 
+	#if REGION // UNUSED
+	public function onKeyUp(e:KeyCode, modifier:KeyModifier) {}
 	public function onTextEdit(text:String, start:Int, end:Int):Void {}
+	#end
 }
 
 @:publicFields @:structInit
