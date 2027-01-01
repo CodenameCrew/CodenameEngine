@@ -20,17 +20,21 @@ class MusicBeatTransition extends MusicBeatSubstate {
 	public var newState:FlxState;
 	public var transOut:Bool = false;
 
+	public var onOutroComplete:Void->Void =null;
+
 	public var allowSkip:Bool = true;
+	public var outro:Bool = false;
 
 	public var blackSpr:FlxSprite;
 	public var transitionSprite:FunkinSprite;
-	public function new(?newState:FlxState) {
+	public function new(?newState:FlxState, outro:Bool = false) {
 		super();
 		this.newState = newState;
+		this.outro = outro || newState != null;
 	}
 
 	public override function create() {
-		if (newState != null)
+		if (outro)
 			add(new FunkinParentDisabler(true, false));
 
 		transitionCamera = new FlxCamera();
@@ -43,7 +47,7 @@ class MusicBeatTransition extends MusicBeatSubstate {
 		transitionScript.setParent(this);
 		transitionScript.load();
 
-		var event = EventManager.get(TransitionCreationEvent).recycle(newState != null, newState);
+		var event = EventManager.get(TransitionCreationEvent).recycle(outro, newState);
 		transitionScript.call('create', [event]);
 
 		transOut = event.transOut;
@@ -87,7 +91,7 @@ class MusicBeatTransition extends MusicBeatSubstate {
 
 		if (allowSkip && !parent.persistentUpdate && FlxG.keys.pressed.SHIFT) {
 			// skip
-			if (newState != null) {
+			if (outro) {
 				nextFrameSkip = true;
 				parent.persistentDraw = false;
 			} else {
@@ -126,9 +130,15 @@ class MusicBeatTransition extends MusicBeatSubstate {
 		transitionScript.call('onFinish', [event]);
 		if (event.cancelled) return;
 
-		if (newState != null)
-			FlxG.switchState(newState);
-		close();
+		final passedOn = outro;
+
+		if(onOutroComplete!=null) {
+			final __cached = onOutroComplete;
+			onOutroComplete = null;
+			__cached();
+		} else if (newState != null) FlxG.switchState(newState);
+		
+		if(!passedOn) close();
 
 		transitionScript.call('onPostFinish');
 	}
@@ -138,7 +148,7 @@ class MusicBeatTransition extends MusicBeatSubstate {
 
 		if (transitionTween != null) transitionTween.cancel();
 		transitionTween = FlxDestroyUtil.destroy(transitionTween);
-		if (newState == null && FlxG.cameras.list.contains(transitionCamera)) FlxG.cameras.remove(transitionCamera);
+		if (!outro && FlxG.cameras.list.contains(transitionCamera)) FlxG.cameras.remove(transitionCamera);
 		else transitionCamera.bgColor = 0xFF000000;
 
 		transitionScript.destroy();

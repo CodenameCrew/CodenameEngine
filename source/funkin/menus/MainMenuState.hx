@@ -174,13 +174,13 @@ class MainMenuState extends MusicBeatState
 		}
 	}
 
-	public override function switchTo(nextState:FlxState):Bool {
+	public override function startOutro(onOutroComplete:Void -> Void):Void {
 		try {
 			menuItems.forEach(function(spr:FlxSprite) {
 				FlxTween.tween(spr, {alpha: 0}, 0.5, {ease: FlxEase.quintOut});
 			});
 		}
-		return super.switchTo(nextState);
+		return super.startOutro(onOutroComplete);
 	}
 
 	function selectItem() {
