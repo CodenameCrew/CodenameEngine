@@ -170,7 +170,14 @@ class UIDebugState extends UIState {
 
 		// again
 		final meows = [for (i in 1...20) [for (_ in 0...i) "meow"].join(" ")].join("\n");
-		testingUIItems.push(cast add(new UITextBox(10, top + 280, meows, 666, 189, true)));
+		final box = new UITextBox(10, top + 280, meows, 666, 190, true);
+		testingUIItems.push(cast add(box));
+
+		// not scrollable
+		final meows = [for (i in 1...10) [for (_ in 0...i) "meow"].join(" ")].join("\n");
+		final txtBox = new UITextBox(10, box.y + box.bHeight + 10, meows, 666, 95, true);
+		txtBox.scrollable = false;
+		testingUIItems.push(cast add(txtBox));
 		#end
 
 		spliceText = new UIText(0, 0, 0, "(0) Sprites");

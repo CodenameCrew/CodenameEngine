@@ -13,6 +13,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 	public var position:Int = 0;
 	public var multiline:Bool = false;
+	public var scrollable:Bool = true;
 	public var caretSpr:FlxSprite;
 	public var scrollBar:UIScrollBar;
 	public var onChange:String->Void;
@@ -188,12 +189,12 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			__lastPosition = clampedPos;
 		}
 
-		if((hovered || overBar) && FlxG.mouse.wheel != 0) {
+		if(scrollable && (hovered || overBar) && FlxG.mouse.wheel != 0) {
 			__scroll -= FlxG.mouse.wheel * rects[0].height * 3;
 		}
 
 		#if REGION // fixes the weird scrolling bug
-		if(scrollBar.isScrolling) {
+		if(scrollable && scrollBar.isScrolling) {
 			final cam = __lastDrawCameras[0];
 			final mouse = FlxG.mouse.getViewPosition(cam, FlxPoint.get());
 			final mouseY = mouse.y + cam.scroll.y * scrollFactor.y;
@@ -233,7 +234,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		selection.maxY = y + bHeight - PADDING;
 		#end
 
-		scrollBar.visible = scrollBar.active = maxScroll > 0;
+		scrollBar.visible = scrollBar.active = scrollable && maxScroll > 0;
 		scrollBar.follow(this, bWidth - SCROLLBAR_WIDTH - 2, PADDING);
 
 		#if REGION // clip the scrollbar too :sob:
@@ -466,7 +467,14 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		position = end < 0 ? text.length : end;
 	}
 
-	@:noCompletion function __selectWordAt(index:Int):Void {
+	@:noCompletion function __selectWordAt(index:Int):Void
+	{
+		final text = label.text;
+		final atLineEnd = index >= text.length || text.charAt(index) == "\n";
+		if (index > 0 && text.charAt(index - 1) != "\n" && (atLineEnd || (__isSeparators(index) && !__isSeparators(index - 1)))) {
+			index--;
+		}
+
 		final sep = __isSeparators(index);
 		__anchor = __skipGroup(index, -1, sep);
 		position = __skipGroup(index, 1, sep);
