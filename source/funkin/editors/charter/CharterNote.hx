@@ -113,8 +113,8 @@ class CharterNote extends UISprite implements ICharterSelectable {
 
 		sustainSpr.exists = susLength != 0;
 
-		y = step * 40;
-
+		y = step * 40 * Charter.instance.strumZoom;
+		
 		if (angleTween != null) angleTween.cancel();
 
 		if (noDefaultAnims) {
@@ -175,7 +175,7 @@ class CharterNote extends UISprite implements ICharterSelectable {
 		super.update(elapsed);
 
 		if(susLength != 0) {
-			var sprLength:Float = (40 * (susLength-1+tempSusLength)) + ((susLength+tempSusLength) != 0 ? (height/2) : 0);
+			var sprLength:Float = (40 * (susLength-1+tempSusLength)) * Charter.instance.strumZoom + ((susLength+tempSusLength) != 0 ? (height/2) : 0);
 			sustainSpr.scale.set(10, __susInstaLerp ? sprLength : CoolUtil.fpsLerp(sustainSpr.scale.y, sprLength, 1/2));
 			sustainSpr.updateHitbox();
 			sustainSpr.follow(this, 15, 20);
@@ -214,9 +214,9 @@ class CharterNote extends UISprite implements ICharterSelectable {
 
 	public function handleSelection(selectionBox:UISliceSprite):Bool {
 		var minX = Std.int(selectionBox.x / 40);
-		var minY = (selectionBox.y / 40) - 1;
+		var minY = (selectionBox.y / (40 * Charter.instance.strumZoom)) - 1;
 		var maxX = Std.int(Math.ceil((selectionBox.x + selectionBox.bWidth) / 40));
-		var maxY = ((selectionBox.y + selectionBox.bHeight) / 40);
+		var maxY = ((selectionBox.y + selectionBox.bHeight) / (40 * Charter.instance.strumZoom));
 
 		return this.fullID >= minX && this.fullID < maxX && this.step >= minY && this.step < maxY;
 	}

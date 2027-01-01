@@ -740,7 +740,7 @@ class Charter extends UIState {
 		var length = FlxG.sound.music.getDefault(vocals).length;
 		scrollBar.length = __endStep = Conductor.getStepForTime(length);
 
-		gridBackdrops.bottomLimitY = __endStep * 40;
+		gridBackdrops.bottomLimitY = __endStep * 40 * strumZoom;
 		leftEventsBackdrop.bottomSeparator.y = rightEventsBackdrop.bottomSeparator.y = gridBackdrops.bottomLimitY-2;
 
 		CharterGridSeperatorBase.lastConductorSprY = Math.NEGATIVE_INFINITY;
@@ -1495,9 +1495,9 @@ class Charter extends UIState {
 		}
 
 		if (FlxG.sound.music.playing || __firstFrame) {
-			gridBackdrops.conductorSprY = curStepFloat * 40;
+			gridBackdrops.conductorSprY = curStepFloat * 40 * strumZoom;
 		} else {
-			gridBackdrops.conductorSprY = lerp(gridBackdrops.conductorSprY, curStepFloat * 40, __firstFrame ? 1 : 1/3);
+			gridBackdrops.conductorSprY = lerp(gridBackdrops.conductorSprY, curStepFloat * 40 * strumZoom, __firstFrame ? 1 : 1/3);
 		}
 		charterCamera.scroll.set(
 			lerp(charterCamera.scroll.x, (((40*strumLines.totalKeyCount) - FlxG.width) / 2) + sideScroll, __firstFrame ? 1 : 1/3),
@@ -1554,8 +1554,10 @@ class Charter extends UIState {
 			if (!topMenuSpr.anyMenuOpened) {
 				if (FlxG.mouse.wheel != 0 && shouldScroll) {
 					if (FlxG.keys.pressed.CONTROL) {
-						zoom += 0.25 * FlxG.mouse.wheel;
-						__camZoom = Math.pow(2, zoom);
+						// zoom += 0.25 * FlxG.mouse.wheel;
+						// __camZoom = Math.pow(2, zoom);
+						strumZoom += 0.1 * FlxG.mouse.wheel;
+
 					} else if (FlxG.keys.pressed.SHIFT) {
 						sideScroll -= 40 * FlxG.mouse.wheel;
 					} else {
@@ -1658,6 +1660,22 @@ class Charter extends UIState {
 	}
 	function set___camZoom(val:Float) {
 		return __camZoom = CoolUtil.bound(val, 0.1, 3);
+	}
+	
+	public var strumZoom(default, set):Float = 1.0;
+	function set_strumZoom(val:Float) {
+		strumZoom = val;
+		
+		for(e in leftEventsGroup.members)
+			e.updateZoom();
+
+		for(e in rightEventsGroup.members)
+			e.updateZoom();
+		
+		for(note in notesGroup.members)
+			note.updatePos(note.step, note.id, note.susLength, note.type, note.strumLine);
+
+		return val;
 	}
 
 	var sideScroll(default, set):Float = 0;

@@ -35,7 +35,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 	}
 
 	public function new(step:Float, ?events:Array<ChartEvent>, ?global:Bool) {
-		super(-100, (step * 40) - 17, 100, 34, 'editors/charter/event-spr');
+		super(-100, (step * 40 * Charter.instance.strumZoom) - 17, 100, 34, 'editors/charter/event-spr');
 		this.step = step;
 		this.events = events.getDefault([]);
 
@@ -68,6 +68,10 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 		}
 
 		flipX = (displayGlobal != Options.charterSwapEventSides);
+	}
+
+	public function updateZoom(){
+		y = (step * 40 * Charter.instance.strumZoom) - 17;
 	}
 
 	@:noCompletion private inline function selectedColorTransform(transform:ColorTransform) {
@@ -341,7 +345,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 
 		if (stepDuration >= 0.55) { //min time for showing arrow
 			var tail = new FlxSprite(xOffset, yGap);
-			var arrow = new FlxSprite(xOffset, (stepDuration * 40) + endGap);
+			var arrow = new FlxSprite(xOffset, (stepDuration * 40 * Charter.instance.strumZoom) + endGap);
 			var arrowSegment = new FlxSprite(xOffset, yGap);
 			tail.frames = arrow.frames = arrowSegment.frames = Paths.getSparrowAtlas("editors/charter/event-icons/components/arrow-down");
 
@@ -354,7 +358,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 			group.add({
 				arrowSegment.animation.addByPrefix("segment", "segment");
 				arrowSegment.animation.play("segment");
-				arrowSegment.scale.y = endGap + (stepDuration * 40) - (tail.height + yGap);
+				arrowSegment.scale.y = endGap + (stepDuration * 40 * Charter.instance.strumZoom) - (tail.height + yGap);
 				arrowSegment.updateHitbox();
 				arrowSegment.y += tail.height;
 				arrowSegment;
@@ -391,7 +395,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 
 	public function handleDrag(change:FlxPoint) {
 		var newStep:Float = step = CoolUtil.bound(step + change.x, 0, Charter.instance.__endStep-1);
-		y = ((newStep) * 40) - 17;
+		y = ((newStep) * 40 * Charter.instance.strumZoom) - 17;
 	}
 
 	public function refreshEventIcons() {

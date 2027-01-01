@@ -188,6 +188,7 @@ class CharterBackdrop extends FlxTypedGroup<FlxBasic> {
 		gridBackDrop.shader = gridShader;
 		add(gridBackDrop);
 		gridShader.hset("segments", 4);
+		gridShader.hset("grid_zoom", 1);
 
 		cameraHighlight = new CameraHighlight(this);
 		cameraHighlight.makeSolid(1, 1, 0xFFFFFFFF);
@@ -268,6 +269,8 @@ class CharterBackdrop extends FlxTypedGroup<FlxBasic> {
 			spr.cameras = this.cameras;
 		}
 
+		// gridShader.hset("grid_zoom", Charter.instance.strumZoom);
+
 		gridBackDrop.setGraphicSize(40*keyCount, 160);
 		gridBackDrop.updateHitbox();
 		if (__lastKeyCount != keyCount) gridShader.hset("segments", keyCount);
@@ -346,8 +349,8 @@ class CharterGridSeperatorBase extends FlxSprite {
 
 		var zoomOffset = ((FlxG.height * (1/currentZoom)) * 0.5);
 
-		minStep = (conductorSprY - zoomOffset)/40;
-		maxStep = (conductorSprY + zoomOffset)/40;
+		minStep = (conductorSprY - zoomOffset)/(40*Charter.instance.strumZoom);
+		maxStep = (conductorSprY + zoomOffset)/(40*Charter.instance.strumZoom);
 
 		var minTime:Float = Conductor.getStepsInTime(minStep);
 		var maxTime:Float = Conductor.getStepsInTime(maxStep);
@@ -426,13 +429,13 @@ class CharterGridSeperatorBase extends FlxSprite {
 
 	private function drawBeats(offset:Float = 0.0) {
 		for (i in beatStepTimes) {
-			y = (i*40)+offset;
+			y = (i*40*Charter.instance.strumZoom)+offset;
 			super.draw();
 		}
 	}
 	private function drawMeasures(offset:Float = 0.0) {
 		for (i in measureStepTimes) {
-			y = (i*40)+offset;
+			y = (i*40*Charter.instance.strumZoom)+offset;
 			super.draw();
 		}
 	}
@@ -445,7 +448,7 @@ class CharterGridSeperatorBase extends FlxSprite {
 		blend = MULTIPLY;
 
 		for (step in timeSignatureChangeGaps) {
-			y = step*40;
+			y = step*40*Charter.instance.strumZoom;
 			var diff = Math.ceil(step) - step;
 			scale.y = diff*40;
 			updateHitbox();
@@ -528,14 +531,14 @@ class CameraHighlight extends FlxSprite {
 	}
 
 	private inline function setupHighlight(step:Float, endStep:Float) {
-		y = step * 40;
+		y = step * 40*Charter.instance.strumZoom;
 		alpha = 0.15;
-		scale.y = (endStep -step) * 40;
+		scale.y = (endStep -step) * (40 * Charter.instance.strumZoom);
 		updateHitbox();
 	}
 
 	private inline function setupLine(step:Float) {
-		y = (step * 40)-1;
+		y = (step * 40*Charter.instance.strumZoom)-1;
 		alpha = 0.8;
 		scale.y = 2;
 		updateHitbox();
