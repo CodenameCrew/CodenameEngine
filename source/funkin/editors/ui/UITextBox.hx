@@ -18,7 +18,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	public var onChange:String->Void;
 	public var selection:UITextSelection;
 
-	var textOffsetX:Float = 4; // for the super cool ui code box ima do
+	var labelOffsetX:Float = 4; // for the super cool ui code box ima do
 
 	var __lastPosition = -1;
 	var __wasFocused:Bool = false;
@@ -57,6 +57,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setdoubleclicktime
 	static inline final DOUBLE_CLICK_SELECT_GRACE_MS = 500;
 	var __prevClickMs:Float = -1000;
+	var __clickCount:Int = 0;
 
 	// should cover most OS-based key repeat gaps
 	static inline final CARET_ACTIVE_MS = 400;
@@ -71,23 +72,24 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			var index = __getIndexAtMouse();
 			// shift + click extends from where the caret was
 			if (focused && FlxG.keys.pressed.SHIFT) {
-				if (__anchor < 0)
-					__anchor = position;
-			} else
-				__anchor = index;
+				if (__anchor < 0) __anchor = position;
+			} else __anchor = index;
 			position = index;
 			__dragging = true;
 
 			UIState.state.dragFocus = this;
 
-			// customizable grace time via flags?
-			if(FlxG.game.ticks - __prevClickMs < DOUBLE_CLICK_SELECT_GRACE_MS) {
-				selectAll();
+			#if REGION // click-based selection
+			__clickCount = FlxG.game.ticks - __prevClickMs < DOUBLE_CLICK_SELECT_GRACE_MS ? __clickCount + 1 : 1;
+			__prevClickMs = FlxG.game.ticks;
+
+			if(__clickCount > 1) {
+				if(__clickCount == 2) __selectWordAt(index); // <3
+				else __selectLineAt(index);
+
 				__dragging = false;
-				__prevClickMs = -1000; // reset
-			} else {
-				__prevClickMs = FlxG.game.ticks;
 			}
+			#end
 		} else if (__dragging) {
 			__stampCaretActivity();
 			position = __getIndexAtMouse();
@@ -110,7 +112,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		// empty labels USUALLY(?) have no height
 		final off = multiline ? 4 : ((bHeight - Math.max(label.height, label.size + 4)) / 2);
 
-		label.follow(this, label.autoSize ? (bWidth - label.textField.width) / 2 : textOffsetX, off);
+		label.follow(this, label.autoSize ? (bWidth - label.textField.width) / 2 : labelOffsetX, off);
 		framesOffset = (selected ? 18 : (hovered ? 9 : 0));
 
 		final rects = getCaretRects();
@@ -137,7 +139,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				caretSpr.alpha = (!hasSelection && (isCaretActive || (FlxG.game.ticks % 666) >= 333)) ? 1 : 0; // so fast
 
 				final caretRect = rects[clampedPos];
-				caretSpr.follow(this, textOffsetX + caretRect.x, off + caretRect.y);
+				caretSpr.follow(this, labelOffsetX + caretRect.x, off + caretRect.y);
 			} else {
 				if (__wasFocused) {
 					// dont disable typing if another text box took focus
@@ -455,45 +457,53 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		__anchor = -1;
 		return true;
 	}
+
+	@:noCompletion function __selectLineAt(index:Int):Void {
+		final text = label.text;
+		final end = text.indexOf("\n", index);
+
+		__anchor = index > 0 ? text.lastIndexOf("\n", index - 1) + 1 : 0;
+		position = end < 0 ? text.length : end;
+	}
+
+	@:noCompletion function __selectWordAt(index:Int):Void {
+		final sep = __isSeparators(index);
+		__anchor = __skipGroup(index, -1, sep);
+		position = __skipGroup(index, 1, sep);
+	}
 	#end
 
-	private static var separators:Array<String> = [
+	static var separators:Array<String> = [
 		" ", "\n", "\t", "\r", "-", "_", "=", "+", "/", "\\", "|", ",", ".", ";", ":", "!", "?", "@", "#", "$", "%", "^", "&", "*", "(", ")", "[", "]", "{",
 		"}", '"', "'", "<", ">"
 	];
+
+	inline function __isSeparators(i:Int):Bool {
+		return separators.contains(label.text.charAt(i));
+	}
+
+	@:noCompletion function __skipGroup(i:Int, step:Int, sep:Bool):Int {
+		final text = label.text;
+		while(step < 0 ? i > 0 : i < text.length) {
+			final next = step < 0 ? i - 1 : i;
+			if(text.charAt(next) == "\n" || __isSeparators(next) != sep) break;
+			i += step;
+		}
+		return i;
+	}
 
 	@:noCompletion function __findWordEdge(from:Int, step:Int, ?separateNewlines:Bool = false):Int {
 		final text = label.text;
 		var i = Std.int(CoolUtil.bound(from, 0, text.length));
 
-		if (step < 0 && i <= 0) return 0;
+		if(step < 0 && i <= 0) return 0;
 
-		final first:Int = text.charCodeAt(step < 0 ? i - 1 : i);
+		final first = step < 0 ? i - 1 : i;
 
-		// Treats newlines as their own type of, y'know, thingy
-		if (separateNewlines && first == "\n".code) return i + step;
+		if(text.charAt(first) == "\n") return separateNewlines || step > 0 ? i + step : i;
 
-		// Whether we've left the starting word/seperator
-		var passedFirst = false;
-
-		final startingSep = separators.contains(String.fromCharCode(first));
-		while (step < 0 ? i > 0 : i < text.length) {
-			final char:Int = text.charCodeAt(step < 0 ? i - 1 : i);
-
-			if (char == "\n".code) {
-				if (step > 0 && i == from && !separateNewlines) i++;
-				break;
-			}
-
-			final sep:Bool = separators.contains(String.fromCharCode(char));
-
-			if (sep != startingSep) passedFirst = true;
-			else if (passedFirst) break;
-
-			i += step;
-		}
-
-		return i;
+		final sep = __isSeparators(first);
+		return __skipGroup(__skipGroup(i, step, sep), step, !sep);
 	}
 
 	public function onKeyDown(e:KeyCode, modifier:KeyModifier) {
