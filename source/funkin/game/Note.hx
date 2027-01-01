@@ -168,17 +168,17 @@ class Note extends FunkinSprite
 				// case "My Custom Note Type": // hardcoding note types
 				default:
 					loadSprite(Paths.image(event.noteSprite));
-
+					if (Flags.USE_LEGACY_NOTE_ANIM_CREATION) {
+						addNoteAnim('scroll', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+						addNoteAnim('hold', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+						addNoteAnim('holdend', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+					}
 					scale.set(event.noteScale, event.noteScale);
 					antialiasing = true;
 			}
 		}
 
 		if (Flags.USE_LEGACY_NOTE_ANIM_CREATION) {
-			addNoteAnim('scroll', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
-			addNoteAnim('hold', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
-			addNoteAnim('holdend', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
-
 			if (isSustainNote && prevNote != null) {
 				alpha = 0.6;
 				playAnim('holdend');

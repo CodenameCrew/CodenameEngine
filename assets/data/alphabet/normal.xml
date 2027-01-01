@@ -2716,4 +2716,8 @@
 		<component anim="character-z-lowercase"/>
 		<component anim="diacritic-tilde" x="4" y="7" scaleY="0.5"/>
 	</composite>
+	<composite char="™">
+		<component anim="character-t-capital" x="-14" y="20" scaleX="0.35" scaleY="0.35"/>
+		<component anim="character-m-capital" x="0" y="18" scaleX="0.35" scaleY="0.35"/>
+	</composite>
 </alphabetFont>

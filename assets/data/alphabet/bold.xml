@@ -1474,4 +1474,8 @@
 		<component anim="character-z0"/>
 		<component anim="diacritic-tilde-fill" x="9" y="29" scaleX="1.2" scaleY="0.8" hasOutline="true" outline="diacritic-tilde-outline" outlineX="-1"/>
 	</composite>
+	<composite char="™">
+		<component anim="character-t0" x="-14" y="20" scaleX="0.35" scaleY="0.35"/>
+		<component anim="character-m0" x="-4" y="20" scaleX="0.35" scaleY="0.35"/>
+	</composite>
 </alphabetFont>
