@@ -28,6 +28,12 @@ class EditorPicker extends MusicBeatSubstate {
 			id: "alphabet",
 			state: funkin.editors.alphabet.AlphabetSelection
 		},
+		{
+			name: "Noteskin Editor",
+			id: "noteskin",
+			state: null,
+			onClick: function():Void trace("my new editors hi")
+		},
 		#if (debug || debug_ui)
 		{
 			name: "UI Debug State",
@@ -66,10 +72,8 @@ class EditorPicker extends MusicBeatSubstate {
 		subCam.bgColor = 0;
 		FlxG.cameras.add(subCam, false);
 
-		bg = new FlxSprite().makeGraphic(1, 1, 0xFF000000);
+		bg = new FlxSprite().makeSolid(FlxG.width, FlxG.height, 0xFF000000);
 		bg.scrollFactor.set();
-		bg.scale.set(FlxG.width, FlxG.height);
-		bg.updateHitbox();
 		bg.alpha = 0;
 		add(bg);
 
@@ -96,7 +100,7 @@ class EditorPicker extends MusicBeatSubstate {
 			subCam.scroll.x += camVelocity * elapsed;
 			return;
 		}
-		changeSelection(-FlxG.mouse.wheel + (controls.UP_P ? -1 : 0) + (controls.DOWN_P ? 1 : 0));
+		changeSelection(CoolUtil.boolToInt(controls.DOWN_P) - CoolUtil.boolToInt(controls.UP_P) - FlxG.mouse.wheel);
 
 		FlxG.mouse.getViewPosition(subCam, curMousePos);
 		if (curMousePos.x != oldMousePos.x || curMousePos.y != oldMousePos.y) {
