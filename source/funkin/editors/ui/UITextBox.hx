@@ -113,7 +113,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		label.follow(this, label.autoSize ? (bWidth - label.textField.width) / 2 : 4, off);
 		framesOffset = (selected ? 18 : (hovered ? 9 : 0));
-	
+
 		final rects = getCaretRects();
 		final clampedPos:Int = Std.int(CoolUtil.bound(position, 0, label.text.length));
 
@@ -175,10 +175,6 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	var __barClip:FlxRect = new FlxRect();
 
 	function updateScroller(overBar:Bool, hovered:Bool, rects:Array<Rectangle>, clampedPos:Int) {
-		inline function __withinView(top:Float,height:Float):Bool {
-			return top >= y + PADDING - 2 && top + height <= y + bHeight - PADDING + 2;
-		}
-
 		final viewHeight:Float = bHeight - PADDING * 2;
 		final maxScroll = Math.max(0, rects[rects.length - 1].bottom + SCROLL_MARGIN * 2 - viewHeight);
 
@@ -225,7 +221,8 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		if(focused &&  selectable) {
 			caretSpr.y -= __scroll;
-			caretSpr.visible = __withinView(caretSpr.y, rects[0].height);
+			final caretHeight = rects[0].height;
+			caretSpr.visible = caretSpr.y >= y + PADDING - 2 && caretSpr.y + caretHeight <= y + bHeight - PADDING + 2;
 		}
 
 		for(spr in __selectionSprs) {
