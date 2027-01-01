@@ -18,6 +18,8 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	public var onChange:String->Void;
 	public var selection:UITextSelection;
 
+	var textOffsetX:Float = 4; // for the super cool ui code box ima do
+
 	var __lastPosition = -1;
 	var __wasFocused:Bool = false;
 	var __anchor:Int = -1; // the position of where the selection started, -1 if nothing
@@ -108,7 +110,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		// empty labels USUALLY(?) have no height
 		final off = multiline ? 4 : ((bHeight - Math.max(label.height, label.size + 4)) / 2);
 
-		label.follow(this, label.autoSize ? (bWidth - label.textField.width) / 2 : 4, off);
+		label.follow(this, label.autoSize ? (bWidth - label.textField.width) / 2 : textOffsetX, off);
 		framesOffset = (selected ? 18 : (hovered ? 9 : 0));
 
 		final rects = getCaretRects();
@@ -135,7 +137,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				caretSpr.alpha = (!hasSelection && (isCaretActive || (FlxG.game.ticks % 666) >= 333)) ? 1 : 0; // so fast
 
 				final caretRect = rects[clampedPos];
-				caretSpr.follow(this, 4 + caretRect.x, off + caretRect.y);
+				caretSpr.follow(this, textOffsetX + caretRect.x, off + caretRect.y);
 			} else {
 				if (__wasFocused) {
 					// dont disable typing if another text box took focus
