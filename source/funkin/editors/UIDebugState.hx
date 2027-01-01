@@ -165,7 +165,7 @@ class UIDebugState extends UIState {
 		testingUIItems.push(cast add(new UITextBox(left, top + 140, "---------\n---------------\n--------------------", 320, 56, true)));
 
 		// scrolling
-		final meows = [for (i in 1...10) [for (_ in 0...i) "meow"].join(" ")].join("\n");
+		final meows = [for (i in 1...7) [for (_ in 0...i) "meow"].join(" ")].join("\n");
 		testingUIItems.push(cast add(new UITextBox(left, top + 210, meows, 320, 56, true)));
 		#end
 
