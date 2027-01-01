@@ -11,9 +11,11 @@ import openfl.geom.Rectangle;
 class UITextBox extends UISliceSprite implements IUIFocusable {
 	public var label:UIText;
 
-	public var position:Int = 0;
 	public var multiline:Bool = false;
 	public var scrollable:Bool = true;
+	public var textSelectable:Bool = true;
+
+	public var position:Int = 0;
 	public var caretSpr:FlxSprite;
 	public var scrollBar:UIScrollBar;
 	public var onChange:String->Void;
@@ -84,7 +86,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			__clickCount = FlxG.game.ticks - __prevClickMs < DOUBLE_CLICK_SELECT_GRACE_MS ? __clickCount + 1 : 1;
 			__prevClickMs = FlxG.game.ticks;
 
-			if(__clickCount > 1) {
+			if(textSelectable && __clickCount > 1) {
 				if(__clickCount == 2) __selectWordAt(index); // <3
 				else __selectLineAt(index);
 
@@ -156,6 +158,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			}
 		}
 
+		if(!textSelectable) __anchor = -1;
 		final showSelection = (focused || __dragging) && hasSelection;
 		selection.start = showSelection ? __selectionStart() : 0;
 		selection.end = showSelection ? __selectionEnd() : 0;
@@ -486,7 +489,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		"}", '"', "'", "<", ">"
 	];
 
-	inline function __isSeparators(i:Int):Bool {
+	function __isSeparators(i:Int):Bool {
 		return separators.contains(label.text.charAt(i));
 	}
 
@@ -538,7 +541,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				}
 
 				switch e {
-					case A: selectAll();
+					case A: if(textSelectable) selectAll();
 					case Z | Y:
 						this.recordChange();
 						final undo = (e == Z) && !modifier.shiftKey;
