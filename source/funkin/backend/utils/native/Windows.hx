@@ -3,6 +3,8 @@ package funkin.backend.utils.native;
 #if windows
 import funkin.backend.utils.NativeAPI.FileAttribute;
 import funkin.backend.utils.NativeAPI.MessageBoxIcon;
+import lime.graphics.Image;
+import lime.utils.Bytes;
 @:buildXml('
 <target id="haxe">
 	<lib name="dwmapi.lib" if="windows" />
@@ -28,6 +30,16 @@ import funkin.backend.utils.NativeAPI.MessageBoxIcon;
 #include <shellapi.h>
 #include <uxtheme.h>
 #include <psapi.h>
+
+static HWND findTargetWindow(const char* title) {
+	HWND window = FindWindowA(NULL, title);
+	// Look for child windows if top level is not found
+	if (window == NULL) window = FindWindowExA(GetActiveWindow(), NULL, NULL, title);
+	// If still not found, try to get the active window
+	if (window == NULL) window = GetActiveWindow();
+
+	return window;
+}
 ')
 @:dox(hide)
 final class Windows {
@@ -35,11 +47,7 @@ final class Windows {
 	@:functionCode('
 		int darkMode = enable ? 1 : 0;
 
-		HWND window = FindWindowA(NULL, title.c_str());
-		// Look for child windows if top level is not found
-		if (window == NULL) window = FindWindowExA(GetActiveWindow(), NULL, NULL, title.c_str());
-		// If still not found, try to get the active window
-		if (window == NULL) window = GetActiveWindow();
+		HWND window = findTargetWindow(title.c_str());
 		if (window == NULL) return;
 
 		if (S_OK != DwmSetWindowAttribute(window, 19, &darkMode, sizeof(darkMode))) {
@@ -50,9 +58,7 @@ final class Windows {
 	public static function setDarkMode(title:String, enable:Bool) {}
 
 	@:functionCode('
-	HWND window = FindWindowA(NULL, title.c_str());
-	if (window == NULL) window = FindWindowExA(GetActiveWindow(), NULL, NULL, title.c_str());
-	if (window == NULL) window = GetActiveWindow();
+	HWND window = findTargetWindow(title.c_str());
 	if (window == NULL) return;
 
 	COLORREF finalColor;
@@ -72,9 +78,7 @@ final class Windows {
 	public static function setWindowBorderColor(title:String, color:Array<Int>, setHeader:Bool = true, setBorder:Bool = true) {}
 
 	@:functionCode('
-	HWND window = FindWindowA(NULL, title.c_str());
-	if (window == NULL) window = FindWindowExA(GetActiveWindow(), NULL, NULL, title.c_str());
-	if (window == NULL) window = GetActiveWindow();
+	HWND window = findTargetWindow(title.c_str());
 	if (window == NULL) return;
 
 	COLORREF finalColor;
@@ -90,14 +94,25 @@ final class Windows {
 	public static function setWindowTitleColor(title:String, color:Array<Int>) {}
 
 	@:functionCode('
-	HWND window = GetConsoleWindow();
-	HICON smallIcon = (HICON) LoadImage(NULL, path, IMAGE_ICON, 16, 16, LR_LOADFROMFILE);
-	HICON icon = (HICON) LoadImage(NULL, path, IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);
-	SendMessage(window, WM_SETICON, ICON_SMALL, (LPARAM)smallIcon);
-	SendMessage(window, WM_SETICON, ICON_BIG, (LPARAM)icon);    
-	')
-	public static function setWindowIcon(path:String) {}
+	HWND window = findTargetWindow(title.c_str());
+	if (window == NULL) return;
 
+	HICON smallIcon = (HICON) LoadImage(NULL, path.c_str(), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE);
+	HICON icon = (HICON) LoadImage(NULL, path.c_str(), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_LOADFROMFILE | LR_DEFAULTSIZE);
+
+	if (icon) {
+		HICON iconOld = (HICON) SendMessage(window, WM_GETICON, ICON_BIG, 0);
+		SendMessage(window, WM_SETICON, ICON_BIG, (LPARAM) icon);
+		if (iconOld) DestroyIcon(iconOld);
+	}
+
+	if (smallIcon) {
+		HICON smallIconOld = (HICON) SendMessage(window, WM_GETICON, ICON_SMALL, 0);
+		SendMessage(window, WM_SETICON, ICON_SMALL, (LPARAM) smallIcon);
+		if (smallIconOld) DestroyIcon(smallIconOld);
+	}
+	')
+	public static function setWindowIcon(title:String, path:String) {}
 
 	@:functionCode('
 	// https://stackoverflow.com/questions/15543571/allocconsole-not-displaying-cout
@@ -180,6 +195,26 @@ final class Windows {
 		return 0.0;
 	")
 	public static function getCurrentProcessMemory():Float
+	{
+		return 0;
+	}
+
+	@:functionCode('
+		typedef LONG (WINAPI *RtlGetVersionFn)(PRTL_OSVERSIONINFOW);
+
+		HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
+		if (!ntdll) return 0;
+
+		RtlGetVersionFn fn = (RtlGetVersionFn)(void*)GetProcAddress(ntdll, "RtlGetVersion");
+		if (!fn) return 0;
+
+		RTL_OSVERSIONINFOW info = {0};
+		info.dwOSVersionInfoSize = sizeof(info);
+		if (fn(&info) != 0) return 0;
+
+		return (int)info.dwBuildNumber;
+	')
+	public static function getBuildNumber():Int
 	{
 		return 0;
 	}

@@ -110,7 +110,7 @@ final class HttpUtil
 			var r = requestText("https://www.google.com/");
 			return true;
 		} catch (e:HttpError) {
-			Logs.trace('[HttpUtil.hasInternet] Failed: ${e.toString()}', WARNING);
+			Logs.warn('[HttpUtil.hasInternet] Failed: ${e.toString()}');
 			return false;
 		}
 	}

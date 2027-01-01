@@ -61,6 +61,13 @@
 	</group>
 
 	<group name="AppearanceOptions" prefix="AppearanceOptions.">
+		<str id="framePacer-name">Synchronizacja</str>
+		<str id="framePacer-desc">Ekran dopasowuje klatki do częstotliwości odświeżania monitora i włącza synchronizację scanline oraz wyrównanie wysyłania; opcja Klatki jest wyłączona, gdy tryb jest aktywny. Adaptacyjna włącza je tylko, gdy liczba klatek pasuje do częstotliwości odświeżania lub stanowi jej całkowity podział (1/2, 1/4...). Wyłączona przywraca poprzednie zachowanie. Bez limitu całkowicie usuwa limit klatek. Synchronizacja kosztuje około 0,3 ms opóźnienia wejścia: w pełnoekranie linia rozrywania pozostaje na krawędzi ekranu, poza widokiem, a w oknie każda klatka jest wyświetlana, zamiast się zacinać.</str>
+		<str id="framePacer-off">Wyłączona</str>
+		<str id="framePacer-adaptive">Adaptacyjna</str>
+		<str id="framePacer-followDisplay">Ekran</str>
+		<str id="framePacer-unlimited">Bez limitu</str>
+
 		<str id="framerate-name">Klatki</str>
 		<str id="framerate-desc">Ilość Klatek na sekundę ktore gra renderuje</str>
 
@@ -131,16 +138,13 @@
 		<str id="forceCrash-name">Zmuś Zawieszenie</str>
 		<str id="forceCrash-desc">Wybierz by zmusić grę do zawieszenia.</str>
 
-		<str id="betaUpdates-name">Nocne Aktualizacje</str>
-		<str id="betaUpdates-desc">Jeśli włączone, uwzględni nocne budowy gry przy sprawdzaniu aktualizacji.</str>
-
 		<str id="checkForUpdates-name">Sprawdź Aktualizacje</str>
 		<str id="checkForUpdates-desc">Wybierz by sprawdzić czy nie ma nowszej wersji silnika.</str>
 		<str id="checkForUpdates-noUpdateFound">Nie znaleziono aktualizacji.</str>
 
 		<str id="devMode-name">Tryb Dewelopera</str>
 		<str id="devMode-desc">Jeśli włączone, otrzymasz dostęp do funkcji deweloperskich, na przykład niektóre skróty klawiszowe, edytory, konsola, itd.</str>
-		
+
 		<str id="resetSaveData-name">Usuń Zapis Gry</str>
 		<str id="resetSaveData-desc">Wybierz aby usunąć zapis gry. To usunie wszystkie twoje wyniki.</str>
 	</group>

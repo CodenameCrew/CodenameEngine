@@ -10,6 +10,7 @@ import funkin.backend.utils.XMLUtil.AnimData;
 import funkin.editors.stage.elements.*;
 import funkin.editors.stage.elements.StageSpriteButton.StageSpriteEditScreen;
 import funkin.editors.ui.UIContextMenu.UIContextMenuOption;
+import funkin.editors.ui.UIContextMenu.UIContextMenuOptionSpr;
 import funkin.editors.extra.AxisGizmo;
 import funkin.game.Character;
 import funkin.game.Stage;
@@ -124,6 +125,8 @@ class StageEditor extends UIState {
 					null,
 					{
 						label: translate("edit.editStageInfo"),
+						color: 0xFF959829, icon: 4,
+						onCreate: function (button:UIContextMenuOptionSpr) {button.label.offset.x = button.icon.offset.x = -2;},
 						onSelect: (_) -> {
 							openSubState(new UISoftcodedWindow(
 								"layouts/stage/stageInfoScreen",
@@ -276,7 +279,9 @@ class StageEditor extends UIState {
 		if(Framerate.isLoaded) {
 			Framerate.fpsCounter.alpha = 0.4;
 			Framerate.memoryCounter.alpha = 0.4;
+			#if SHOW_BUILD_ON_FPS
 			Framerate.codenameBuildField.alpha = 0.4;
+			#end
 		}
 
 		// DiscordUtil.call("onEditorLoaded", ["Stage Editor", __stage]);
@@ -414,7 +419,9 @@ class StageEditor extends UIState {
 		if(Framerate.isLoaded) {
 			Framerate.fpsCounter.alpha = 1;
 			Framerate.memoryCounter.alpha = 1;
+			#if SHOW_BUILD_ON_FPS
 			Framerate.codenameBuildField.alpha = 1;
+			#end
 		}
 	}
 
@@ -462,8 +469,8 @@ class StageEditor extends UIState {
 
 			if (mouseMode == NONE && prevMode == NONE) {
 				if (FlxG.mouse.pressed) {
-					var x = FlxG.mouse.deltaScreenX;
-					var y = FlxG.mouse.deltaScreenY;
+					var x = FlxG.mouse.deltaViewX;
+					var y = FlxG.mouse.deltaViewY;
 					movedTillRel.x += x; movedTillRel.y += y;
 					nextScroll.set(nextScroll.x - x, nextScroll.y - y);
 					currentCursor = HAND;

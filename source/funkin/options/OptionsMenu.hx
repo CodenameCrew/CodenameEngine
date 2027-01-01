@@ -46,6 +46,8 @@ class OptionsMenu extends TreeMenu {
 		}
 	];
 
+	// for this instance only
+	private var mainOptionsCopy:Array<OptionCategory>;
 	var bg:FlxSprite;
 	var debugOption:TextOption;
 
@@ -61,9 +63,10 @@ class OptionsMenu extends TreeMenu {
 		bg.scrollFactor.set();
 		updateBG();
 
-		for (i in mainOptions) if (i.name == "optionsTree.language-name" && Flags.DISABLE_LANGUAGES) mainOptions.remove(i);
+		mainOptionsCopy = mainOptions.copy();
+		for (i in mainOptionsCopy) if (i.name == "optionsTree.language-name" && Flags.DISABLE_LANGUAGES) mainOptionsCopy.remove(i);
 
-		addMenu(new TreeMenuScreen('optionsMenu.header.title', 'optionsMenu.header.desc', [for (o in mainOptions) new TextOption(o.name, o.desc, o.suffix != null ? o.suffix : " >", () -> {
+		addMenu(new TreeMenuScreen('optionsMenu.header.title', 'optionsMenu.header.desc', [for (o in mainOptionsCopy) new TextOption(o.name, o.desc, o.suffix != null ? o.suffix : " >", () -> {
 			if (o.substate != null) {
 				persistentUpdate = false;
 				persistentDraw = true;
@@ -99,7 +102,7 @@ class OptionsMenu extends TreeMenu {
 			if (Paths.assetsTree.existsSpecific(xmlPath, "TEXT")) {
 				var access:Access = null;
 				try access = new Access(Xml.parse(Paths.assetsTree.getSpecificAsset(xmlPath, "TEXT")))
-				catch(e) Logs.trace('Error while parsing options.xml: ${Std.string(e)}', ERROR);
+				catch(e) Logs.error('Error while parsing options.xml: ${Std.string(e)}');
 				if (access != null) for (o in parseOptionsFromXML(first, access)) first.add(o);
 			}
 		}
@@ -109,7 +112,7 @@ class OptionsMenu extends TreeMenu {
 		var first = tree.first();
 		if (Options.devMode) {
 			if (debugOption == null) {
-				first.insert(CoolUtil.minInt(first.length, mainOptions.length),
+				first.insert(CoolUtil.minInt(first.length, mainOptionsCopy.length),
 					debugOption = new TextOption('optionsTree.debug-name', 'optionsTree.debug-desc', ' >', () -> addMenu(new DebugOptions()))
 				);
 			}

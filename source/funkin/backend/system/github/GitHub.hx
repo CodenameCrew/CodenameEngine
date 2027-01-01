@@ -4,7 +4,6 @@ import haxe.Exception;
 #if GITHUB_API
 import haxe.Json;
 #end
-import haxe.Exception;
 
 // TODO: Document further and perhaps make this a Haxelib.
 /**
@@ -13,6 +12,30 @@ import haxe.Exception;
  * This has no authentication, so it's limited to unauthenticated requests, and rate limits.
 **/
 final class GitHub {
+
+	/**
+	 * Gets all the releases from a specific GitHub repository using the GitHub API.
+	 * @param user The user/organization that owns the repository.
+	 * @param repository The repository name.
+	 * @param onError Error Callback.
+	 * @return Releases in Array.
+	 */
+	public static function getTags(user:String, repository:String, ?onError:Exception->Void):Array<GitHubTags> {
+		#if GITHUB_API
+		try {
+			var data = Json.parse(HttpUtil.requestText('https://api.github.com/repos/${user}/${repository}/tags'));
+			if (!(data is Array))
+				throw __parseGitHubException(data);
+
+			return data;
+		} catch(e) {
+			if (onError != null)
+				onError(e);
+		}
+		#end
+		return [];
+	}
+
 	/**
 	 * Gets all the releases from a specific GitHub repository using the GitHub API.
 	 * @param user The user/organization that owns the repository.
@@ -37,7 +60,7 @@ final class GitHub {
 	}
 
 	/**
-	 * Gets the contributors list from a specific GitHub repository using the GitHub API.
+	 * Gets the FULL contributors list from a specific GitHub repository using the GitHub API (multiple calls).
 	 * @param user The user/organization that owns the repository.
 	 * @param repository The repository name.
 	 * @param onError Error Callback.
@@ -45,11 +68,19 @@ final class GitHub {
 	 */
 	public static function getContributors(user:String, repository:String, ?onError:Exception->Void):Array<GitHubContributor> {
 		#if GITHUB_API
+		var contributors:Array<GitHubContributor> = [];
+		var curPage:Int = 1;
 		try {
-			var data = Json.parse(HttpUtil.requestText('https://api.github.com/repos/${user}/${repository}/contributors'));
-			if (!(data is Array)) throw __parseGitHubException(data);
+			while (true) {  // 100 contributors per page so im sure it grabs all of them  - Nex
+				var data = Json.parse(HttpUtil.requestText('https://api.github.com/repos/${user}/${repository}/contributors?per_page=100&page=${curPage}'));
+				if (!(data is Array)) throw __parseGitHubException(data);
 
-			return data;
+				var batch:Array<GitHubContributor> = data;
+				for (contributor in batch) contributors.push(contributor);
+				if (batch.length < 100) break;
+				curPage++;
+			}
+			return contributors;
 		} catch(e) {
 			if (onError != null)
 				onError(e);

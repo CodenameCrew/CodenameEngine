@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <language>
-	<str id="optionsMenu.desc-missing">No Description</str>
+	<str id="optionsMenu.desc-missing">Sin descripción</str>
 
 	<group name="OptionsMenu">
 		<str id="optionsMenu.advanced">Avanzado</str>
@@ -10,11 +10,12 @@
 		<str id="optionsTree.controls-name">Controles</str>
 		<str id="optionsTree.controls-desc">¡Cambiar Controles para el Jugador 1 y Jugador 2!</str>
 
-		<str id="optionsTree.gameplay-desc">Cambiar opciones de Gameplay como el Downscroll, Velocidad Visual, Guarradas...</str>
-		<str id="optionsTree.gameplay.advanced-desc">Cambiar opciones más avanzadas como el Tamaño de la Ventana, Transmición de Audio...</str>
+		<str id="optionsTree.gameplay-desc">Cambiar opciones de Gameplay como el Downscroll, Offset de Sonido, Guarradas...</str>
+		<str id="optionsTree.gameplay.advanced-desc">Cambiar opciones más avanzadas como la Transmición de Audio...</str>
 
 		<str id="optionsTree.appearance-name">Apariencia</str>
 		<str id="optionsTree.appearance-desc">Cambiar opciones de Apariencia como las Luces Intermitentes...</str>
+		<str id="optionsTree.appearance.advanced-desc">Cambiar opciones más avanzadas como Sprites en GPU, Antialiasing, Shaders...</str>
 
 		<str id="optionsTree.language-name">Idioma</str>
 		<str id="optionsTree.language-desc">Cambiar el idioma del juego.</str>
@@ -24,8 +25,6 @@
 
 		<str id="optionsTree.debug-name">Desarrollador</str>
 		<str id="optionsTree.debug-desc">Opciones para el Modo Desarrollador.</str>
-
-		<!-- cant have debug here -->
 	</group>
 
 	<group name="KeybindOptions" prefix="KeybindsOptions.">
@@ -42,39 +41,57 @@
 			<str id="back">Cancelar</str>
 			<str id="reset">Reiniciar</str>
 			<str id="pause">Pausa</str>
+			<str id="changeMode">Cambiar Modo</str>
 		</group>
 
 		<group name="engine" prefix="engine.">
 			<str id="switchMod">Cambiar Mod</str>
 			<str id="fpsCounter">Contador de FPS</str>
+			<str id="fullscreen">Pant. Completa</str>
 		</group>
 
 		<str id="category.volume">Volumen</str>
 		<str id="volume.up">Arriba</str>
 		<str id="volume.down">Abajo</str>
-		<str id="volume.mute">mutear</str>
+		<str id="volume.mute">Silencio</str>
 
 		<str id="category.developer">Desarrollador</str>
 		<group name="developer" prefix="developer.">
-			<str id="devMenus">Menús de Desarrollador</str>
-			<str id="openConsole">Abrir Consola</str>
-			<str id="reloadState">Refrescar Pantalla</str>
+			<str id="devMenus">Menús</str>
+			<str id="openConsole">Consola</str>
+			<str id="reloadState">Recargar</str>
+			<str id="openInspector">Inspector</str>
 		</group>
 	</group>
 
 	<group name="AppearanceOptions" prefix="AppearanceOptions.">
+		<str id="framePacer-name">Sincronía</str>
+		<str id="framePacer-desc">Pantalla ajusta los FPS a la tasa de refresco de tu monitor y activa la sincronización de scanlines y la alineación de envío; la opción FPS se desactiva mientras está activa. Adaptativo sólo las activa cuando los FPS coinciden con la tasa de refresco o una división exacta de ella (1/2, 1/4...). Apagado vuelve al comportamiento anterior. Sin límite elimina por completo el límite de FPS. La sincronización cuesta unos 0.3 ms de latencia de entrada: en pantalla completa la línea de desgarro queda fijada en el borde de la pantalla, fuera de la vista, y en modo ventana cada fotograma se muestra en vez de dar tirones.</str>
+		<str id="framePacer-off">Apagado</str>
+		<str id="framePacer-adaptive">Adaptativo</str>
+		<str id="framePacer-followDisplay">Pantalla</str>
+		<str id="framePacer-unlimited">Sin límite</str>
+
 		<str id="framerate-name">FPS</str>
-		<str id="framerate-desc">Yo creo que se explica sólo.</str>
-		<str id="framerate-unlimited">Ilimitado</str>
+		<str id="framerate-desc">Se explica por sí solo, ¿no?</str>
+
+		<str id="fpsCounter-name">Contador de FPS</str>
+		<str id="fpsCounter-desc">Si está activado, muestra los contadores de FPS y Uso de Memoria en la esquina superior izquierda.</str>
+
+		<str id="fpsAdvanced-name">Más Opciones</str>
+		<str id="fpsAdvanced-desc">Usa este menú para mostrar u ocultar categorías para desarrolladores cerca del Contador de FPS.</str>
 
 		<str id="flashingMenu-name">Luces Intermitentes</str>
 		<str id="flashingMenu-desc">Si está desactivado, el menú no parpadeará, y otros parpadeos serán más lentos.</str>
 
-		<str id="colorHealthBar-name">Colores de Barra de HP</str>
+		<str id="colorHealthBar-name">Barra de HP Colorida</str>
 		<str id="colorHealthBar-desc">Si lo desactivas, se usarán los colores verde y rojo, como el FNF original.</str>
 
 		<str id="week6PixelPerfect-name">Efecto Pixel Perfect</str>
 		<str id="week6PixelPerfect-desc">Si está activado, Week 6 tendrá un efecto que alinea todos los píxeles en la pantalla.</str>
+
+		<str id="discordRPC-name">RPC de Discord</str>
+		<str id="discordRPC-desc">Si se desactiva, Codename Engine y sus mods no se verán en tu perfil de Discord mientras juegas.</str>
 
 		<group name="AppearanceOptionsAdvanced" prefix="Advanced.">
 			<str id="quality-name">CALIDAD</str>
@@ -94,12 +111,34 @@
 			<str id="gpuOnlyBitmaps-name">Sprites en GPU</str>
 			<str id="gpuOnlyBitmaps-desc">Si está activado, todos los sprites serán cargados en el GPU, liberando MUCHA memoria (EXPERIMENTAL). Desactivar esto consumirá mucha RAM, en especial con sprites grandes. Si no estás seguro, déjalo activado.</str>
 		</group>
+
+		<group name="AppearanceOptionsFramerate" prefix="Advanced.">
+			<str id="fpsCounterConductor-name">Info. del Conductor</str>
+			<str id="fpsCounterConductor-desc">Muestra información del tiempo actual en la canción, junto con información de BPM...</str>
+
+			<str id="fpsCounterFlixel-name">Info. de Flixel</str>
+			<str id="fpsCounterFlixel-desc">Muestra información sobre cosas de Flixel, como la cantidad de objetos, cámaras, tamaño total de gráficos...</str>
+		
+			<str id="fpsCounterSystem-name">Info del Sistema</str>
+			<str id="fpsCounterSystem-desc">Muestra información de tu sistema, como el sistema operativo, tarjeta gráfica, espacio...</str>
+		
+			<str id="fpsCounterAssets-name">Info. de Librerías</str>
+			<str id="fpsCounterAssets-desc">Muestra información sobre las rutas de archivos que usa el juego.</str>
+		
+			<str id="fpsCounterStats-name">Info. de Estatísticas</str>
+			<str id="fpsCounterStats-desc">Si está activado, pues Coño no se</str>
+		</group>
 	</group>
 
 	<group name="GameplayOptions" prefix="GameplayOptions.">
+		<str id="downscroll-name">Downscroll</str>
 		<str id="downscroll-desc">Si está activado, las notas iran de arriba hacia abajo, como si estuvieran cayendo.</str>
 
+		<str id="downscroll-name">Ghost Tapping</str>
 		<str id="ghostTapping-desc">Si está desactivado, apretar una tecla sin ninguna nota contará como un Combo Break.</str>
+
+		<str id="centeredFields-name">Notas Centradas</str>
+		<str id="centeredFields-desc">Si está activado, solo las notas del jugador serán visibles y centradas horizontalmente. (También llamado "Middlescroll")</str>
 
 		<str id="naughtyness-name">Guarradas</str>
 		<str id="naughtyness-desc">Si está desactivado, se censurarán las escenas de Week 7.</str>
@@ -122,11 +161,11 @@
 		<group name="GameplayOptionsAdvanced" prefix="Advanced.">
 			<str id="windowSize-name">Tamaño de Ventana</str>
 
-			<str id="streamedMusic-name">Transmición de Música</str>
+			<str id="streamedMusic-name">Música Transmitida</str>
 			<str id="streamedMusic-desc">Si está activado, la música será transmitida en tiempo real, liberando un montón de RAM, aunque usará más CPU si hay mucho audio al mismo tiempo (EXPERIMENTAL). Desactivarlo consumirá más RAM, especialmente en canciones más largas. Si no estás seguro, déjalo activado.</str>
 
-			<str id="streamedVocals-name">Transmición de Vocales</str>
-			<str id="streamedVocals-desc">Si está activado, las vocales también serán transmitidas, impactará el rendimiento si hay muchas vocales (EXPERIMENTAL). Si no estás seguro, déjalo desactivade.</str>
+			<str id="streamedVocals-name">Voces Transmitidas</str>
+			<str id="streamedVocals-desc">Si está activado, las voces también serán transmitidas, impactará el rendimiento si hay muchas vocales (EXPERIMENTAL). Si no estás seguro, déjalo desactivado.</str>
 		</group>
 	</group>
 
@@ -139,8 +178,11 @@
 		<str id="forceCrash-name">Forzar Crash</str>
 		<str id="forceCrash-desc">Selecciona esta opción para crashear el juego.</str>
 
-		<str id="betaUpdates-name">Activar Versión Nightly</str>
-		<str id="betaUpdates-desc">Si está activado, las versiones Nightly se incluirán cuando se detecten actualizaciones.</str>
+		<str id="allowUpdates-name">Permitir Actualizaciones</str>
+		<str id="allowUpdates-desc">¿Quisieras permitir chequeos de actualizaciones automaticas al iniciar?</str>
+		
+		<str id="allowReleaseCandidates-name">Permitir Betas</str>
+		<str id="allowReleaseCandidates-desc">¿Quisieras también habilitar las versiones Beta?</str>
 
 		<str id="checkForUpdates-name">Chequear Actualizaciones</str>
 		<str id="checkForUpdates-desc">Selecciona esta opción para buscar actualizaciones.</str>
@@ -148,6 +190,9 @@
 
 		<str id="devMode-name">Modo Desarrollador</str>
 		<str id="devMode-desc">Si está activado, podrás acceder funciones de desarrollador como ciertas teclas, editores, opciones de desarrollador, refrescar pantallas, la consola y más.</str>
+
+		<str id="allowConfigWarning-name">Advertencias de Modpacks</str>
+		<str id="allowConfigWarning-desc">Si está activado, una ventana al principio aparecerá si hay advertencias sobre el modpack, como configuración incompleta, versiones incompatibles y más.</str>
 
 		<str id="resetSaveData-name">Reiniciar Guardado</str>
 		<str id="resetSaveData-desc">Selecciona esta opción para borrar tu partida. Esto eliminará todos tus puntajes altos.</str>
@@ -159,6 +204,9 @@
 
 		<str id="showConsole-name">Mostrar Consola</str>
 		<str id="showConsole-desc">Selecciona esta opción para mostrar la consola, que tiene información sobre el juego.</str>
+
+		<str id="useNativeConsole-name">Usar Consola Nativa</str>
+		<str id="useNativeConsole-desc">Si está activado, la consola ImGui será reemplazada por la nativa de tu ordenador.</str>
 
 		<str id="editorsResizable-name">Editores Adaptables</str>
 		<str id="editorsResizable-desc">Si está activado, permite a los editores mostrarse a más de la resolución base 1280x720 de FNF (lo cual permite más espacio...)</str>
@@ -172,7 +220,14 @@
 		<str id="charterSwapEventSides-name">Cambiar Lados de Eventos</str>
 		<str id="charterSwapEventSides-desc">Si está activado, eventos globales estarán a la izquierda de las pistas.</str>
 
-		<str id="editorPrettyPrint-desc">Si está activado, los charts se guardarán de forma más legible (no aplica a XMLs)</str>
+		<str id="editorCharterPrettyPrint-name">Pretty Print de Mapas</str>
+		<str id="editorCharterPrettyPrint-desc">Si está activado, los archivos guardados del Editor de Mapas serán estructurados de una manera fácil de leer.</str>
+
+		<str id="editorCharacterPrettyPrint-name">Pretty Print de Personajes</str>
+		<str id="editorCharacterPrettyPrint-desc">Si está activado, los archivos guardados del Editor de Personajes serán estructurados de una manera fácil de leer.</str>
+
+		<str id="editorStagePrettyPrint-name">Pretty Print de Escenarios</str>
+		<str id="editorStagePrettyPrint-desc">Si está activado, los archivos guardados del Editor de Escenarios serán estructurados de una manera fácil de leer.</str>
 
 		<str id="intensiveBlur-name">Difuminado Intensivo</str>
 		<str id="intensiveBlur-desc">Si está activado, usará un difuminado más intensivo, se verá mejor, pero afectará al rendimiento.</str>
@@ -189,7 +244,16 @@
 		<str id="charterAutoSavesSeparateFolder-name">Carpeta de Autoguardados</str>
 		<str id="charterAutoSavesSeparateFolder-desc">Si está activado, el autoguardado se guardará en otra carpeta con su fecha en vez de sobreescribir el archivo actual. (song/autosaves/)</str>
 
-		<str id="legacyMemoryCounter-name">Contador de Memoria Clásico</str>
-		<str id="legacyMemoryCounter-desc">Si está activado, el contador de memoria mostrará el uso de memoria del GC de Haxe y su máximo (el comportamiento original) en vez de la memoria de trabajo vista en el Administrador de Tareas.</str>	</group>
+		<str id="songOffsetAffectEditors-name">Offset en Editor de Mapas</str>
+		<str id="songOffsetAffectEditors-desc">Si está activado, el Ofset de Sonido también aplicará para el editor.</str>
 
+		<str id="legacyModMenuNames-name">Nombres de mods heredados</str>
+		<str id="legacyModMenuNames-desc">Si se marca esta opción, se utilizará el nombre de la carpeta del mod en la lista de mods.</str>
+
+		<str id="legacyMemoryCounter-name">Contador de Memoria Clásico</str>
+		<str id="legacyMemoryCounter-desc">Si está activado, el contador de memoria mostrará el uso de memoria del GC de Haxe y su máximo (el comportamiento original) en vez de la memoria de trabajo vista en el Administrador de Tareas.</str>
+
+		<str id="imguiMultiViewport-name">Multi Ventana de ImGui</str>
+		<str id="imguiMultiViewport-desc">Si está activado, las ventanas de ImGui se podrán arrastrar afuera de la ventana principal, deshabilitado por defecto en Linux por cuestiones de bugs.</str>
+	</group>
 </language>

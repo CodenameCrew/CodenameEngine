@@ -10,10 +10,8 @@ import funkin.backend.system.Conductor;
 using StringTools;
 
 @:allow(funkin.game.PlayState)
-class Note extends FlxSprite
+class Note extends FunkinSprite
 {
-	public var extra:Map<String, Dynamic> = [];
-
 	public var strumTime:Float = 0;
 
 	public var mustPress(get, never):Bool;
@@ -102,6 +100,8 @@ class Note extends FlxSprite
 	@:dox(hide) public var __strum:Strum = null;
 	@:dox(hide) public var __noteAngle:Float = 0;
 
+	@:dox(hide) private var __lastSustainClipT:Float = -1.0;
+
 	private function get_noteType() {
 		if (PlayState.instance == null) return null;
 		return PlayState.instance.getNoteType(noteTypeID);
@@ -137,7 +137,7 @@ class Note extends FlxSprite
 		if (this.prevNote != null) this.prevNote.nextNote = this;
 		this.noteTypeID = noteData.type.getDefault(0);
 		this.isSustainNote = sustain;
-		this.sustainLength = sustainLength;
+		this.sustainLength = !isSustainNote ? noteData.sLen.getDefault(0) : sustainLength;
 		this.strumLine = strumLine;
 		for(field in Reflect.fields(noteData)) if(!DEFAULT_FIELDS.contains(field))
 			this.extra.set(field, Reflect.field(noteData, field));
@@ -153,69 +153,97 @@ class Note extends FlxSprite
 		this.strumTime = noteData.time.getDefault(0) + sustainOffset;
 		this.noteData = noteData.id.getDefault(0);
 
-		var customType = Paths.image('game/notes/${this.noteType}');
-		var event = EventManager.get(NoteCreationEvent).recycle(this, strumID, this.noteType, noteTypeID, PlayState.instance.strumLines.members.indexOf(strumLine), mustPress,
-			(this.noteType != null && customTypePathExists(customType)) ? 'game/notes/${this.noteType}' : 'game/notes/default', @:privateAccess strumLine.strumScale * Flags.DEFAULT_NOTE_SCALE, animSuffix);
+		var customType = this.noteType != null ? Paths.image('game/notes/${this.noteType}') : null;
+		var event = EventManager.get(NoteCreationEvent).recycle(this, strumID, this.noteType, noteTypeID, (PlayState.instance != null) ? (PlayState.instance.strumLines.members.indexOf(strumLine)) : strumLine.ID, mustPress,
+			(this.noteType != null && customTypePathExists(customType)) ? 'game/notes/${this.noteType}' : 'game/notes/default', @:privateAccess strumLine.strumScale * Flags.DEFAULT_NOTE_SCALE, null, 24, true, animSuffix);
 
 		if (PlayState.instance != null)
 			event = PlayState.instance.gameAndCharsEvent("onNoteCreation", event);
 
 		this.animSuffix = event.animSuffix;
+
 		if (!event.cancelled) {
 			switch (event.noteType)
 			{
 				// case "My Custom Note Type": // hardcoding note types
 				default:
-					frames = Paths.getFrames(event.noteSprite);
-
-					switch(event.strumID % 4) {
-						case 0:
-							animation.addByPrefix('scroll', 'purple0');
-							animation.addByPrefix('hold', 'purple hold piece');
-							animation.addByPrefix("holdend", "pruple end hold");
-							if (animation.exists("holdend") != true) // null or false
-								animation.addByPrefix('holdend', 'purple hold end');
-						case 1:
-							animation.addByPrefix('scroll', 'blue0');
-							animation.addByPrefix('hold', 'blue hold piece');
-							animation.addByPrefix('holdend', 'blue hold end');
-						case 2:
-							animation.addByPrefix('scroll', 'green0');
-							animation.addByPrefix('hold', 'green hold piece');
-							animation.addByPrefix('holdend', 'green hold end');
-						case 3:
-							animation.addByPrefix('scroll', 'red0');
-							animation.addByPrefix('hold', 'red hold piece');
-							animation.addByPrefix('holdend', 'red hold end');
+					loadSprite(Paths.image(event.noteSprite));
+					if (Flags.USE_LEGACY_NOTE_ANIM_CREATION) {
+						addNoteAnim('scroll', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+						addNoteAnim('hold', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+						addNoteAnim('holdend', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
 					}
-
 					scale.set(event.noteScale, event.noteScale);
 					antialiasing = true;
 			}
 		}
 
-		updateHitbox();
-
-		if (isSustainNote && prevNote != null)
-		{
+		if (Flags.USE_LEGACY_NOTE_ANIM_CREATION) {
+			if (isSustainNote && prevNote != null) {
+				alpha = 0.6;
+				playAnim('holdend');
+				if (prevNote.isSustainNote)
+				{
+					prevNote.nextSustain = this;
+					prevNote.playAnim('hold');
+					prevNote.updateHitbox();
+				}
+			} else {
+				playAnim('scroll');
+			}
+		} else if (isSustainNote && prevNote != null) {
 			alpha = 0.6;
-			animation.play('holdend');
 
-			updateHitbox();
+			var isTail = noteData.sLen.getDefault(0) - sustainOffset - sustainLength <= 10;
+			var anim = isTail ? 'holdend' : 'hold';
+
+			addNoteAnim(anim, event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+			playAnim(anim);
 
 			if (prevNote.isSustainNote)
-			{
 				prevNote.nextSustain = this;
-				prevNote.animation.play('hold');
-			}
 		} else {
-			animation.play("scroll");
+			addNoteAnim('scroll', event.strumID, event.noteSkin, event.noteFPS, event.noteLooped);
+			playAnim('scroll');
 		}
+
+		updateHitbox();
 
 		if (PlayState.instance != null) {
 			PlayState.instance.splashHandler.getSplashGroup(splash);
 			PlayState.instance.gameAndCharsEvent("onPostNoteCreation", event);
 		}
+	}
+
+	// you have to name your head note anims "color0" if using a texture atlas
+	// .....because i'm not gonna bother adding support for both schemes
+	public function addNoteAnim(name:String, id:Int, ?skin:String, ?fps:Float, ?looped:Bool)
+	{
+		var base = skin;
+		if (base == null)
+			base = switch (id & 3)
+			{
+				case 0: 'purple';
+				case 1: 'blue';
+				case 2: 'green';
+				default: 'red';
+			}
+
+		var suffix = switch (name)
+		{
+			case 'scroll': '0';
+			case 'hold': ' hold piece';
+			case 'holdend': ' hold end';
+			default: return;
+		}
+
+		var frameRate = fps == null ? 24 : fps;
+		var loop = looped == null ? true : looped;
+
+		addAnim(name, base + suffix, frameRate, loop);
+
+		if (name == 'holdend' && base == 'purple' && !animation.exists('holdend'))
+			addAnim('holdend', 'pruple end hold', frameRate, loop);
 	}
 
 	public var lastScrollSpeed:Null<Float> = null;
@@ -270,8 +298,8 @@ class Note extends FlxSprite
 				__lastStrumHalfH = __strum.height * 0.5;
 			}
 
-			x = -origin.x + offset.x + (originalY * __lastAngleCos) + __strum.x + __lastStrumHalfW;
-			y = -origin.y + offset.y + (originalY * __lastAngleSin) + __strum.y + __lastStrumHalfH;
+			x = -origin.x + offset.x + (originalY * __lastAngleCos + originalX * __lastAngleSin) + __strum.x + __lastStrumHalfW;
+			y = -origin.y + offset.y + (originalY * __lastAngleSin - originalX * __lastAngleCos) + __strum.y + __lastStrumHalfH;
 			super.draw();
 			x = originalX;
 			y = originalY;
@@ -287,7 +315,7 @@ class Note extends FlxSprite
 	var __lastX:Float = 0;
 
 	@:noCompletion @:dox(hide) override function isOnScreen(?camera:FlxCamera):Bool {
-		var downscrollCam = (Std.isOfType(camera, HudCamera) ? cast(camera, HudCamera).downscroll : false);
+		var downscrollCam:Bool = ((camera is HudCamera) ? (cast camera:HudCamera).downscroll : false);
 		if (updateFlipY) {
 			flipY = (isSustainNote && flipSustain) && (downscrollCam != (lastScrollSpeed < 0));
 		}
@@ -336,19 +364,23 @@ class Note extends FlxSprite
 
 	public function updateSustainClip() if (wasGoodHit && !noSustainClip) {
 		var t = CoolUtil.bound((Conductor.songPosition - strumTime) / height * 0.45 * Math.abs(lastScrollSpeed), 0, 1);
-		@:bypassAccessor {
-			if (clipRect == null) clipRect = FlxRect.get();
-			clipRect.set(0, frameHeight * t, frameWidth, frameHeight * (1 - t));
-		}
-		@:privateAccess {
-			if (frame != null && _frame != null)
-				_frame = frame.clipTo(clipRect, _frame);
+		if (t != __lastSustainClipT || _frame == null) {
+			__lastSustainClipT = t;
+			@:bypassAccessor {
+				if (clipRect == null) clipRect = FlxRect.get();
+				clipRect.set(0, frameHeight * t, frameWidth, frameHeight * (1 - t));
+			}
+			@:privateAccess {
+				if (frame != null && _frame != null)
+					_frame = frame.clipTo(clipRect, _frame);
+			}
 		}
 	}
 
 	@:noCompletion
 	override function set_clipRect(rect:FlxRect):FlxRect {
 		@:bypassAccessor clipRect = rect;
+		__lastSustainClipT = -1.0;
 
 		@:privateAccess if (frame != null) {
 			if (rect != null && _frame != null)

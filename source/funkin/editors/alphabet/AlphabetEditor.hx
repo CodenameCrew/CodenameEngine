@@ -5,6 +5,7 @@ import flixel.util.FlxColor;
 import funkin.backend.system.framerate.Framerate;
 import funkin.backend.utils.XMLUtil.AnimData;
 import funkin.editors.ui.UIContextMenu.UIContextMenuOption;
+import funkin.editors.ui.UIContextMenu.UIContextMenuOptionSpr;
 import funkin.game.Character;
 import haxe.xml.Access;
 import haxe.xml.Printer;
@@ -102,8 +103,10 @@ class AlphabetEditor extends UIState {
 						
 					},
 					{
-						label: "Edit Main Data", // TODO: add translations
-						onSelect: _edit_main
+						label: translate("glyph.editMainData"), // TODO: add translations
+						onSelect: _edit_main,
+						color: 0xFF959829, icon: 4,
+						onCreate: function (button:UIContextMenuOptionSpr) {button.label.offset.x = button.icon.offset.x = -2;}
 					}
 				]
 			},
@@ -128,15 +131,15 @@ class AlphabetEditor extends UIState {
 				]
 			},
 			{
-				label: "Tape",
+				label: translate("topBar.tape"),
 				childs: [
 					{
-						label: "Move Tape Left",
+						label: translate("tape.moveLeft"),
 						keybind: [LEFT],
 						onSelect: _tape_left
 					},
 					{
-						label: "Move Tape Right",
+						label: translate("tape.moveRight"),
 						keybind: [RIGHT],
 						onSelect: _tape_right
 					}
@@ -186,6 +189,7 @@ class AlphabetEditor extends UIState {
 		uiGroup.add(glyphCreateWindow);
 
 		glyphChar = new UITextBox(glyphCreateWindow.x + 15, glyphCreateWindow.y + 15, "", glyphCreateWindow.bWidth - 30);
+		glyphChar.label.font = "_sans"; // vcr doesnt have everything
 		glyphCreateWindow.members.push(glyphChar);
 
 		confirmGlyph = new UIButton(glyphChar.x, glyphChar.y + glyphChar.bHeight + 15, translate("glyph.newGlyph"), function() {
@@ -291,7 +295,9 @@ class AlphabetEditor extends UIState {
 		if(Framerate.isLoaded) {
 			Framerate.fpsCounter.alpha = 0.4;
 			Framerate.memoryCounter.alpha = 0.4;
+			#if SHOW_BUILD_ON_FPS
 			Framerate.codenameBuildField.alpha = 0.4;
+			#end
 		}
 
 		DiscordUtil.call("onEditorLoaded", ["Alphabet Editor", __typeface]);
@@ -302,7 +308,9 @@ class AlphabetEditor extends UIState {
 		if(Framerate.isLoaded) {
 			Framerate.fpsCounter.alpha = 1;
 			Framerate.memoryCounter.alpha = 1;
+			#if SHOW_BUILD_ON_FPS
 			Framerate.codenameBuildField.alpha = 1;
+			#end
 		}
 	}
 

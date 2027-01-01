@@ -88,7 +88,7 @@ class MainMenuState extends MusicBeatState
 
 		changeItem();
 
-		devModeWarning = new FunkinText(0, FlxG.height - 50, 1280, "You have to enable DEVELOPER MODE in the miscellaneous settings!", 24);
+		devModeWarning = new FunkinText(0, FlxG.height - 50, 1280, TU.translate("mainMenu.devWarning"), 24);
 		devModeWarning.alignment = CENTER;
 		add(devModeWarning);
 		devModeWarning.scrollFactor.set();
@@ -132,12 +132,8 @@ class MainMenuState extends MusicBeatState
 				FlxTween.tween(devModeWarning, {y: FlxG.height - 50}, 0.4);
 			}
 
-			var upP = controls.UP_P;
-			var downP = controls.DOWN_P;
-			var scroll = FlxG.mouse.wheel;
-
-			if (upP || downP || scroll != 0)  // like this we wont break mods that expect a 0 change event when calling sometimes  - Nex
-				changeItem((upP ? -1 : 0) + (downP ? 1 : 0) - scroll);
+			final change:Int = CoolUtil.boolToInt(controls.DOWN_P) - CoolUtil.boolToInt(controls.UP_P) - FlxG.mouse.wheel;
+			if (change != 0) changeItem(change);
 
 			if (controls.BACK)
 				FlxG.switchState(new TitleState());

@@ -3,7 +3,6 @@ import funkin.backend.system.Logs;
 import funkin.backend.system.console.ConsoleCommand;
 
 class ConsoleCommandManager {
-	
 	public static var commands:Map<String, BaseCommand> = [];
 	public static var commandsStringList:Array<String> = [];
 

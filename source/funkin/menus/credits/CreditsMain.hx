@@ -31,7 +31,7 @@ class CreditsMain extends TreeMenu {
 			if (Paths.assetsTree.existsSpecific(xmlPath, "TEXT")) {
 				var access:Access = null;
 				try access = new Access(Xml.parse(Paths.assetsTree.getSpecificAsset(xmlPath, "TEXT")))
-				catch(e) Logs.trace('[CreditsMain] Error while parsing credits.xml: ${Std.string(e)}', ERROR);
+				catch(e) Logs.error('[CreditsMain] Error while parsing credits.xml: ${Std.string(e)}');
 				if (access != null) for (c in parseCreditsFromXML(access))  first.add(c);
 			}
 		}

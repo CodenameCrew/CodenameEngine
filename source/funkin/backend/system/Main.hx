@@ -74,6 +74,7 @@ class Main extends Sprite
 		funkin.backend.utils.NativeAPI.registerAsDPICompatible();
 		funkin.backend.system.CommandLineHandler.parseCommandLine(Sys.args());
 		funkin.backend.system.Main.fixWorkingDirectory();
+		funkin.backend.system.Logs.init();
 		#end
 	}
 
@@ -96,6 +97,19 @@ class Main extends Sprite
 		FakeCallCamera.instance = new FakeCallCamera();
 
 		addChild(game = new FunkinGame(gameWidth, gameHeight, MainState, Options.framerate, Options.framerate, skipSplash, startFullscreen));
+
+		#if HXCPP_GC_YIELDPOINT
+		// Basically asks Garbage Collector to run during idle pause instead of every allocations.
+		var yieldpoint = true;
+		Lib.application.onFrameEnd.add(function() {
+			if (yieldpoint) untyped __cpp__("__hxcpp_gc_yieldpoint()");
+		});
+
+		Lib.application.onExit.add(function(_) {
+			yieldpoint = false;
+			cpp.vm.Gc.enable(false);
+		}, false, 100000);
+		#end
 
 		#if (!mobile && !web)
 		addChild(framerateSprite = new Framerate());
@@ -126,11 +140,6 @@ class Main extends Sprite
 		FunkinCache.init();
 		Paths.assetsTree = new AssetsLibraryList();
 
-		#if UPDATE_CHECKING
-		funkin.backend.system.updating.UpdateUtil.init();
-		#end
-		ShaderResizeFix.init();
-		Logs.init();
 		Paths.init();
 
 		hscript.Interp.importRedirects = funkin.backend.scripting.Script.getDefaultImportRedirects();
@@ -173,6 +182,7 @@ class Main extends Sprite
 		ModsFolder.switchMod(modToLoad.getDefault(Options.lastLoadedMod));
 		#end
 
+		funkin.backend.system.updating.UpdateUtil.init();
 		initTransition();
 	}
 
@@ -185,6 +195,20 @@ class Main extends Sprite
 	}
 
 	static var persistShaderKeys:Map<String, Bool>;
+
+	public static function refreshShaders() @:privateAccess {
+		if (persistShaderKeys == null) {
+			persistShaderKeys = [for (k in Lib.current.stage.context3D.__programs.keys()) k => true];
+		}
+		else {
+			for (key => program in Lib.current.stage.context3D.__programs) {
+				if (persistShaderKeys.get(key) || Type.resolveClass(key) != null) continue;
+
+				program.dispose();
+				Lib.current.stage.context3D.__programs.remove(key);
+			}
+		}
+	}
 
 	public static function refreshAssets() @:privateAccess {
 		FunkinCache.instance.clearSecondLayer();
@@ -203,17 +227,7 @@ class Main extends Sprite
 
 		game.addChildAt(game.soundTray = daSndTray, index);
 
-		if (persistShaderKeys == null) {
-			persistShaderKeys = [for (k in @:privateAccess Lib.current.stage.context3D.__programs.keys()) k => true];
-		}
-		else {
-			for (key => program in @:privateAccess Lib.current.stage.context3D.__programs) {
-				if (persistShaderKeys.get(key) || Type.resolveClass(key) != null) continue;
-
-				program.dispose();
-				@:privateAccess Lib.current.stage.context3D.__programs.remove(key);
-			}
-		}
+		refreshShaders();
 	}
 
 	public static function initTransition() {
@@ -337,6 +351,8 @@ class Main extends Sprite
 		style.setColor(ImGuiCol.DockingPreview,         new ImVec4(0.56, 0.11, 0.71, 1.00));
 
 		ImGuiHandler.instance.addCallback(function() {
+			var ui = ConsoleUI.instance;
+			if (ui == null || !ui.uiVisible) return;
 			ImGui.dockSpaceOverViewport(0, null, ImGuiDockNodeFlags.PassthruCentralNode);
 		});
 		#end

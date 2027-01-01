@@ -256,7 +256,7 @@ class GlyphInfoWindow extends UIWindow {
 		var yIdxOff = 0;
 		for (i in 0...members.length) {
 			if (members[i] is FlxObject)
-				cast (members[i], FlxObject).y = initialY[i - yIdxOff] - (bHeight - 255);
+				cast (members[i], FlxObject).y = initialY[i - yIdxOff] - (bHeight - 241);
 			else
 				++yIdxOff;
 		}

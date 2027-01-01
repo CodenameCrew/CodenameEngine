@@ -119,6 +119,7 @@
 			<str id="color">Color</str>
 			<str id="difficulties">Difficulties</str>
 			<str id="customValues">Custom Values (Advanced)</str>
+			<str id="volume">Volume</str>
 			<str id="needsVoices">Needs Voices</str>
 
 			<str id="opponentMode">Opponent Mode</str>
@@ -266,6 +267,8 @@
 					<str id="swap">Swap selected</str>
 					<str id="mirror">Mirror selected</str>
 					<str id="selectAll">Select all</str>
+					<str id="selectAllSustain">Select all Sustain Notes</str>
+					<str id="selectAllNonSustain">Select all Non-sustain Notes</str>
 					<str id="selectMeasure">Select measure</str>
 					<str id="selectStrumline">Select Strumline</str>
 					<str id="noteTypesList">Note Types List</str>
@@ -283,6 +286,7 @@
 				<str id="topBar.playback">Playback</str>
 				<group name="PlaybackMenu" prefix="playback.">
 					<str id="play">Play/Pause</str>
+					<str id="snap">Align time to grid</str>
 					<str id="speedRaise">↑ Speed {0}%</str>
 					<str id="speedReset">Reset Speed</str>
 					<str id="speedLower">↓ Speed {0}%</str>
@@ -398,7 +402,7 @@
 					<str id="moveExtraUp">Move Extra Up</str>
 					<str id="moveExtraDown">Move Extra Down</str>
 					<str id="moveExtraRight">Move Extra Right</str>
-					<str id="dragOffsetsMouse">Drag Offsets With Mouse?</str>
+
 					<str id="clearOffsets">Clear Offsets</str>
 				</group>
 
@@ -416,6 +420,7 @@
 					<str id="charHitbox">Character Hitbox?</str>
 					<str id="charCam">Character Camera?</str>
 					<str id="axis">XY Axis?</str>
+					<str id="posGuide">Stage Pos. Guide</str>
 				</group>
 
 				<str id="topBar.animation">Animation</str>
@@ -437,6 +442,13 @@
 					<str id="antialiased">Antialiased?</str>
 					<str id="testCharAs">Test Character As...</str>
 					<str id="charDesign">Char Designed As...</str>
+				</group>
+
+				<group name="CharacterDragModeWindow" prefix="dragMode.">
+					<str id="currentDrag">Current Dragging Mode</str>
+					<str id="offset">Offset</str>
+					<str id="position">Position</str>
+					<str id="none">None</str>
 				</group>
 
 				<group name="CharacterAnimButton" prefix="characterAnim.">
@@ -506,6 +518,7 @@
 					<str id="editGlyph">Edit Glyph</str>
 					<str id="deleteGlyph">Delete Glyph</str>
 					<str id="deleteCurGlyph">Delete Current Glyph</str>
+					<str id="editMainData">Edit Main Data</str>
 				</group>
 
 				<str id="topBar.offset">Offsets</str>
@@ -526,6 +539,12 @@
 					<str id="zoomIn">Zoom in</str>
 					<str id="zoomOut">Zoom out</str>
 					<str id="resetZoom">Reset Zoom</str>
+				</group>
+
+				<str id="topBar.tape">Tape</str>
+				<group name="ViewMenu" prefix="tape.">
+					<str id="moveLeft">Move Tape Left</str>
+					<str id="moveRight">Move Tape Right</str>
 				</group>
 			</group>
 		</group>
@@ -651,11 +670,6 @@
 
 			<str id="blendMode">Blend Mode</str>
 			<group name="BlendModeDropdown" prefix="blendMode.">
-				<!--
-					90% of these dont show up yet !!
-					but just future proofing so we don't
-					have to add them later
-				-->
 				<str id="none">NONE</str>
 				<str id="add">ADD</str>
 				<str id="alpha">ALPHA</str>

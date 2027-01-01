@@ -128,6 +128,11 @@ class KeybindsOptions extends MusicBeatSubstate {
 					name: "engine.fpsCounter",
 					control: 'FPS_COUNTER'
 				},
+				#if desktop {
+					name: "engine.fullscreen",
+					control: "FULLSCREEN"
+				}
+				#end
 			]
 		},
 		{
@@ -319,25 +324,20 @@ class KeybindsOptions extends MusicBeatSubstate {
 		var customCategories:Array<ControlsCategory> = [];
 
 		var filePaths:Array<String> = [];
-		for (lib in ModsFolder.getLoadedModsLibs()) {
-			var modName = lib.modName;
+		for (modName in ModsFolder.getLoadedMods()) {
 			var folder = Paths.xml('config/controls/LIB_$modName');
-			//Logs.trace(folder);
+
 			if (Assets.exists(folder)) filePaths.push(folder);
 		}
 
 		//Logs.trace("Found " + filePaths.length + " custom controls");
 		//for(i in filePaths) Logs.trace(i);
 
-		var xmlPath = Paths.xml("config/controls");
-		for(source in filePaths) {
+		for (source in filePaths) {
 			var access:Access = null;
 
-			try {
-				access = new Access(Xml.parse(Assets.getText(source)).firstElement());
-			} catch(e) {
-				Logs.trace('Error while parsing controls.xml: ${Std.string(e)}', ERROR);
-			}
+			try access = new Access(Xml.parse(Assets.getText(source)).firstElement())
+			catch(e) Logs.error('Error while parsing controls.xml: ${Std.string(e)}');
 
 			if (access != null) {
 				for (category in access.elements) {

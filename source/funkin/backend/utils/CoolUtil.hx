@@ -113,22 +113,43 @@ final class CoolUtil
 	}
 
 	/**
-	 * Deletes a folder recursively
+	 * Safely deletes the content of a folder recursively.
 	 * @param delete Path to the folder.
+	 * @param deleteRoot Whether to delete the folder itself too.
+	 * @return Whether everything was deleted.
 	 */
-	@:noUsing public static function deleteFolder(delete:String) {
+	@:noUsing public static function deleteFolder(delete:String, deleteRoot:Bool = false):Bool {
 		#if sys
-		if (!FileSystem.exists(delete)) return;
-		var files:Array<String> = FileSystem.readDirectory(delete);
-		for(file in files) {
-			if (FileSystem.isDirectory(delete + "/" + file)) {
-				deleteFolder(delete + "/" + file);
-				FileSystem.deleteDirectory(delete + "/" + file);
-			} else {
-				try FileSystem.deleteFile(delete + "/" + file)
-				catch(e) Logs.warn("Could not delete " + delete + "/" + file);
+		if (!FileSystem.exists(delete)) return true;
+		var files:Array<String>;
+		try files = FileSystem.readDirectory(delete)
+		catch(e) {
+			Logs.warn("Could not read " + delete);
+			return false;
+		}
+
+		var success = true;
+		for (file in files) {
+			var path = delete + "/" + file;
+			try {
+				if (!FileSystem.isDirectory(path)) FileSystem.deleteFile(path);
+				else if (!deleteFolder(path, true)) success = false;
+			} catch(e) {
+				success = false;
+				Logs.warn("Could not delete " + path);
 			}
 		}
+
+		if (deleteRoot && success) {
+			try FileSystem.deleteDirectory(delete)
+			catch(e) {
+				success = false;
+				Logs.warn("Could not delete " + delete);
+			}
+		}
+		return success;
+		#else
+		return false;
 		#end
 	}
 
@@ -163,7 +184,7 @@ final class CoolUtil
 		addMissingFolders(Path.directory(path));
 
 		var result = NativeAPI.getFileAttributes(path, useAbsolute);
-		if(result.isNothing) Logs.trace('The file where it has been tried to get the attributes from, might be corrupted or inexistent (code: ${result.getValue()})', WARNING);
+		if (result.isNothing) Logs.warn('The file where it has been tried to get the attributes from, might be corrupted or inexistent (code: ${result.getValue()})');
 		return result;
 		#else
 		return new FileAttributeWrapper(0);
@@ -184,7 +205,7 @@ final class CoolUtil
 		addMissingFolders(Path.directory(path));
 
 		var result = NativeAPI.setFileAttributes(path, attrib, useAbsolute);
-		if(result == 0) Logs.trace('Failed to set attributes to $path with a code of: $result', WARNING);
+		if (result == 0) Logs.warn('Failed to set attributes to $path with a code of: $result');
 		return result;
 		#else
 		return 0;
@@ -204,7 +225,7 @@ final class CoolUtil
 		addMissingFolders(Path.directory(path));
 
 		var result = NativeAPI.addFileAttributes(path, attrib, useAbsolute);
-		if (result == 0) Logs.trace('Failed to add attributes to $path with a code of: $result', WARNING);
+		if (result == 0) Logs.warn('Failed to add attributes to $path with a code of: $result');
 		return result;
 		#else
 		return 0;
@@ -224,7 +245,7 @@ final class CoolUtil
 		addMissingFolders(Path.directory(path));
 
 		var result = NativeAPI.removeFileAttributes(path, attrib, useAbsolute);
-		if(result == 0) Logs.trace('Failed to remove attributes to $path with a code of: $result', WARNING);
+		if (result == 0) Logs.warn('Failed to remove attributes to $path with a code of: $result');
 		return result;
 		#else
 		return 0;
@@ -406,11 +427,11 @@ final class CoolUtil
 	 * @return The result color, or `null` if invalid.
 	 */
 	public static function getColorFromDynamic(c:Dynamic):Null<FlxColor> {
-		// -1
-		if (c is Int) return c;
-
 		// -1.0
-		if (c is Float) return Std.int(c);
+		if (c is Float) return FlxColor.fromInt(Std.int(c));
+
+		// -1
+		if (c is Int) return FlxColor.fromInt(c);
 
 		// "#FFFFFF"
 		if (c is String) return FlxColor.fromString(c);
@@ -957,7 +978,7 @@ final class CoolUtil
 	public static inline function setMusic(frontEnd:SoundFrontEnd, music:FlxSound) {
 		if (frontEnd.music == music) return;
 
-		if (frontEnd.music != null) @:privateAccess frontEnd.destroySound(frontEnd.music);
+		if (frontEnd.music != null) @:privateAccess frontEnd.music.destroy();
 		frontEnd.list.remove(music);
 		frontEnd.defaultMusicGroup.add(frontEnd.music = music);
 	}
@@ -1492,21 +1513,18 @@ final class CoolUtil
 class PropertyInfo {
 	public var object:Dynamic;
 	public var field:OneOfTwo<String, Int>;
-	public var typeOfField:Type.ValueType;
+	public final typeOfField:Type.ValueType;
 	#if hscript_improved
-	public var isCustom:Bool = false;
-	public var custom:hscript.IHScriptCustomBehaviour;
+	public final isCustom:Bool;
+	public final custom:hscript.IHScriptCustomBehaviour;
 	#end
 
 	public function new(object:Dynamic, field:OneOfTwo<String, Int>) {
 		this.object = object;
 		this.field = field;
 		#if hscript_improved
-		if (object is hscript.IHScriptCustomBehaviour)
-		{
-			isCustom = true;
-			custom = cast object;
-		}
+		isCustom = object is hscript.IHScriptCustomBehaviour;
+		custom = isCustom ? cast object : null;
 		#end
 
 		typeOfField = Type.typeof(field);

@@ -24,19 +24,31 @@ uniform ivec2 waveformSize;
 uniform bool lowDetail;
 
 uniform float time;
+uniform float volume;
 
-float getAmplitude(vec2 pixel) {
-	float pixelID = floor((pixel.y+pixelOffset)/3.0);
+float getAmplitude(float x) {
+	#if (defined(GL_ES) || __VERSION__ < 130)
+	float pixelID = floor(x / 3.0);
+	vec4 pixel = texture2D(waveformTexture, vec2(mod(pixelID, waveformSize.x) + 0.5, floor(pixelID / waveformSize.x) + 0.5) / waveformSize);
 
-	// TODO: INVESTIGATE THE 1.+ AND WHY IT WORKS (SRSLY I GOT NO CLUE) -lunar
-	vec2 wavePixel = vec2(mod(pixelID,waveformSize.x), 1.0+floor(pixelID/waveformSize.x));
-	vec4 waveData = texture2D(waveformTexture, wavePixel / waveformSize);
+	float channel = x - pixelID * 3.0;
+	if (channel < 1.0) return pixel.r * volume;
+	else if (channel < 2.0) return pixel.g * volume;
+	else return pixel.b * volume;
+	#else
+	if (x < 0.0) return 0.0;
 
-	int id = int(mod(wavePixel.x, 3.0));
-	if(id == 0) return waveData.r;
-	if(id == 1) return waveData.g;
-	if(id == 2) return waveData.b;
-	return 0.0;
+	uint width = uint(waveformSize.x);
+
+	uint i = uint(x);
+	uint pixelID = uint(x / 3.0);
+	ivec2 coord = ivec2(int((pixelID % width)), int(pixelID / width));
+	if (coord.x >= int(waveformSize.x) || coord.y >= int(waveformSize.y)) return 0.0;
+
+	int channel = int(x) - int(pixelID) * 3;
+	vec4 pixel = texelFetch(waveformTexture, coord, 0);
+	return (channel == 0 ? pixel.r : (channel == 1 ? pixel.g : pixel.b)) * volume;
+	#endif
 }
 
 float getAmpWidth(float amplitude) {
@@ -54,21 +66,13 @@ float getHightlight(float ampwidth) {
 	return 1.0-(abs(mappedCoord-0.5)*2.0);
 }
 
-void outlineWaveform(vec2 pixel, vec2 offset) {
-	float amplitude = getAmplitude(pixel - offset);
-	float ampwidth = (1.0-amplitude) * textureRes.x;
-
-	if (!inWaveForm(pixel, ampwidth))
-		gl_FragColor = vec4(vec3(0.), 1.);
-}
-
 void main()
 {
 	vec2 pixel = openfl_TextureCoordv * textureRes;
-	float amplitude = getAmplitude(pixel);
-	float ampwidth = getAmpWidth(amplitude);
+	pixel.y += pixelOffset;
 
-	gl_FragColor = vec4(vec3(0.0), .1);
+	float amplitude = getAmplitude(pixel.y);
+	float ampwidth = getAmpWidth(amplitude);
 
 	vec2 uv = openfl_TextureCoordv.xy - 0.5;
 
@@ -79,10 +83,11 @@ void main()
 	c*=c*c;
 	c += s*.5;
 
-	if (inWaveForm(pixel, ampwidth))
-		c += s;
-	
-	gl_FragColor = vec4((cos(6.283 * (uv.y + time + vec3(0.0,.33,0.66)))*map(getHightlight(amplitude), 0.0, 1.0, 0.5, 1.0)) + GLOW, 1.0) * c * BRIGHTNESS;
-	gl_FragColor.xyz *= map(getHightlight(amplitude), 0.0, 1.0, 0.5, 1.0);
-	gl_FragColor.xyz *= pixel.y+pixelOffset>playerPosition ? 0.6 : 1.0;
+	if (inWaveForm(pixel, ampwidth)) c += s;
+
+	vec4 col = vec4((cos(6.283 * (uv.y + time + vec3(0.0,.33,0.66)))*map(getHightlight(amplitude), 0.0, 1.0, 0.5, 1.0)) + GLOW, 1.0) * c * BRIGHTNESS;
+	col.rgb *= map(getHightlight(amplitude), 0.0, 1.0, 0.5, 1.0);
+	col.rgb *= pixel.y+pixelOffset>playerPosition ? 0.6 : 1.0;
+
+	gl_FragColor = col;
 }

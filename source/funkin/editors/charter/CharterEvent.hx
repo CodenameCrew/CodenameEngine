@@ -61,7 +61,6 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 		colorTransform.setMultipliers(color.redFloat, color.greenFloat, color.blueFloat, alpha);
 		colorTransform.setOffsets(0, 0, 0, 0);
 		selectedColorTransform(colorTransform);
-		useColorTransform = true;
 
 		for (sprite in icons) @:privateAccess {
 			sprite.colorTransform.__identity();
@@ -159,7 +158,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 		var graphic:FlxGraphicAsset = try {
 			isBase64 ? BitmapData.fromBase64(path, 'UTF8') : path;
 		} catch(e:Dynamic) {
-			Logs.trace('Failed to load event icon: ${e.toString()}', ERROR);
+			Logs.error('Failed to load event icon: ${e.toString()}');
 			isBase64 = false;
 			defaultPath;
 		}
@@ -184,7 +183,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 		var componentPath = Paths.image("editors/charter/event-icons/components/" + type);
 		if (Assets.exists(componentPath)) return new FlxSprite(x, y, componentPath);
 
-		Logs.trace('Could not find component $type', WARNING);
+		Logs.warn('Could not find component $type');
 		return null;
 	}
 
@@ -192,10 +191,10 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 	 * Expected to be called from inside of a ui script,
 	 * calling this elsewhere might cause unexpected results or crashes
 	**/
-	public static function getIconFromStrumline(index:Null<Int>) {
+	public static function getIconFromStrumline(index:Null<Int>, step:Float = 0) {
 		var state = cast(FlxG.state, Charter);
 		if (index != null && index >= 0 && index < state.strumLines.length) {
-			return getIconFromCharName(state.strumLines.members[index].strumLine.characters[0]);
+			return getIconFromCharName(state.strumLines.members[index].getIconsFromStep(step)[0]);
 		}
 		return null;
 	}
@@ -279,7 +278,7 @@ class CharterEvent extends UISliceSprite implements ICharterSelectable {
 				var icon:Null<FlxSprite> = null;
 				if (event.params != null) {
 					shouldDoArrow = event.params[1] && event.params[3] != "CLASSIC"; // is Tweened and isnt Lerped
-					icon = getIconFromStrumline(event.params[0]); // camera movement, use health icon
+					icon = getIconFromStrumline(event.params[0], Conductor.getTimeInSteps(event.time)); // camera movement, use health icon
 				}
 
 				if (icon == null) icon = generateDefaultIcon(event.name);

@@ -4,6 +4,7 @@ import flixel.FlxState;
 import flixel.FlxSubState;
 import flixel.graphics.FlxGraphic;
 import flixel.math.FlxPoint;
+import flixel.sound.FlxSoundData;
 import flixel.sound.FlxSound;
 import flixel.text.FlxText;
 import flixel.tweens.FlxTween;
@@ -20,8 +21,10 @@ import funkin.backend.scripting.DummyScript;
 import funkin.backend.scripting.Script;
 import funkin.backend.scripting.ScriptPack;
 import funkin.backend.scripting.events.*;
+import hscript.utils.UnsafeReflect;
 import funkin.backend.scripting.events.gameplay.*;
 import funkin.backend.scripting.events.note.*;
+import funkin.backend.scripting.events.character.CharacterChangeEvent;
 import funkin.backend.system.Conductor;
 import funkin.backend.system.RotatingSpriteGroup;
 import funkin.editors.SaveWarning;
@@ -581,10 +584,7 @@ class PlayState extends MusicBeatState
 	@:noCompletion @:dox(hide) private var _startCountdownCalled:Bool = false;
 	@:noCompletion @:dox(hide) private var _endSongCalled:Bool = false;
 
-	@:noCompletion @:dox(hide) private static var _ONE_ARG:Array<Dynamic> = [null];
-
-	@:dox(hide)
-	var __vocalSyncTimer:Float = 1;
+	@:dox(hide) var __vocalSyncTimer:Float = 1.0;
 
 	private function get_accuracy():Float {
 		if (accuracyPressedNotes <= 0) return -1;
@@ -660,11 +660,39 @@ class PlayState extends MusicBeatState
 		return name;
 	}
 
+	private var __charCallFunc:String = null;
+	private var __charCallArgs:Array<Dynamic> = null;
+	private var __charCallFn:StrumLine->Void = null;
+
 	public inline function callOnCharacters(func:String, ?parameters:Array<Dynamic>) {
-		if(strumLines != null) strumLines.forEachAlive(function (strLine:StrumLine) {
+		if (strumLines == null) return;
+
+		if (__charCallFn == null) {
+			__charCallFn = function(strLine:StrumLine) {
+				if (strLine.characters != null) for (character in strLine.characters)
+					if (character != null) character.scripts.call(__charCallFunc, __charCallArgs);
+			};
+		}
+
+		var prevFunc = __charCallFunc;
+		var prevArgs = __charCallArgs;
+		__charCallFunc = func;
+		__charCallArgs = parameters;
+		strumLines.forEachAlive(__charCallFn);
+		__charCallFunc = prevFunc;
+		__charCallArgs = prevArgs;
+	}
+
+	public inline function eventOnCharacters<T:CancellableEvent>(func:String, ?event:T):T {
+		if (strumLines == null) return event;
+
+		for (strLine in strumLines.members) {
+			if (strLine == null || !strLine.exists || !strLine.alive) continue;
 			if (strLine.characters != null) for (character in strLine.characters)
-				if (character != null) character.scripts.call(func, parameters);
-		});
+				if (character != null) character.scripts.event(func, event);
+		}
+
+		return event;
 	}
 
 	public inline function gameAndCharsCall(func:String, ?parameters:Array<Dynamic>, ?charsFunc:String) {
@@ -672,15 +700,15 @@ class PlayState extends MusicBeatState
 		callOnCharacters(charsFunc != null ? charsFunc : func, parameters);
 	}
 
-	public inline function gameAndCharsEvent<T:CancellableEvent>(func:String, ?event:T, ?charsFunc:String):T {
+	public function gameAndCharsEvent<T:CancellableEvent>(func:String, ?event:T, ?charsFunc:String):T {
 		scripts.event(func, event);
-		callOnCharacters(charsFunc != null ? charsFunc : func, [event]);
-		return event;
+		return eventOnCharacters(charsFunc != null ? charsFunc : func, event);
 	}
 
 	@:dox(hide) override public function create()
 	{
-		Note.__customNoteTypeExists = [];
+		if (Note.__customNoteTypeExists != null) Note.__customNoteTypeExists.clear();
+		else Note.__customNoteTypeExists = [];
 
 		// SCRIPTING & DATA INITIALIZATION
 		#if REGION
@@ -782,8 +810,8 @@ class PlayState extends MusicBeatState
 		for(content in Paths.getFolderContent('images/game/score/', true, BOTH))
 			graphicCache.cache(Paths.getPath(content));
 
-		for(i in 1...4) {
-			FlxG.sound.load(Paths.sound('missnote' + Std.string(i)));
+		for (i in Flags.DEFAULT_MISS_SOUNDS) {
+			FlxSoundData.fromAssetKey(Paths.sound(i), false);
 		}
 		#end
 
@@ -872,17 +900,49 @@ class PlayState extends MusicBeatState
 		if (smoothTransitionData != null && smoothTransitionData.stage == curStage) {
 			FlxG.camera.scroll.set(smoothTransitionData.camX, smoothTransitionData.camY);
 			FlxG.camera.zoom = smoothTransitionData.camZoom;
-			MusicBeatState.skipTransIn = true;
 			camFollow.setPosition(smoothTransitionData.camFollowX, smoothTransitionData.camFollowY);
-		} else {
+
+			if (smoothTransitionData.skipTransIn) MusicBeatState.skipTransIn = true;
+		}
+		else {
 			FlxG.camera.focusOn(camFollow.getPosition(FlxPoint.weak()));
 		}
+
+		for (event in SONG.events) {
+			if (event.name == "Character Change") {
+				final char = event.params[2];
+
+				if (Flags.CHARACTER_CHANGE_FULL_CACHE && event.params[3]) {
+					if (!characterChangePool.exists(char)) {
+						characterChangePool.set(char, []);
+					}
+					var strumLine:StrumLine = strumLines.members[event.params[0]];
+					var charPosName:String = strumLine.data.position == null ? (switch(strumLine.data.type) {
+						case 0: "dad";
+						case 1: "boyfriend";
+						case 2: "girlfriend";
+					}) : strumLine.data.position;
+					if ((strumLine.characters[event.params[1]].curCharacter != event.params[2])
+						&& (characterChangePool.get(char).length < 1)) {
+						var charObj = new Character(0, 0, char, stage.isCharFlipped(stage.characterPoses[char] != null ? char : charPosName, strumLine.data.type == 1));
+						charObj.kill();
+						characterChangePool.get(char).push(charObj);
+					}
+				}
+
+				if (!event.params[3] || Character.cachedFrames.exists(char)) continue;
+
+				Character.cacheCharacter(char);
+			}
+		}
+
 		smoothTransitionData = null;
 
 		FlxG.worldBounds.set(0, 0, FlxG.width, FlxG.height);
 
-		healthBarBG = new FlxSprite(0, FlxG.height * 0.9).loadAnimatedGraphic(Paths.image('game/healthBar'));
+		healthBarBG = new FlxSprite(0, Std.int(FlxG.height * 0.9)).loadAnimatedGraphic(Paths.image('game/healthBar'));
 		healthBarBG.screenCenter(X);
+		healthBarBG.x = Std.int(healthBarBG.x);
 		healthBarBG.scrollFactor.set();
 		add(healthBarBG);
 
@@ -927,13 +987,8 @@ class PlayState extends MusicBeatState
 
 		super.create();
 
-		for(s in introSprites)
-			if (s != null)
-				graphicCache.cache(Paths.image(s));
-
-		for(s in introSounds)
-			if (s != null)
-				FlxG.sound.load(Paths.sound(s));
+		for (s in introSprites) if (s != null) graphicCache.cache(Paths.image(s));
+		for (s in introSounds) if (s != null) FlxSoundData.fromAssetKey(Paths.sound(s));
 
 		if (chartingMode) {
 			if (Flags.CHANGE_WINDOW_TITLE_PLAYSTATE) {
@@ -1034,6 +1089,12 @@ class PlayState extends MusicBeatState
 		Conductor.songPosition = 0;
 		Conductor.songPosition -= Conductor.crochet * introLength - Conductor.songOffset;
 
+		// prepare the soudns!!
+		final time = (chartingMode && Charter.startHere) ? Charter.startTime : 0.0;
+		inst.prepare(time);
+		vocals.prepare(time);
+		for (strumLine in strumLines.members) strumLine.vocals.prepare(time);
+
 		if(introLength > 0) {
 			var swagCounter:Int = 0;
 			startTimer = new FlxTimer().start(Conductor.crochet / 1000, (tmr:FlxTimer) -> {
@@ -1054,41 +1115,17 @@ class PlayState extends MusicBeatState
 			introSprites[swagCounter],
 			0.6, true, null, null, null));
 
-		var sprite:FlxSprite = null;
-		var sound:FlxSound = null;
-		var tween:FlxTween = null;
+		var countdown:Countdown = new Countdown({
+			event: event,
+			enabled: true,
+			playSound: true,
+			animationPreset: DEFAULT,
+			duration: (Conductor.crochet / 1000),
+			speed: 1.0
+		});
+		countdown.scrollFactor.set();
 
-		if (!event.cancelled) {
-			if (event.spritePath != null) {
-				var spr = event.spritePath;
-				if (!Assets.exists(spr)) spr = Paths.image('$spr');
-
-				sprite = new FunkinSprite().loadAnimatedGraphic(spr);
-				sprite.scrollFactor.set();
-				sprite.scale.set(event.scale, event.scale);
-				sprite.updateHitbox();
-				sprite.screenCenter();
-				sprite.antialiasing = event.antialiasing;
-				add(sprite);
-				tween = FlxTween.tween(sprite, {y: sprite.y + 100, alpha: 0}, Conductor.crochet / 1000, {
-					ease: FlxEase.cubeInOut,
-					onComplete: function(twn:FlxTween)
-					{
-						sprite.destroy();
-						remove(sprite, true);
-					}
-				});
-			}
-			if (event.soundPath != null) {
-				var sfx = event.soundPath;
-				if (!Assets.exists(sfx)) sfx = Paths.sound(sfx);
-				sound = FlxG.sound.play(sfx, event.volume);
-			}
-		}
-		event.sprite = sprite;
-		event.sound = sound;
-		event.spriteTween = tween;
-		event.cancelled = false;
+		add(countdown);
 
 		gameAndCharsEvent("onPostCountdown", event);
 	}
@@ -1100,10 +1137,8 @@ class PlayState extends MusicBeatState
 
 		inst.onComplete = endSong;
 
-		var time = (chartingMode && Charter.startHere) ? Charter.startTime : 0;
-		for (strumLine in strumLines.members) strumLine.vocals.play(true, time);
-		vocals.play(true, time);
-		inst.play(true, time);
+		Conductor.songPosition = (chartingMode && Charter.startHere) ? Charter.startTime : 0.0;
+		resyncVocals();
 
 		updateDiscordPresence();
 
@@ -1112,15 +1147,10 @@ class PlayState extends MusicBeatState
 
 	public override function destroy() {
 		var notNull = stage != null;
-		if (notNull) PlayState.instance.gameAndCharsCall("onStageDestroy", [stage]);
+		if (notNull) gameAndCharsCall("onStageDestroy", [stage]);
 		scripts.call("destroy");
 
 		for (g in __cachedGraphics) g.decrementUseCount();
-		@:privateAccess {
-			for (strumLine in strumLines.members) FlxG.sound.destroySound(strumLine.vocals);
-			if (FlxG.sound.music != inst) FlxG.sound.destroySound(inst);
-			FlxG.sound.destroySound(vocals);
-		}
 
 		if (notNull) {
 			stage.destroySilently();
@@ -1128,6 +1158,8 @@ class PlayState extends MusicBeatState
 		}
 
 		cameraFocusOffset.put();
+
+		Character.clearCache();
 
 		scripts = FlxDestroyUtil.destroy(scripts);
 
@@ -1138,7 +1170,8 @@ class PlayState extends MusicBeatState
 
 		instance = null;
 
-		Note.__customNoteTypeExists = [];
+		if (Note.__customNoteTypeExists != null) Note.__customNoteTypeExists.clear();
+		else Note.__customNoteTypeExists = [];
 	}
 
 	@:dox(hide) @:deprecated("scrollSpeedTween is deprecated, use eventsTween['scrollSpeed'] instead")
@@ -1152,7 +1185,7 @@ class PlayState extends MusicBeatState
 		if (songData == null) songData = SONG;
 
 		var foundCam = false;
-		var foundSigs = songData.meta.beatsPerMeasure.getDefault(4) != 4 || songData.meta.stepsPerBeat.getDefault(4) != 4;
+		var foundSigs = Flags.FORCE_CAM_ZOOM_EVERY_MEASURE || songData.meta.beatsPerMeasure.getDefault(4) != 4 || songData.meta.stepsPerBeat.getDefault(4) != 4;
 
 		if (events == null) events = [];
 		else events = [
@@ -1183,14 +1216,21 @@ class PlayState extends MusicBeatState
 		curSongID = curSong.replace(" ", "-");
 
 		FlxG.sound.setMusic(inst = FlxG.sound.load(Paths.inst(SONG.meta.name, difficulty, SONG.meta.instSuffix)));
+		if (inst.data != null) inst.data.volume = SONG.meta.volume;
 
 		var vocalsPath = Paths.voices(SONG.meta.name, difficulty, SONG.meta.vocalsSuffix);
 		if (SONG.meta.needsVoices && Assets.exists(vocalsPath))
-			vocals = FlxG.sound.load(Options.streamedVocals ? Assets.getMusic(vocalsPath) : vocalsPath);
+		{
+			vocals = FlxG.sound.load(Options.streamedVocals ? vocalsPath : FlxSoundData.fromAssetKey(vocalsPath, false));
+			if (vocals.data != null) vocals.data.volume = SONG.meta.volume;
+		}
 		else
-			vocals = new FlxSound();
+		{
+			vocals = FlxG.sound.list.recycle(FlxSound);
+			vocals.alive = vocals.exists = true;
+		}
 
-		vocals.group = FlxG.sound.defaultMusicGroup;
+		FlxG.sound.defaultMusicGroup.add(vocals);
 		vocals.persist = false;
 
 		generatedMusic = true;
@@ -1306,17 +1346,37 @@ class PlayState extends MusicBeatState
 		super.onFocusLost();
 	}
 
-	@:dox(hide)
-	inline function resyncVocals():Void
+	/**
+	 * Resyncs vocals and play the song without checking
+	 */
+	public function resyncVocals():Void
 	{
 		final time = Conductor.songPosition + Conductor.songOffset;
-
-		if (!inst.playing) inst.play(true, time);
-		vocals.play(true, time);
-		for (strumLine in strumLines.members) strumLine.vocals.play(true, time);
+		final arr = [inst.prepare(time), vocals.prepare(time)];
+		for (strumLine in strumLines.members) arr.push(strumLine.vocals.prepare(time));
+		FlxSound.playSounds(arr);
 
 		gameAndCharsCall("onVocalsResync");
 	}
+
+	@:dox(hide)
+	function checkDesyncVocals():Void
+	{
+		final instTime = FlxG.sound.music.getActualTime();
+		var isOffsync = vocals.loaded && Math.abs(instTime - vocals.getActualTime()) > Flags.VOCAL_OFFSET_VIOLATION_THRESHOLD;
+
+		if (vocals.loaded && Math.abs(instTime - vocals.getActualTime()) > Flags.VOCAL_OFFSET_VIOLATION_THRESHOLD)
+			resyncVocals();
+		else {
+			for (strumLine in strumLines.members) {
+				if (strumLine.vocals.loaded && Math.abs(instTime - strumLine.vocals.getActualTime()) > Flags.VOCAL_OFFSET_VIOLATION_THRESHOLD) {
+					resyncVocals();
+					break;
+				}
+			}
+		}
+	}
+
 
 	/**
 	 * Pauses the game.
@@ -1405,16 +1465,43 @@ class PlayState extends MusicBeatState
 	private var TEXT_GAME_COMBOBREAKS = TU.getRaw("game.comboBreaks");
 	private var TEXT_GAME_ACCURACY = TU.getRaw("game.accuracy");
 
-	dynamic function updateRatingStuff() {
-		scoreTxt.text = TEXT_GAME_SCORE.format([songScore]);
-		missesTxt.text = (comboBreaks ? TEXT_GAME_COMBOBREAKS : TEXT_GAME_MISSES).format([misses]);
+	private var ratingStuffValid:Bool = false;
+	private var cachedScore:Int = 0;
+	private var cachedMisses:Int = 0;
+	private var cachedComboBreaks:Bool = false;
+	private var cachedAccuracy:Float = 0;
+	private var cachedRating:ComboRating = null;
+	private var scoreStr:String = null;
+	private var missesStr:String = null;
+	private var accuracyStr:String = null;
 
+	dynamic function updateRatingStuff() {
 		if (curRating == null)
 			curRating = new ComboRating(0, "[N/A]", 0xFF888888);
 
+		if (!ratingStuffValid || cachedScore != songScore) {
+			cachedScore = songScore;
+			scoreStr = TEXT_GAME_SCORE.format([songScore]);
+		}
+		scoreTxt.text = scoreStr;
+
+		if (!ratingStuffValid || cachedMisses != misses || cachedComboBreaks != comboBreaks) {
+			cachedMisses = misses;
+			cachedComboBreaks = comboBreaks;
+			missesStr = (comboBreaks ? TEXT_GAME_COMBOBREAKS : TEXT_GAME_MISSES).format([misses]);
+		}
+		missesTxt.text = missesStr;
+
+		var curAccuracy = accuracy;
+		if (!ratingStuffValid || cachedRating != curRating || cachedAccuracy != curAccuracy) {
+			cachedRating = curRating;
+			cachedAccuracy = curAccuracy;
+			accuracyStr = TEXT_GAME_ACCURACY.format([curAccuracy < 0 ? "-%" : '${CoolUtil.quantize(curAccuracy * 100, 100)}%', curRating.rating]);
+		}
+
 		@:privateAccess {
 			accFormat.format.color = curRating.color;
-			accuracyTxt.text = TEXT_GAME_ACCURACY.format([accuracy < 0 ? "-%" : '${CoolUtil.quantize(accuracy * 100, 100)}%', curRating.rating]);
+			accuracyTxt.text = accuracyStr;
 
 			for (i => frmtRange in accuracyTxt._formatRanges) if (frmtRange.format == accFormat) {
 				accuracyTxt._formatRanges[i].range.start = accuracyTxt.text.length - curRating.rating.length;
@@ -1422,17 +1509,24 @@ class PlayState extends MusicBeatState
 				break;
 			}
 		}
+
+		if (Flags.RECENTER_SCORE_TEXTS) {
+			final half = (missesTxt.fieldWidth - missesTxt.textField.textWidth) * 0.5 - 12;
+			accuracyTxt.x = healthBarBG.x + 50 - Math.max(0, accuracyTxt.textField.textWidth - half);
+			scoreTxt.x = healthBarBG.x + 50 + Math.max(0, scoreTxt.textField.textWidth - half);
+		}
+
+		ratingStuffValid = true;
 	}
 
 	@:dox(hide)
 	override public function update(elapsed:Float)
 	{
-		_ONE_ARG[0] = elapsed;
-		scripts.call("update", _ONE_ARG);
+		scripts.callOne("update", elapsed);
 
 		if (inCutscene) {
 			super.update(elapsed);
-			scripts.call("postUpdate", _ONE_ARG);
+			scripts.callOne("postUpdate", elapsed);
 			return;
 		}
 
@@ -1446,7 +1540,7 @@ class PlayState extends MusicBeatState
 			var beat = Conductor.getBeats(camZoomingEvery, camZoomingInterval, camZoomingOffset);
 			if (camZoomingLastBeat != beat) {
 				camZoomingLastBeat = beat;
-				
+
 				doBopZoom();
 			}
 		}
@@ -1460,22 +1554,13 @@ class PlayState extends MusicBeatState
 			updateIconPositions();
 
 		if (startingSong) {
-			if (startedCountdown && (Conductor.songPosition += Conductor.songOffset + elapsed * 1000) >= 0) {
-				Conductor.songPosition = Conductor.songOffset;
+			if (startedCountdown && (Conductor.songPosition += Conductor.songOffset + elapsed * 1000) >= 0.0) {
 				startSong();
 			}
 		}
 		else if (FlxG.sound.music != null && (__vocalSyncTimer -= elapsed) < 0) {
-			__vocalSyncTimer = 1;
-
-			final instTime = FlxG.sound.music.getActualTime();
-			var isOffsync:Bool = vocals.loaded && Math.abs(instTime - vocals.getActualTime()) > 12;
-			if (!isOffsync)
-				for (strumLine in strumLines.members)
-					if ((isOffsync = strumLine.vocals.loaded && Math.abs(instTime - strumLine.vocals.getActualTime()) > 12))
-						break;
-
-			if (isOffsync) resyncVocals();
+			__vocalSyncTimer = 1.0;
+			checkDesyncVocals();
 		}
 
 		while(events.length > 0 && events.last().time <= Conductor.songPosition)
@@ -1487,16 +1572,8 @@ class PlayState extends MusicBeatState
 		if (generatedMusic)
 			moveCamera();
 
-		if (camZooming) {
-			if (useCamZoomMult) {
-				camZoomingMult = lerp(camZoomingMult, defaultZoom, camZoomLerp) - defaultZoom;
-				FlxG.camera.zoomMultiplier = camZoomingMult * camGameZoomMult + defaultZoom;
-				camHUD.zoomMultiplier = camZoomingMult * camHUDZoomMult + defaultZoom;
-				camZoomingMult += defaultZoom;
-			}
-			FlxG.camera.zoom = lerp(FlxG.camera.zoom, defaultCamZoom, camGameZoomLerp);
-			camHUD.zoom = lerp(camHUD.zoom, defaultHudZoom, camHUDZoomLerp);
-		}
+		if (camZooming)
+			updateCamZoom();
 
 		// RESET = Quick Game Over Screen
 		if (startedCountdown && controls.RESET)
@@ -1517,7 +1594,7 @@ class PlayState extends MusicBeatState
 
 		super.update(elapsed);
 
-		scripts.call("postUpdate", _ONE_ARG);
+		scripts.callOne("postUpdate", elapsed);
 	}
 
 	override function draw() {
@@ -1525,6 +1602,18 @@ class PlayState extends MusicBeatState
 		if (!e.cancelled)
 			super.draw();
 		scripts.event("postDraw", e);
+	}
+
+	@:dox(hide)
+	private inline function updateCamZoom() {
+		if (useCamZoomMult) {
+			camZoomingMult = lerp(camZoomingMult, defaultZoom, camZoomLerp) - defaultZoom;
+			FlxG.camera.zoomMultiplier = camZoomingMult * camGameZoomMult + defaultZoom;
+			camHUD.zoomMultiplier = camZoomingMult * camHUDZoomMult + defaultZoom;
+			camZoomingMult += defaultZoom;
+		}
+		FlxG.camera.zoom = lerp(FlxG.camera.zoom, defaultCamZoom, camGameZoomLerp);
+		camHUD.zoom = lerp(camHUD.zoom, defaultHudZoom, camHUDZoomLerp);
 	}
 
 	public function doBopZoom()
@@ -1550,8 +1639,13 @@ class PlayState extends MusicBeatState
 		gameAndCharsEvent("onPostBopZoom", event);
 	}
 
+	@:noCompletion @:dox(hide) private var __camPos:FlxPoint = FlxPoint.get();
+	@:noCompletion @:dox(hide) private var __camPosData:CamPosData = null;
 	public function moveCamera() if (strumLines.members[curCameraTarget] != null) {
-		var data:CamPosData = getStrumlineCamPos(curCameraTarget);
+		if (__camPosData == null) __camPosData = new CamPosData(__camPos, 0);
+
+		__camPos.set(0, 0);
+		var data:CamPosData = getStrumlineCamPos(curCameraTarget, __camPos, true, false, __camPosData);
 		data.pos.add(cameraFocusOffset.x, cameraFocusOffset.y);
 
 		if (data.amount > 0) {
@@ -1559,7 +1653,6 @@ class PlayState extends MusicBeatState
 			if (!event.cancelled)
 				camFollow.setPosition(event.position.x, event.position.y);
 		}
-		data.put();
 	}
 
 	/**
@@ -1567,9 +1660,11 @@ class PlayState extends MusicBeatState
 	 * @param strumLine The strumline to get the camera position of.
 	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
 	 * @param ignoreInvisible Whenever invisible characters should be ignored.
+	 * @param ignoreInactive Whether inactive characters should be ignored.
+	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
 	**/
-	public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true):CamPosData {
-		return getCharactersCamPos(strumLines.members[strumLine].characters, pos, ignoreInvisible);
+	public inline function getStrumlineCamPos(strumLine:Int, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive = false, ?out:CamPosData = null):CamPosData {
+		return getCharactersCamPos(strumLines.members[strumLine].characters, pos, ignoreInvisible, ignoreInactive, out);
 	}
 
 	/**
@@ -1577,27 +1672,42 @@ class PlayState extends MusicBeatState
 	 * @param chars The characters to get the camera position of.
 	 * @param pos The position to put the camera position in. If `null`, a new FlxPoint will be created.
 	 * @param ignoreInvisible Whenever invisible characters should be ignored.
+	 * @param ignoreInactive Whether inactive characters should be ignored.
+	 * @param out If provided, fills and returns this instance instead of allocating a new one. The caller keeps ownership of `pos` (don't put it back to the pool).
 	**/
-	public dynamic function getCharactersCamPos(chars:Array<Character>, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true):CamPosData {
+	public dynamic function getCharactersCamPos(chars:Array<Character>, ?pos:FlxPoint = null, ?ignoreInvisible:Bool = true, ?ignoreInactive = false, ?out:CamPosData = null):CamPosData {
 		if (pos == null) pos = FlxPoint.get();
-		var amount = 0;
+		var amount:Int = 0;
+		final cpos = FlxPoint.get();
 		for(c in chars) {
-			if (c == null || (ignoreInvisible && !c.visible)) continue;
-			var cpos = c.getCameraPosition();
+			if (c == null) continue;
+
+			if (Flags.USE_LEGACY_CHARACTERS_CAM_POS) {
+				if (c == null || (ignoreInactive && !c.visible)) continue;
+			}
+			else if (c == null || (ignoreInvisible && (c.alpha <= 0 || !c.visible)) || (ignoreInactive && !c.active)) continue;
+			c.__getCameraPositionInto(cpos);
 			pos.x += cpos.x;
 			pos.y += cpos.y;
 			amount++;
-			//cpos.put(); // not actually in the pool, so no need
 		}
+		cpos.put();
 		if (amount > 0) {
 			pos.x /= amount;
 			pos.y /= amount;
 		}
-		return new CamPosData(pos, amount);
+
+		if (out == null)
+			return new CamPosData(pos, amount);
+
+		out.pos = pos;
+		out.amount = amount;
+		return out;
 	}
 
 
 	public var eventsTween:Map<String, FlxTween> = [];
+	public var characterChangePool:Map<String, Dynamic> = [];
 
 	public function executeEvent(event:ChartEvent) @:privateAccess {
 		if (event == null || event.params == null) return;
@@ -1619,7 +1729,7 @@ class PlayState extends MusicBeatState
 					if (pack.publicVariables.exists(event.params[0])) {
 						var func = pack.publicVariables.get(event.params[0]);
 						if (func != null && Reflect.isFunction(func))
-							Reflect.callMethod(null, func, args);
+							UnsafeReflect.callMethodSafe(null, func, args);
 					}
 				}
 
@@ -1627,7 +1737,7 @@ class PlayState extends MusicBeatState
 				if (Script.staticVariables.exists(event.params[0])) {
 					var func = Script.staticVariables.get(event.params[0]);
 					if (func != null && Reflect.isFunction(func))
-						Reflect.callMethod(null, func, args);
+						UnsafeReflect.callMethodSafe(null, func, args);
 				}
 			case "Camera Movement":
 				var tween = eventsTween.get("cameraMovement");
@@ -1730,17 +1840,90 @@ class PlayState extends MusicBeatState
 				else // Not Reversed
 					camera.flash(event.params[1], (Conductor.stepCrochet / 1000) * event.params[2], null, true);
 			case "BPM Change": // automatically handled by conductor
+			case "Character Change":
+				if (strumLines.members[event.params[0]].characters[event.params[1]].curCharacter != event.params[2]) {
+					final strumLine = strumLines.members[event.params[0]];
+					final __cacheData:Dynamic = characterChangePool.get(event.params[2]);
+					var __chosenChar:Character = null;
+					if (__cacheData != null) {
+						var i:Int = 0;
+						while (i < __cacheData.length) {
+							final c = __cacheData[i];
+							if ((c != null) && (!c.alive || !c.exists)) {
+								__chosenChar = c;
+								break;
+							} else i++;
+						}
+					}
+
+					var oldChar:Character = strumLine.characters[event.params[1]];
+					var newChar:Character = __chosenChar ?? new Character(oldChar.x, oldChar.y, event.params[2], oldChar.isPlayer);
+					var stagePos = stage.getCharPos(newChar, !event.params[7] ? strumLine.data.position : null, !event.params[7]);
+					if (__chosenChar != null) {
+						__chosenChar.revive();
+						if (stagePos != null) {
+							stagePos.resetCharacter(__chosenChar);
+						}
+					}
+					stage.applyCharStuff(newChar, !event.params[7] ? strumLine.data.position : null, event.params[1], !event.params[7]);
+					if(event.params[6]) newChar.shader = oldChar.shader;
+
+					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
+						if (newChar.__swappedLeftRightAnims)
+							newChar.swapLeftRightAnimations();
+						if (newChar.isPlayer)
+							newChar.flipX = !newChar.__baseFlipped;
+
+						newChar.isPlayer = oldChar.isPlayer;
+						newChar.fixChar(true, false);
+						newChar.dance();
+
+						if (__cacheData != null) __cacheData.remove(__chosenChar);
+					}
+
+					newChar.x += event.params[4];
+					newChar.y += event.params[5];
+
+					// useful for scripts
+					var scriptEvent = gameAndCharsEvent("onCharacterChange", EventManager.get(CharacterChangeEvent).recycle(
+						oldChar, newChar, event, strumLine
+					));
+
+					remove(oldChar);
+					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
+						final char = oldChar.curCharacter;
+						if (!characterChangePool.exists(char)) {
+							characterChangePool.set(char, []);
+						}
+						characterChangePool.get(char).push(oldChar);
+						oldChar.kill();
+					}
+					strumLine.characters[event.params[1]] = newChar;
+					newChar.scripts.event("onCharacterChange", scriptEvent);
+
+					//refresh icons
+					switch(event.params[0]){
+						case 0:
+							iconP2.setIcon(dad.getIcon());
+							iconP2.y = healthBar.y - (iconP2.height / 2);
+						case 1:
+							iconP1.setIcon(bf.getIcon());
+							iconP1.y = healthBar.y - (iconP1.height / 2);
+					}
+					var leftColor:Int = dad != null && dad.iconColor != null && Options.colorHealthBar ? dad.iconColor : (opponentMode ? 0xFF66FF33 : 0xFFFF0000);
+					var rightColor:Int = boyfriend != null && boyfriend.iconColor != null && Options.colorHealthBar ? boyfriend.iconColor : (opponentMode ? 0xFFFF0000 : 0xFF66FF33); // switch the colors
+					healthBar.createFilledBar(leftColor, rightColor);
+					healthBar.updateBar();
+				}
 			case "Scroll Speed Change":
-				var tween = eventsTween.get("scrollSpeedTween");
+				var tween = eventsTween.get("scrollSpeed");
 				if (tween != null) tween.cancel();
 
 				var finalScroll:Float = event.params[1];
 				if (event.params[5] == true) finalScroll *= scrollSpeed;
 
-				if (event.params[0] == false)
-					scrollSpeed = finalScroll;
-				else
-					eventsTween.set("scrollSpeedTween", FlxTween.tween(this, {scrollSpeed: finalScroll}, (Conductor.stepCrochet / 1000) * event.params[2], {ease: CoolUtil.flxeaseFromString(event.params[3], event.params[4])}));
+				if (event.params[0] == false) scrollSpeed = finalScroll;
+				else eventsTween.set("scrollSpeed", FlxTween.tween(this, {scrollSpeed: finalScroll}, (Conductor.stepCrochet / 1000) * event.params[2], {ease: CoolUtil.flxeaseFromString(event.params[3], event.params[4])}));
 			case "Alt Animation Toggle":
 				var strLine = strumLines.members[event.params[2]];
 				if (strLine != null) {
@@ -1896,10 +2079,12 @@ class PlayState extends MusicBeatState
 			camY: FlxG.camera.scroll.y,
 			camFollowX: camFollow.x,
 			camFollowY: camFollow.y,
-			camZoom: FlxG.camera.zoom
+			camZoom: FlxG.camera.zoom,
+			skipTransIn: true
 		};
-		MusicBeatState.skipTransIn = true;
 		MusicBeatState.skipTransOut = true;
+
+		gameAndCharsCall("onRegisterSmoothTransition");
 	}
 
 	private inline function keyShit():Void
@@ -1970,7 +2155,7 @@ class PlayState extends MusicBeatState
 				if (char == null) continue;
 
 				if(event.stunned) char.stunned = true;
-				char.playSingAnim(directionID, event.animSuffix, MISS, event.forceAnim);
+				char.playSingAnim(event.direction, event.animSuffix, MISS, event.forceAnim);
 			}
 		}
 
@@ -2028,9 +2213,9 @@ class PlayState extends MusicBeatState
 
 		var event:NoteHitEvent;
 		if (strumLine != null && !strumLine.cpu)
-			event = EventManager.get(NoteHitEvent).recycle(rating.breaksCombo, !note.isSustainNote, !note.isSustainNote, null, null, null, note, strumLine.characters, true, note.noteType, note.animSuffix.getDefault(note.strumID < strumLine.members.length ? strumLine.members[note.strumID].animSuffix : strumLine.animSuffix), null, null, note.strumID, rating.score, note.isSustainNote ? null : rating.accuracy, rating.health, rating.name, Options.splashesEnabled && !note.isSustainNote && rating.splash, null, null, null, null, null, iconP1, true);
+			event = EventManager.get(NoteHitEvent).recycle(rating.breaksCombo, !note.isSustainNote, !note.isSustainNote, null, null, null, note, strumLine.characters, true, note.noteType, note.animSuffix.getDefault(note.strumID < strumLine.members.length ? strumLine.members[note.strumID].animSuffix : strumLine.animSuffix), "game/score/", "", note.strumID, rating.score, note.isSustainNote ? null : rating.accuracy, rating.health, rating.name, Options.splashesEnabled && !note.isSustainNote && rating.splash, null, null, null, null, null, iconP1, true);
 		else
-			event = EventManager.get(NoteHitEvent).recycle(rating.breaksCombo, false, false, null, null, null, note, strumLine.characters, false, note.noteType, note.animSuffix.getDefault(note.strumID < strumLine.members.length ? strumLine.members[note.strumID].animSuffix : strumLine.animSuffix), null, null, note.strumID, 0, null, 0, rating.name, false, null, null, null, null, true, iconP2, false);
+			event = EventManager.get(NoteHitEvent).recycle(false, false, false, null, null, null, note, strumLine.characters, false, note.noteType, note.animSuffix.getDefault(note.strumID < strumLine.members.length ? strumLine.members[note.strumID].animSuffix : strumLine.animSuffix), "game/score/", "", note.strumID, 0, null, 0, rating.name, false, null, null, null, null, true, iconP2, false);
 		event.deleteNote = !note.isSustainNote; // work around, to allow sustain notes to be deleted
 		event = scripts.event(strumLine != null && !strumLine.cpu ? "onPlayerHit" : "onDadHit", event);
 		strumLine.onHit.dispatch(event);
@@ -2054,7 +2239,7 @@ class PlayState extends MusicBeatState
 
 				if (event.charsComboAnim && event.player && combo > 0) {
 					var comboAnim:String = 'combo$combo';
-					
+
 					for (sl in strumLines.members) for (c in sl.characters) {
 						if (c.hasAnim(comboAnim)) c.playAnim(comboAnim, true);
 					}
@@ -2113,8 +2298,8 @@ class PlayState extends MusicBeatState
 
 		var hasEvent:Bool = evt != null;
 
-		var pre:String = hasEvent && evt.ratingPrefix != null ? evt.ratingPrefix : event.ratingPrefix;
-		var suf:String = hasEvent && evt.ratingSuffix != null ? evt.ratingSuffix : event.ratingSuffix;
+		var pre:String = hasEvent && (event.ratingPrefix == null || event.ratingPrefix == "game/score/") ? evt.ratingPrefix : event.ratingPrefix;
+		var suf:String = hasEvent && (event.ratingSuffix == null || event.ratingSuffix == "") ? evt.ratingSuffix : event.ratingSuffix;
 
 		var ratingScale:Float = hasEvent && evt.ratingScale != null ? evt.ratingScale : event.ratingScale;
 
@@ -2155,8 +2340,8 @@ class PlayState extends MusicBeatState
 
 			var hasEvent:Bool = evt != null;
 
-			var pre:String = hasEvent && evt.ratingPrefix != null ? evt.ratingPrefix : event.ratingPrefix;
-			var suf:String = hasEvent && evt.ratingSuffix != null ? evt.ratingSuffix : event.ratingSuffix;
+			var pre:String = hasEvent && (event.ratingPrefix == null || event.ratingPrefix == "game/score/") ? evt.ratingPrefix : event.ratingPrefix;
+			var suf:String = hasEvent && (event.ratingSuffix == null || event.ratingSuffix == "") ? evt.ratingSuffix : event.ratingSuffix;
 
 			var ratingScale:Float = hasEvent && evt.ratingScale != null ? evt.ratingScale : event.ratingScale;
 
@@ -2197,12 +2382,12 @@ class PlayState extends MusicBeatState
 				if (event.cancelled || !event.displayNumbers) { // TODO: Find a better way for this?
 					event.numberSprite.kill();
 					continue;
-				}				
+				}
 
 				var hasEvent:Bool = evt != null;
 
-				var pre:String = hasEvent && evt.ratingPrefix != null ? evt.ratingPrefix : event.ratingPrefix;
-				var suf:String = hasEvent && evt.ratingSuffix != null ? evt.ratingSuffix : event.ratingSuffix;
+				var pre:String = hasEvent && (event.ratingPrefix == null || event.ratingPrefix == "game/score/") ? evt.ratingPrefix : event.ratingPrefix;
+				var suf:String = hasEvent && (event.ratingSuffix == null || event.ratingSuffix == "") ? evt.ratingSuffix : event.ratingSuffix;
 
 				var numScale:Float = hasEvent && evt.numScale != null ? evt.numScale : event.numScale;
 
@@ -2243,14 +2428,14 @@ class PlayState extends MusicBeatState
 	override function stepHit(curStep:Int)
 	{
 		super.stepHit(curStep);
-		scripts.call("stepHit", [curStep]);
+		scripts.callOne("stepHit", curStep);
 	}
 
 	@:dox(hide)
 	override function measureHit(curMeasure:Int)
 	{
 		super.measureHit(curMeasure);
-		scripts.call("measureHit", [curMeasure]);
+		scripts.callOne("measureHit", curMeasure);
 	}
 
 	@:dox(hide)
@@ -2263,13 +2448,16 @@ class PlayState extends MusicBeatState
 				if (icon.bump != null)
 					icon.bump();
 
-		scripts.call("beatHit", [curBeat]);
+		scripts.callOne("beatHit", curBeat);
 	}
 
 	public function addScript(file:String) {
 		var ext = Path.extension(file).toLowerCase();
-		if (Script.scriptExtensions.contains(ext))
-			scripts.add(Script.create(file));
+		if (Script.scriptExtensions.contains(ext)) {
+			var script = Script.create(file);
+			if (!Flags.DISPATCH_DUMMY_SCRIPT && script is DummyScript) return;
+			scripts.add(script);
+		}
 	}
 
 	// GETTERS & SETTERS
@@ -2373,7 +2561,7 @@ class PlayState extends MusicBeatState
 	 * @param coopMode Whenever co-op mode is on.
 	 */
 	public static function loadSong(_name:String, ?_difficulty:String, ?_variation:Dynamic, _opponentMode:Bool = false, _coopMode:Bool = false) {
-		if (_difficulty == null) difficulty = Flags.DEFAULT_DIFFICULTY;
+		_difficulty ??= Flags.DEFAULT_DIFFICULTY;
 		if (_variation is Bool) { // vackward cumpatibshit
 			_coopMode = _opponentMode;
 			_opponentMode = cast _variation;
@@ -2424,6 +2612,7 @@ typedef PlayStateTransitionData = {
 	var camFollowX:Float;
 	var camFollowY:Float;
 	var camZoom:Float;
+	var ?skipTransIn:Bool;
 }
 
 class CamPosData {

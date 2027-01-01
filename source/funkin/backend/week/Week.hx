@@ -10,17 +10,14 @@ class Week {
 	public static function loadWeek(weekName:String, loadCharactersData:Bool = true):WeekData {
 		var week:Access = null;
 		try week = new Access(Xml.parse(Assets.getText(Paths.xml('weeks/weeks/$weekName'))).firstElement())
-		catch(e) Logs.trace('Cannot parse week "$weekName.xml": ${Std.string(e)}', ERROR);
+		catch(e) Logs.error('Cannot parse week "$weekName.xml": ${Std.string(e)}');
 
 		if (week == null) return null;
-		if (!week.has.name) {
-			Logs.trace('Week "${weekName}" has no name attribute', WARNING);
-			return null;
-		}
+		if (!week.has.name) Logs.warn('Week "${weekName}" has no name attribute');
 
 		var weekObj:WeekData = {
 			xml: week,
-			name: week.att.name,
+			name: week.getAtt('name').getDefault(''),
 			id: weekName,
 			sprite: week.getAtt('sprite').getDefault(weekName),
 			chars: [null, null, null],
@@ -29,13 +26,13 @@ class Week {
 			bgColor: week.has.bgColor ? FlxColor.fromString(week.getAtt("bgColor")) : Flags.DEFAULT_WEEK_COLOR
 		};
 
-		var weekName = weekObj.name;
+		var weekName = weekObj.id;
 		for (k => song in week.nodes.song) {
 			if (song == null) continue;
 			try {
 				var name = song.innerData.trim();
 				if (name == "") {
-					Logs.trace('Song at index ${k} in week $weekName has no name. Skipping...', WARNING);
+					Logs.warn('Song at index ${k} in week $weekName has no name. Skipping...');
 					continue;
 				}
 				weekObj.songs.push({
@@ -45,13 +42,13 @@ class Week {
                     variation: song.getAtt('variation')
 				});
 			} catch(e) {
-				Logs.trace('Song at index ${k} in week $weekName cannot contain any other XML nodes in its name.', WARNING);
+				Logs.warn('Song at index ${k} in week $weekName cannot contain any other XML nodes in its name.');
 				continue;
 			}
 		}
 
 		if (weekObj.songs.length <= 0) {
-			Logs.trace('Week $weekName has no songs.', WARNING);
+			Logs.warn('Week $weekName has no songs.');
 			return null;
 		}
 
@@ -72,7 +69,7 @@ class Week {
 	public static function loadWeekCharacter(charName:String):WeekCharacter {
 		var char:Access = null;
 		try char = new Access(Xml.parse(Assets.getText(Paths.xml('weeks/characters/$charName'))).firstElement())
-		catch(e) Logs.trace('Cannot parse character "$charName.xml": ${Std.string(e)}', ERROR);
+		catch(e) Logs.error('Cannot parse character "$charName.xml": ${Std.string(e)}');
 		if (char == null) return null;
 
 		if (!char.has.name) char.x.set("name", charName);
