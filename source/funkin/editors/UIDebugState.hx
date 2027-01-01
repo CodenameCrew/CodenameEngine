@@ -185,7 +185,7 @@ class UIDebugState extends UIState {
 	public override function update(elapsed:Float) {
 		super.update(elapsed);
 
-		if (FlxG.keys.pressed.SPACE) {
+		if (UIState.state.currentFocus == null && FlxG.keys.pressed.SPACE) {
 			spliceTimer += elapsed;
 			if (spliceTimer >= spliceCoolDown) {
 				spliceTimer -= spliceCoolDown;

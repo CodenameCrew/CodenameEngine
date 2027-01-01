@@ -22,7 +22,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	var __selectionSprs:Array<UISliceSprite> = [];
 	var __wasFocused:Bool = false;
 	var __anchor:Int = -1; // the position of where the selection started, -1 if nothing
-	var __dragging:Bool = false;
+	var __dragging:Bool = false; // ? maybe make this public?
 
 	public function new(x:Float, y:Float, text:String = "", width:Int = 320, height:Int = 32, multiline:Bool = false, small:Bool = false) {
 		super(x, y, width, height, 'editors/ui/inputbox${small ? "-small" : ""}');
@@ -320,9 +320,18 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		return char == "\n" || char == "\r"; // yes
 	}
 
-	// i think we should cache this
-	// one rect per caret pos (including empty lines)
+	#if REGION // caret rects
+	@:noCompletion var __caretCache:CaretCache;
 	function __getCaretRects():Array<Rectangle> {
+		// if the label has changed, update the cache
+		if(__caretCache == null || !__caretCache.matches(label)) {
+			__caretCache = new CaretCache(label, __buildCaretRects());
+		}
+		return __caretCache.rects;
+	}
+
+	// one rect per caret pos (including empty lines)
+	function __buildCaretRects():Array<Rectangle> {
 		final text = label.text;
 		final metrics = text.length > 0 ? label.textField.getLineMetrics(0) : null;
 		final lineHeight:Float = metrics != null ? metrics.height : label.size + 4;
@@ -349,6 +358,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		return rects;
 	}
+	#end
 
 	// tHe closest caret position to the given point (relative to label)
 	function __getIndexAtPoint(point:FlxPoint):Int {
@@ -449,14 +459,27 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	}
 
 	function hasSelection():Bool return __anchor >= 0 && __selectionStart() < __selectionEnd();
-	inline function __selectionStart():Int return Std.int(Math.max(0, Math.min(__anchor, position)));
-	inline function __selectionEnd():Int return Std.int(Math.min(label.text.length, Math.max(__anchor, position)));
+	inline function __selectionStart():Int return FlxMath.maxInt(0, FlxMath.minInt(__anchor, position));
+	inline function __selectionEnd():Int return FlxMath.minInt(label.text.length, FlxMath.maxInt(__anchor, position));
 
 	// As the name suggests, this selects everything, lol
 	function selectAll() {
 		__anchor = 0;
 		position = label.text.length;
 		__lastPosition = position;
+	}
+
+	function __getLineSide(end:Bool) {
+		final rects = __getCaretRects();
+		final step = end ? 1 : -1;
+		var i = Std.int(CoolUtil.bound(position, 0, label.text.length));
+		final lineY = rects[i].y;
+
+		while(i + step >= 0 && i + step < rects.length && Math.abs(rects[i + step].y - lineY) < 1) {
+			i += step;
+		}
+
+		return i;
 	}
 
 	// Moves the caret, holding shift selects any characters/spaces along the way
@@ -484,7 +507,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 	private static var seperators:Array<String> = [
 		" ", "\n", "\t", "\r", "-", "_", "=", "+", "/", "\\", "|", ",", ".", ";", ":", "!", "?", "@", "#", "$", "%", "^", "&", "*", "(", ")", "[", "]", "{",
-		"}",
+		"}", '"', "'", "<", ">"
 	];
 
 	public inline static function isSeperator(char:String):Bool
@@ -524,33 +547,65 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				}
 
 				focused = false;
-			case A:
-				if (!modifier.ctrlKey || modifier.altKey) {
+
+			#if REGION // shortcut handling
+			case A | C | V | X | Z | Y:
+				if (!(modifier.ctrlKey && !modifier.altKey)) {
 					UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
 					return;
 				}
 
-				selectAll();
-			case Z | Y if(modifier.ctrlKey):
-				__recordChange();
-				final undo = (e == Z) && !modifier.shiftKey;
-				final change:TextChange = undo ? changeHistory.undo() : changeHistory.redo();
+				switch e {
+					case A: selectAll();
+					case Z | Y:
+						__recordChange();
+						final undo = (e == Z) && !modifier.shiftKey;
+						final change:TextChange = undo ? changeHistory.undo() : changeHistory.redo();
 
-				if(change != null) {
-					label.text = __textBefore = undo ? change.textBefore : change.textAfter;
-					
-					var caret = undo ? change.caretBefore : change.caretAfter;
-					var anchor = undo ? change.anchorBefore : -1;
+						if (change != null) {
+							label.text = __textBefore = undo ? change.textBefore : change.textAfter;
 
-					if(anchor >= 0 && Math.abs(anchor - caret) == 1) {
-						caret = Std.int(Math.max(anchor, caret));
-						anchor = -1;
-					}
+							var caret = undo ? change.caretBefore : change.caretAfter;
+							var anchor = undo ? change.anchorBefore : -1;
 
-					position = __caretBefore = Std.int(CoolUtil.bound(caret, 0, label.text.length));
-					__anchor = __anchorBefore = anchor;
-					__lastDelta = 0;
+							if (anchor >= 0 && Math.abs(anchor - caret) == 1) {
+								caret = Std.int(Math.max(anchor, caret));
+								anchor = -1;
+							}
+
+							position = __caretBefore = Std.int(CoolUtil.bound(caret, 0, label.text.length));
+							__anchor = __anchorBefore = anchor;
+							__lastDelta = 0;
+						}
+					case V:
+						// Hey lj here, fixed copying because before we checked if the modifier was left or right ctrl
+						// but somehow it gave a int outside of the KeyModifier's range :sob:
+						// apparently there is a boolean that just checks for you. yw :D
+
+						UIState.playEditorSound(Flags.DEFAULT_EDITOR_PASTE_SOUND);
+
+						// we pasting
+						var data:String = Clipboard.generalClipboard.getData(TEXT_FORMAT);
+						if (data != null)
+							onTextInput(data);
+					case C:
+						UIState.playEditorSound(Flags.DEFAULT_EDITOR_COPY_SOUND);
+
+						// copying
+						Clipboard.generalClipboard.setData(TEXT_FORMAT, hasSelection() ? label.text.substring(__selectionStart(), __selectionEnd()) : label.text);
+					case X:
+						UIState.playEditorSound(Flags.DEFAULT_EDITOR_CUT_SOUND);
+
+						// cutting
+						if (!hasSelection()) selectAll();
+						Clipboard.generalClipboard.setData(TEXT_FORMAT, label.text.substring(__selectionStart(), __selectionEnd()));
+						__deleteSelectedText();
+					default:
 				}
+			#end
+			
+			#if REGION // caret movement
+			// todo: shorten this somehow
 			case LEFT:
 				if (hasSelection() && !modifier.shiftKey) {
 					__moveCaret(__selectionStart(), false);
@@ -581,12 +636,9 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 						target = label.text.length;
 				}
 				__moveCaret(target, modifier.shiftKey);
-			case UP:
-				if (multiline)
-					__moveCaret(__getIndexOnLine(-1), modifier.shiftKey);
-			case DOWN:
-				if (multiline)
-					__moveCaret(__getIndexOnLine(1), modifier.shiftKey);
+			case UP | DOWN: if (multiline) __moveCaret(__getIndexOnLine(e == UP ? -1 : 1), modifier.shiftKey);
+			#end
+
 			case BACKSPACE:
 				UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTREMOVE_SOUND);
 
@@ -622,51 +674,9 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				if (position < label.text.length) {
 					label.text = label.text.substr(0, position) + label.text.substr(position + 1);
 				}
-			case HOME:
-				__moveCaret(0, modifier.shiftKey);
-			case END:
-				__moveCaret(label.text.length, modifier.shiftKey);
-			case V:
-				// Hey lj here, fixed copying because before we checked if the modifier was left or right ctrl
-				// but somehow it gave a int outside of the KeyModifier's range :sob:
-				// apparently there is a boolean that just checks for you. yw :D
+			case HOME: __moveCaret(multiline && !modifier.ctrlKey ? __getLineSide(false) : 0, modifier.shiftKey);
+			case END: __moveCaret(multiline && !modifier.ctrlKey ? __getLineSide(true) : label.text.length, modifier.shiftKey);
 
-				// if we are not holding ctrl, ignore
-				if (!modifier.ctrlKey) {
-					UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
-					return;
-				}
-
-				UIState.playEditorSound(Flags.DEFAULT_EDITOR_PASTE_SOUND);
-
-				// we pasting
-				var data:String = Clipboard.generalClipboard.getData(TEXT_FORMAT);
-				if (data != null)
-					onTextInput(data);
-			case C:
-				// if we are not holding ctrl, ignore
-				if (!modifier.ctrlKey) {
-					UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
-					return;
-				}
-
-				UIState.playEditorSound(Flags.DEFAULT_EDITOR_COPY_SOUND);
-
-				// copying
-				Clipboard.generalClipboard.setData(TEXT_FORMAT, hasSelection() ? label.text.substring(__selectionStart(), __selectionEnd()) : label.text);
-			case X:
-				// if we are not holding ctrl, ignore
-				if (!modifier.ctrlKey) {
-					UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTTYPE_SOUND);
-					return;
-				}
-
-				UIState.playEditorSound(Flags.DEFAULT_EDITOR_CUT_SOUND);
-
-				// cutting
-				if (!hasSelection()) selectAll();
-				Clipboard.generalClipboard.setData(TEXT_FORMAT, label.text.substring(__selectionStart(), __selectionEnd()));
-				__deleteSelectedText();
 			default:
 				if (modifier.ctrlKey || modifier.altKey || modifier.shiftKey)
 					return;
@@ -694,12 +704,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		position += text.length;
 	}
 
-	// untested, but this should be a fix for if the text wont type
-	public function onTextEdit(text:String, start:Int, end:Int):Void {
-		if (text.length > 0) __deleteSelectedText();
-		label.text = label.text.substr(0, position) + text + label.text.substr(position);
-		position += text.length;
-	}
+	public function onTextEdit(text:String, start:Int, end:Int):Void {}
 }
 
 @:publicFields @:structInit
@@ -709,4 +714,29 @@ final class TextChange {
 	var caretBefore:Int;
 	var anchorBefore:Int;
 	var caretAfter:Int;
+}
+
+final class CaretCache {
+	public final rects:Array<Rectangle>;
+
+	final text:String;
+	final size:Int;
+	final width:Float;
+	final font:String;
+
+	public function new(label:UIText, rects:Array<Rectangle>) {
+		this.rects = rects;
+		text = label.text;
+		size = label.size;
+		width = label.fieldWidth;
+		font = label.font;
+	}
+
+	// i dont like this
+	public inline function matches(label:UIText):Bool {
+		return text == label.text 
+			&& size == label.size
+			&& width == label.fieldWidth
+			&& font == label.font;
+	}
 }
