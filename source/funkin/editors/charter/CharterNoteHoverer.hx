@@ -16,10 +16,10 @@ class CharterNoteHoverer extends CharterNote {
 
 		switch (Charter.instance.gridActionType) {
 			case NONE:
-				var inBoundsY:Bool = (__mousePos.y > 0 && __mousePos.y < (Charter.instance.__endStep)*40);
+				var inBoundsY:Bool = (__mousePos.y > 0 && __mousePos.y < (Charter.instance.__endStep)*40*Charter.instance.strumZoom);
 				if ((__mousePos.x > 0 && __mousePos.x < Charter.instance.strumLines.totalKeyCount * 40 && inBoundsY) && showHoverer) {
-					step = CoolUtil.bound(FlxG.keys.pressed.SHIFT ? ((__mousePos.y-20) / 40) : Charter.instance.quantStep(__mousePos.y/40), 0, Charter.instance.__endStep-1);
-					id = Math.floor(__mousePos.x / 40); y = step * 40; x = id * 40; visible = true; sustainSpr.visible = typeVisible = false;
+					step = CoolUtil.bound(FlxG.keys.pressed.SHIFT ? ((__mousePos.y-20) / 40 / Charter.instance.strumZoom) : Charter.instance.quantStep(__mousePos.y/40/Charter.instance.strumZoom), 0, Charter.instance.__endStep-1);
+					id = Math.floor(__mousePos.x / 40); y = step * 40 * Charter.instance.strumZoom; x = id * 40; visible = true; sustainSpr.visible = typeVisible = false;
 					if (!noDefaultAnims)
 						angle = switch(animation.curAnim.curFrame = ((id - Charter.instance.strumLines.getStrumlineFromID(id).startingID) % 4)) {
 							case 0: -90;
@@ -57,7 +57,7 @@ class CharterNoteHoverer extends CharterNote {
 				super.draw();
 			case NOTE_DRAG:
 				if (Charter.instance.gridActionType == NOTE_DRAG) {
-					var verticalChange:Float = (__mousePos.y - Charter.instance.dragStartPos.y) / 40;
+					var verticalChange:Float = (__mousePos.y - Charter.instance.dragStartPos.y) / 40 / Charter.instance.strumZoom;
 					var horizontalChange:Int = CoolUtil.floorInt((__mousePos.x - (Std.int(Charter.instance.dragStartPos.x / 40) * 40)) / 40);
 
 					for (s in Charter.selection) {
@@ -67,9 +67,9 @@ class CharterNoteHoverer extends CharterNote {
 							if (!FlxG.keys.pressed.SHIFT)
 								y -= ((draggingNote.step + verticalChange)
 									- Charter.instance.quantStepRounded(draggingNote.step+verticalChange, verticalChange > 0 ? 0.35 : 0.65));
-							y *= 40;
+							y *= 40 * Charter.instance.strumZoom;
 							var newID:Int = CoolUtil.boundInt(draggingNote.fullID + horizontalChange, 0, Charter.instance.strumLines.totalKeyCount-1);
-							x = (id=newID) * 40; y = CoolUtil.bound(y, 0, (Charter.instance.__endStep*40) - height);
+							x = (id=newID) * 40; y = CoolUtil.bound(y, 0, (Charter.instance.__endStep*40*Charter.instance.strumZoom) - height);
 
 							angle = 0;
 							setSize(draggingNote.width, draggingNote.height);
@@ -91,7 +91,7 @@ class CharterNoteHoverer extends CharterNote {
 								frame = draggingNote.frame;
 							}
 
-							sustainSpr.scale.set(10, (40 * (draggingNote.susLength-1)) + (height/2));
+							sustainSpr.scale.set(10, (Charter.instance.strumZoom * 40 * (draggingNote.susLength-1)) + (height/2));
 							sustainSpr.color = draggingNote.sustainSpr.color;
 							sustainSpr.updateHitbox(); sustainSpr.alpha = alpha; sustainSpr.follow(this, 15, 20);
 							sustainSpr.exists = draggingNote.susLength != 0;

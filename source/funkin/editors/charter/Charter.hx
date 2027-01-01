@@ -774,9 +774,9 @@ class Charter extends UIState {
 		var oldWaveformList:Array<String> = waveformHandler.waveformList;
 		var newWaveformList:Array<String> = [for (data in wavesToGenerate) data.name];
 
-		if (waveformHandler == null ? true : waveformHandler.ampsNeeded != __endStep*40) {
+		if (waveformHandler == null ? true : waveformHandler.ampsNeeded != __endStep*40*strumZoom) {
 			waveformHandler.clearWaveforms();
-			waveformHandler.ampsNeeded = __endStep * 40;
+			waveformHandler.ampsNeeded = __endStep * 40 * strumZoom;
 
 			for (data in wavesToGenerate) {
 				waveformHandler.generateShader(data.name, data.sound);
@@ -1002,15 +1002,15 @@ class Charter extends UIState {
 					gridBackdrops.draggingObj = null;
 					selection.loop(function (n:CharterNote) {
 						n.snappedToGrid = false;
-						n.setPosition(n.fullID * 40 + (mousePos.x - dragStartPos.x), n.step * 40 + (mousePos.y - dragStartPos.y));
-						n.y = CoolUtil.bound(n.y, 0, (__endStep*40) - n.height);
+						n.setPosition(n.fullID * 40 + (mousePos.x - dragStartPos.x), n.step * 40 * strumZoom + (mousePos.y - dragStartPos.y));
+						n.y = CoolUtil.bound(n.y, 0, (__endStep*40*strumZoom) - n.height);
 						n.x = CoolUtil.bound(n.x, 0, (strumLines.totalKeyCount-1) * 40);
 						n.cursor = HAND;
 					}, function (e:CharterEvent) {
 						e.snappedToGrid = false;
 						var isGlobal = e.global != Options.charterSwapEventSides;
-						e.setPosition(e.eventsBackdrop.x + (isGlobal ? 0 : e.eventsBackdrop.width - e.bWidth) + (mousePos.x - dragStartPos.x), e.step * 40 + (mousePos.y - dragStartPos.y) - 17);
-						e.y = CoolUtil.bound(e.y, -17, (__endStep*40)-17);
+						e.setPosition(e.eventsBackdrop.x + (isGlobal ? 0 : e.eventsBackdrop.width - e.bWidth) + (mousePos.x - dragStartPos.x), e.step * 40 * strumZoom + (mousePos.y - dragStartPos.y) - 17);
+						e.y = CoolUtil.bound(e.y, -17, (__endStep*40*strumZoom)-17);
 						e.cursor = HAND;
 
 						e.displayGlobal = e.x + (e.bWidth/2) > ((strumLines.totalKeyCount*40)/2) != Options.charterSwapEventSides;
@@ -1093,12 +1093,12 @@ class Charter extends UIState {
 						for (n in selection) n.selected = false;
 						selection = [];
 
-						if (mouseOnGrid && mousePos.y > 0 && mousePos.y < (__endStep)*40) {
+						if (mouseOnGrid && mousePos.y > 0 && mousePos.y < (__endStep)*40*strumZoom) {
 							var note = new CharterNote();
 							var targetStrumline = strumLines.getStrumlineFromID(id);
 							CharterNote.callScriptOnNote('onCharterNoteCreation', note);
 							note.updatePos(
-								CoolUtil.bound(FlxG.keys.pressed.SHIFT ? ((mousePos.y-20) / 40) : quantStep(mousePos.y/40), 0, __endStep-1),
+								CoolUtil.bound(FlxG.keys.pressed.SHIFT ? ((mousePos.y-20) / 40 / strumZoom) : quantStep(mousePos.y / 40 / strumZoom), 0, __endStep-1),
 								(id-targetStrumline.startingID) % targetStrumline.keyCount, 0, noteType, targetStrumline
 							);
 							notesGroup.add(note);
@@ -1157,7 +1157,7 @@ class Charter extends UIState {
 				if (selectionDragging) {
 					currentCursor = CLICK;
 					selection.loop(function (n:CharterNote) {
-						var change:Float = Math.max((mousePos.y-(FlxG.keys.pressed.SHIFT ? dragStartPos.y : quantStep(dragStartPos.y))) / 40, -n.susLength);
+						var change:Float = Math.max((mousePos.y-(FlxG.keys.pressed.SHIFT ? dragStartPos.y : quantStep(dragStartPos.y))) / 40 / strumZoom, -n.susLength);
 						n.tempSusLength = change;
 
 						if (!FlxG.keys.pressed.SHIFT)
@@ -1210,7 +1210,7 @@ class Charter extends UIState {
 		localAddEventSpr.selectable = !selectionBox.visible;
 		globalAddEventSpr.selectable = !selectionBox.visible;
 
-		var inBoundsY:Bool = (mousePos.y > 0 && mousePos.y < (__endStep)*40);
+		var inBoundsY:Bool = (mousePos.y > 0 && mousePos.y < (__endStep)*40*strumZoom);
 
 		// Event Spr
 		for (addEventSpr in [localAddEventSpr, globalAddEventSpr]) {
@@ -1224,7 +1224,7 @@ class Charter extends UIState {
 					addEventSpr.incorporeal = false;
 
 					if (event != null) addEventSpr.updateEdit(event);
-					else addEventSpr.updatePos(FlxG.keys.pressed.SHIFT ? ((mousePos.y) / 40) : quantStepRounded(mousePos.y/40));
+					else addEventSpr.updatePos(FlxG.keys.pressed.SHIFT ? ((mousePos.y) / 40 / strumZoom) : quantStepRounded(mousePos.y/40/strumZoom));
 				}
 			}
 			addEventSpr.sprAlpha = lerp(addEventSpr.sprAlpha, !addEventSpr.incorporeal ? 0.75 : 0, 0.25);
@@ -1471,6 +1471,8 @@ class Charter extends UIState {
 	}
 
 	public override function update(elapsed:Float) {
+		strumZoom = lerp(strumZoom, __strumZoom, 0.4);
+
 		if (Options.charterRainbowWaveforms) {
 			__timer += elapsed/8;
 			for (shader in waveformHandler.waveShaders) {
@@ -1538,7 +1540,7 @@ class Charter extends UIState {
 
 		super.update(elapsed);
 
-		scrollBar.size = (FlxG.height / 40 / charterCamera.zoom);
+		scrollBar.size = (FlxG.height / 40 / charterCamera.zoom / strumZoom);
 		scrollBar.start = Conductor.curStepFloat - (scrollBar.size / 2);
 
 		if (gridBackdrops.strumlinesAmount != strumLines.members.length)
@@ -1556,7 +1558,7 @@ class Charter extends UIState {
 					if (FlxG.keys.pressed.CONTROL) {
 						// zoom += 0.25 * FlxG.mouse.wheel;
 						// __camZoom = Math.pow(2, zoom);
-						strumZoom += 0.1 * FlxG.mouse.wheel;
+						__strumZoom += 0.1 * FlxG.mouse.wheel;
 
 					} else if (FlxG.keys.pressed.SHIFT) {
 						sideScroll -= 40 * FlxG.mouse.wheel;
@@ -1662,9 +1664,17 @@ class Charter extends UIState {
 		return __camZoom = CoolUtil.bound(val, 0.1, 3);
 	}
 	
+	public var __strumZoom(default, set):Float = 1.0;
+	function set___strumZoom(val:Float) {
+		return __strumZoom = CoolUtil.bound(val, 0.1, 3);
+	}
 	public var strumZoom(default, set):Float = 1.0;
 	function set_strumZoom(val:Float) {
 		strumZoom = val;
+		if(FlxMath.roundDecimal(val, 4) == __strumZoom)
+			return val;
+
+		gridBackdrops.bottomLimitY = __endStep * 40 * val;
 		
 		for(e in leftEventsGroup.members)
 			e.updateZoom();
@@ -2180,7 +2190,7 @@ class Charter extends UIState {
 			var sprites = [];
 			for (str in strumLines.members)
 			{
-				var bookmarkspr = new FlxSprite(str.x, (b.time * 40)).makeSolid(str.keyCount * 40, 4, bookmarkcolor);
+				var bookmarkspr = new FlxSprite(str.x, (b.time * 40 * strumZoom)).makeSolid(str.keyCount * 40, 4, bookmarkcolor);
 				bookmarkspr.updateHitbox();
 				charterBookmarksGroup.add(bookmarkspr);
 				sprites.push(bookmarkspr);

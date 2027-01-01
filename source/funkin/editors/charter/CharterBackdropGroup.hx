@@ -271,7 +271,7 @@ class CharterBackdrop extends FlxTypedGroup<FlxBasic> {
 
 		// gridShader.hset("grid_zoom", Charter.instance.strumZoom);
 
-		gridBackDrop.setGraphicSize(40*keyCount, 160);
+		gridBackDrop.setGraphicSize(40*keyCount, 160 * (1 + Charter.instance.strumZoom % 1));
 		gridBackDrop.updateHitbox();
 		if (__lastKeyCount != keyCount) gridShader.hset("segments", keyCount);
 		__lastKeyCount = keyCount;

@@ -62,7 +62,7 @@ class CharterEventAdd extends UISliceSprite {
 		if (FlxG.state.subState != null) return;
 		curCharterEvent = null;
 		this.step = step;
-		this.y = (step * 40) - (bHeight / 2);
+		this.y = (step * 40 * Charter.instance.strumZoom) - (bHeight / 2);
 		framesOffset = 0; bWidth = 37 + Math.ceil(text.width);
 		updateStuff(global, false);
 	}

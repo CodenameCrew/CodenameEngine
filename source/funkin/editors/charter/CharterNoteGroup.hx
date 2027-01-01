@@ -15,7 +15,7 @@ class CharterNoteGroup extends FlxTypedGroup<CharterNote> {
 	public override function forEach(noteFunc:CharterNote->Void, recursive:Bool = false) {
 		__loopSprite = null;
 
-		max = FlxG.height / 70 / camera.zoom;
+		max = FlxG.height / 70 / camera.zoom / Charter.instance.strumZoom;
 
 		var oldCur = __currentlyLooping;
 		__currentlyLooping = true;
@@ -24,8 +24,8 @@ class CharterNoteGroup extends FlxTypedGroup<CharterNote> {
 		if (!FlxG.sound.music.playing)
 			curStep = Charter.instance.gridBackdrops.conductorSprY / (40 * Charter.instance.strumZoom);
 
-		var begin = SortedArrayUtil.binarySearch(members, curStep - (max * Charter.instance.strumZoom), getVarForEachAdd);
-		var end = SortedArrayUtil.binarySearch(members, curStep + (max * Charter.instance.strumZoom), getVarForEachRemove);
+		var begin = SortedArrayUtil.binarySearch(members, curStep - max, getVarForEachAdd);
+		var end = SortedArrayUtil.binarySearch(members, curStep + max, getVarForEachRemove);
 
 		for(i in begin...end) {
 			__loopSprite = members[i];
