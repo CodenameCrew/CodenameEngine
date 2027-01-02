@@ -51,13 +51,6 @@ class Setup {
 		var FAST = args.existsOption("fast");
 		// TODO: add only install missing libs
 
-		// to prevent messing with currently installed libs
-		if (REINSTALL_ALL && FileSystem.exists('.haxelib'))
-			recursiveDelete('.haxelib');
-
-		if (!FileSystem.exists('.haxelib') && Sys.command('haxelib newrepo') != 0)  // in case the command doesnt go well as a fallback, idk  - Nex
-			FileSystem.createDirectory('.haxelib');
-
 		var libFile = "./building/libs.xml";
 		if(args.existsOption("lib")) {
 			libFile = args.getOption("lib");
@@ -77,19 +70,60 @@ class Setup {
 		var libSumFile = libFile + ".sum";
 		var libSumToCompare = "";
 		try {
-		    var libSumFileContents = File.getContent(libSumFile);
+			var libSumFileContents = File.getContent(libSumFile);
 			if (!IGNORE_SUM && libSum == libSumFileContents) {
-			    // Multiline strings are already awkward as-is in Haxe, so this just uses a buffer to emulate them.
-			    var multiline = new StringBuf();
-				multiline.add('libs.xml has remained unchanged since the last time the setup subcommand was run.\n');
-				multiline.add('If you want to force a reinstall of the currently installed libraries, then please pass the --ignore-sum flag,\n');
-				multiline.add('or delete the generated ');
-				multiline.add(libSumFile);
-				multiline.add(' file.');
-			    Sys.println(multiline);
+				prettyPrint([
+					"libs.xml has remained unchanged since the last time the setup subcommand was run.",
+					"If you want to force a reinstall of the currently installed libraries, then please pass the --ignore-sum flag,",
+					'or delete the generated $libSumFile file.',
+				].join("\n"));
 				return;
 			}
 		} catch (_) {}
+
+		function command(cmd:String) {
+			Sys.println(cmd); // TODO: ansi color
+			Sys.command(cmd);
+		}
+
+		if (CHECK_VSTUDIO && Compiler.getBuildTarget().toLowerCase() == "windows" && !vswhere([  // moved this above everything due to rebuild commands  - Nex
+			"-latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+			"-products * -requiresAny -requires Microsoft.VisualStudio.Component.Windows10SDK.19041 Microsoft.VisualStudio.Component.Windows11SDK.*"
+		])) {
+			prettyPrint("Installing Microsoft Visual Studio Community Components (Dependency)");
+
+			// thanks to @crowplexus for these two lines!  - Nex
+			command("curl -L -# -o vs_Community.exe https://aka.ms/vs/17/release/vs_community.exe");
+			command("vs_Community.exe --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows10SDK.19041 -p");  // i know some other versions may work too, but just in case  - Nex
+			FileSystem.deleteFile("vs_Community.exe");
+
+			prettyPrint("Because of this component, if you want to compile, you need to restart the device.\nAFTER YOU REBOOT, remember to run this setup again to install the remaining engine's libraries!");
+			Sys.print("Do you wish to do it now [y/n]? ");
+			if (Sys.stdin().readLine().toLowerCase() == "y") command("shutdown /r /t 0 /f");
+			return;
+		}
+
+		var hasHaxelib = false;
+		try {
+			final process = new Process('haxelib version');
+			hasHaxelib = process.exitCode(true) == 0;
+			process.close();
+		} catch (_) {}
+		if (!hasHaxelib) {  // yes, it can happen in rare occasions sob  - Nex
+			prettyPrint([
+				"!! ERROR !!",
+				"Haxelib is required to install the engine's libraries but it was not found on your system.",
+				"Please install Haxelib (https://lib.haxe.org/p/haxelib/) and run this setup again!",
+				"NOTE: Downloading it as a library is not enough, you MUST install it and add it to your PATH (check online if you don't know how to, its pretty easy)!"
+			].join("\n"));
+			return;
+		}
+
+		var commandSuffix = " --always";
+		if (SILENT) commandSuffix += " --quiet";
+
+		prettyPrint("Globally updating Haxelib");  // some people having issues with older haxelibs when trying to pull some submodules brah  - Nex
+		command('haxelib$commandSuffix --global update haxelib');
 
 		final events:Array<Event> = [];
 		final libsXML:Access = new Access(Xml.parse(libFileContents).firstElement());
@@ -160,53 +194,21 @@ class Setup {
 		if (args.existsOption("no-lime-rebuild")) defines.push("no-lime-rebuild");
 
 		function parse(libNode:Access) {
-			if(libNode.name == "if" || libNode.name == "unless") {
+			if (libNode.name == "if" || libNode.name == "unless") {
 				var cond = libNode.att.cond;
-				if(Utils.evaluateArgsCondition(cond, defines) != (libNode.name == "if")) {
-					return;
-				}
+				if (Utils.evaluateArgsCondition(cond, defines) != (libNode.name == "if")) return;
 
-				for(child in libNode.elements) {
-					parse(child);
-				}
-			} else {
-				handleLib(libNode);
-			}
+				for (child in libNode.elements) parse(child);
+			} else handleLib(libNode);
 		}
-
-		final shouldCheckHaxeVersion = !libsXML.has.checkVersion || Utils.evaluateArgsCondition(libsXML.att.checkVersion, defines);
-
-		for (libNode in libsXML.elements) {
-			parse(libNode);
-		}
-
-		var commandSuffix = " --always";
-		if (SILENT) commandSuffix += " --quiet";
-
-		function command(cmd:String) {
-			Sys.println(cmd); // TODO: ansi color
-			Sys.command(cmd);
-		}
-
-		if (CHECK_VSTUDIO && Compiler.getBuildTarget().toLowerCase() == "windows" && !vswhere([  // moved this above everything due to rebuild commands
-			"-latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-			"-products * -requiresAny -requires Microsoft.VisualStudio.Component.Windows10SDK.19041 Microsoft.VisualStudio.Component.Windows11SDK.*"
-		])) {
-			prettyPrint("Installing Microsoft Visual Studio Community Components (Dependency)");
-
-			// thanks to @crowplexus for these two lines!  - Nex
-			command("curl -L -# -o vs_Community.exe https://aka.ms/vs/17/release/vs_community.exe");
-			command("vs_Community.exe --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows10SDK.19041 -p");  // i know some other versions may work too, but just in case  - Nex
-			FileSystem.deleteFile("vs_Community.exe");
-
-			prettyPrint("Because of this component, if you want to compile, you need to restart the device.\nAFTER YOU REBOOT, remember to run this setup again to install the remaining engine's libraries!");
-			Sys.print("Do you wish to do it now [y/n]? ");
-			if (Sys.stdin().readLine().toLowerCase() == "y") command("shutdown /r /t 0 /f");
-			return;
-		}
+		for (libNode in libsXML.elements) parse(libNode);
 
 		var hasGit = false;
-		try hasGit = new Process('git --version').exitCode(true) == 0 catch (_) {}  // if git doesnt exist it'll crash the process, in vswhere i check before if it exists since its windows only so thats a diff story  - Nex
+		try {
+			final process = new Process('git --version');
+			hasGit = process.exitCode(true) == 0;
+			process.close();
+		} catch (_) {}
 		if (CHECK_GIT && Lambda.exists(events, e -> e.type == INSTALL && (e.data:Library).type == "git") && !hasGit) {
 			prettyPrint([
 				"!! ERROR !!",
@@ -215,6 +217,13 @@ class Setup {
 			].join("\n"));
 			return;
 		}
+
+		// to prevent messing with currently installed libs
+		if (REINSTALL_ALL && FileSystem.exists('.haxelib'))
+			recursiveDelete('.haxelib');
+
+		if (!FileSystem.exists('.haxelib') && Sys.command('haxelib newrepo') != 0)  // in case the command doesnt go well as a fallback, idk  - Nex
+			FileSystem.createDirectory('.haxelib');
 
 		for (event in events) {
 			switch(event.type) {
@@ -298,10 +307,11 @@ class Setup {
 			}
 		}
 
-		if (shouldCheckHaxeVersion) {
-			final proc = new Process('haxe --version');
-			proc.exitCode(true);
-			final haxeVer = proc.stdout.readLine();
+		if (!libsXML.has.checkVersion || Utils.evaluateArgsCondition(libsXML.att.checkVersion, defines)) {
+			final process = new Process('haxe --version');
+			final haxeVer = process.stdout.readLine();
+			process.exitCode(true);
+			process.close();
 
 			// check for outdated haxe
 			final curHaxeVer = [for(v in haxeVer.split(".")) Std.parseInt(v)];
@@ -334,9 +344,20 @@ class Setup {
 
 		for (arg in args) {
 			final process = new Process(vswhere, arg.split(" "));
-			final out = StringTools.trim(process.stdout.readAll().toString());
+			final bytes = process.stdout.readAll();
+			final exitCode = process.exitCode(true);
+			process.close();
 
-			if (process.exitCode(true) != 0 || out == "") return false;  // vswhere returns an error code only when theres an actual process error, not if it cant find the component; if it cant find it returns an empty string  - Nex
+			var hasOutput = false;
+			for (i in 0...bytes.length) {  // apparently .toString() can crash with some special characters, while adding -utf8 could fix the issue i feel like this is more global also for older vswhere versions  - Nex
+				final b = bytes.get(i);
+				if (b != 32 && !(b > 8 && b < 14)) {
+					hasOutput = true;
+					break;
+				}
+			}
+
+			if (exitCode != 0 || !hasOutput) return false;  // vswhere returns an error code only when theres an actual process error, not if it cant find the component; if it cant find it returns an empty string  - Nex
 		}
 
 		return true;

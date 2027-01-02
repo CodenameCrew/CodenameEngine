@@ -11,7 +11,7 @@ env:
 jobs:
   x64_debug_build:
     name: Linux x64 Debug Build
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Pulling the new commit
         uses: actions/checkout@v7
@@ -98,16 +98,14 @@ jobs:
 
   arm_debug_build:
     name: Linux ARM64 Debug Build
-    runs-on: ubuntu-26.04-arm
+    runs-on: ubuntu-24.04-arm
     steps:
       - name: Pulling the new commit
         uses: actions/checkout@v7
-      - name: Installing Haxe (TEMPORARY)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y "haxe=1:${HAXE_VERSION}-*"
-          mkdir $HOME/haxelib
-          haxelib setup $HOME/haxelib
+      - name: Setting up Haxe
+        uses: krdlab/setup-haxe@v2
+        with:
+          haxe-version: ${{ env.HAXE_VERSION }}
       # - name: Restore existing build cache for faster compilation
       #   uses: actions/cache@v6
       #   with:
