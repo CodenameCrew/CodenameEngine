@@ -1892,7 +1892,7 @@ class PlayState extends MusicBeatState
 						oldChar, newChar, event, strumLine
 					));
 
-					remove(oldChar);
+					stage.remove(oldChar);
 					if (Flags.CHARACTER_CHANGE_FULL_CACHE) {
 						final char = oldChar.curCharacter;
 						if (!characterChangePool.exists(char)) {
