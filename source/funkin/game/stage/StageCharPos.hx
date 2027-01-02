@@ -3,6 +3,11 @@ package funkin.game.stage;
 import flixel.math.FlxPoint;
 import flixel.util.FlxDestroyUtil.IFlxDestroyable;
 
+import funkin.editors.character.CharacterEditor;
+
+/**
+ * Provides information about a character position in a Stage
+**/
 class StageCharPos implements IFlxDestroyable {
 	public var extra:Map<String, Dynamic> = [];
 
@@ -78,6 +83,18 @@ class StageCharPos implements IFlxDestroyable {
 			}
 		}
 		oldInfo = null;
+	}
+
+	public function resetCharacter(char:Character) {
+		char.scrollFactor.set(1, 1);
+		if (!Std.isOfType(FlxG.state, CharacterEditor)) {
+			char.scale.x = char.defaultScale;
+			char.scale.y = char.defaultScale;
+		}
+		char.cameraOffset -= FlxPoint.weak(camxoffset, camyoffset);
+		char.skew.set();
+		char.angle = 0;
+		char.alpha = char.zoomFactor = 1;
 	}
 
 	public function destroy() {

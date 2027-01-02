@@ -3,7 +3,7 @@ package funkin.game.stage;
 import flixel.math.FlxPoint;
 import funkin.backend.system.interfaces.IBeatReceiver;
 
-import flixel.group.FlxSpriteContainer;
+import flixel.group.FlxSpriteContainer; // TODO: maybe switching to FlxNestedSprite for better layer rotation handling
 import flixel.math.FlxRect;
 import flixel.util.FlxSignal.FlxTypedSignal;
 import flixel.util.FlxStringUtil; 
@@ -161,7 +161,7 @@ class Layer extends FlxTypedSpriteContainer<FlxSprite> implements IBeatReceiver 
 
 	//region IHScriptCustomBehaviour implementation
 	public function hget(name:String):Dynamic {
-		if (__instanceFields.exists(name) || __instanceFields.exists('get_$name'))
+		if (Layer.__instanceFields.exists(name) || Layer.__instanceFields.exists('get_$name'))
 			return Reflect.getProperty(this, name);
 		if (stageSprites.exists(name)) return stageSprites[name];
 		if (stageLayers.exists(name)) return stageLayers[name];

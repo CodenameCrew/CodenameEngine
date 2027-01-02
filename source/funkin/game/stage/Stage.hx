@@ -147,8 +147,8 @@ class Stage extends Layer {
 			catch (e) Logs.trace('Couldn\'t load stage "$xmlFilePath": ${e.message}', ERROR);
 		}
 
-		onAddSprite.add((obj:FlxSprite) -> script?.call("onAddSprite", [obj]));
-		onAddLayer.add((layer:Layer) -> script?.call("onAddLayer", [layer]));
+		onAddSprite.add((obj:FlxSprite) -> script?.callOne("onAddSprite", obj));
+		onAddLayer.add((layer:Layer) -> script?.callOne("onAddLayer", layer));
 
 		if(setup != null && setup(this)) loadStage();
 	}
@@ -229,6 +229,8 @@ class Stage extends Layer {
 				case 'layer':
 					if (node.has.name)
 						checkMemoryMode(node, loadAll); // recursive filter in layers
+					else
+						xml.x.removeChild(node.x); // discard unnamed layers
 					continue;
 			}
 
@@ -273,12 +275,12 @@ class Stage extends Layer {
 						var layerName:String = node.att.name;
 						var new_layer:Layer = new Layer(layerName, layer);
 						// recursive so it will allow nested layers
-						script?.call("onLoadLayer", [new_layer]);
+						script?.callOne("onLoadLayer", new_layer);
 
 						loadLayer(new_layer, node);
 						layer.add(new_layer);
 					
-						script?.call("onPostLoadLayer", [new_layer]);
+						script?.callOne("onPostLoadLayer", new_layer);
 						new_layer;
 					case "sprite" | "spr" | "sparrow":
 						if (!node.has.name) continue;
@@ -450,9 +452,8 @@ class Stage extends Layer {
 	 * @param posName The name of the character position.
 	 * @param id ?????? no fucking clue why does it have an ID it's never used!!!!!!!!!!!!!!!!
 	**/
-	public function applyCharPos(char:Character, posName:String, id:Float = 0) {
-		var charName:String = char.curCharacter;
-		var charPos:Null<StageCharPos> = characterPosLookup.exists(charName) ? characterPosLookup.get(charName) : characterPosLookup.get(posName);
+	public function applyCharPos(char:Character, posName:String, id:Float = 0, posNameFirst:Bool = false) {
+		var charPos:Null<StageCharPos> = getCharPos(char, posName, posNameFirst);//characterPosLookup.exists(charName) ? characterPosLookup.get(charName) : characterPosLookup.get(posName);
 		var layerRef:Layer = charPos?.layer ?? this;
 		var charIndex:Int = charPos?.position ?? -1;
 		charPos?.prepareCharacter(char, id);
@@ -464,19 +465,52 @@ class Stage extends Layer {
 			layerRef.add(char);
 	}
 
-	// calling "update" (or other updating functions) is unnecessary since it's called from the ScriptPack
-	// if it has been added - Jamextreme140
+	/**
+	 * Reverts the changes done by the stage position
+	 * @param char The character
+	 * @param posName The name of the character position
+	 * @param posNameFirst When true the position named `posName` takes priority over the character's own stage position (used when the position is picked explicitly, e.g. the character editor), otherwise the character's own one takes priority
+	**/
+	public function revertCharStuff(char:Character, posName:String, posNameFirst:Bool = false) {
+		final charPos = getCharPos(char, posName, posNameFirst);
+		charPos?.revertCharacter(char);
+	}
+
+	/**
+	 * Gets the stage position object from a character/ID.
+	 * @param char The character
+	 * @param posName The name of the character position
+	 * @param posNameFirst When true the position named `posName` takes priority over the character's own stage position (used when the position is picked explicitly, e.g. the character editor), otherwise the character's own one takes priority
+	 * @return The character position object (may be null!!!)
+	**/
+	public function getCharPos(char:Character, posName:String, posNameFirst:Bool = false):Null<StageCharPos> {
+		final charName:String = char.curCharacter;
+		var charPos:Null<StageCharPos> = null;
+		if(posNameFirst) {
+			if(characterPosLookup.exists(posName)) 
+				charPos = characterPosLookup.get(posName);
+			else
+				charPos = characterPosLookup.get(charName);
+		}
+		else {
+			if(characterPosLookup.exists(charName))
+				charPos = characterPosLookup.get(charName);
+			else
+				charPos = characterPosLookup.get(posName);
+		}
+		return charPos;
+	}
+
+	// calling "update" (or other updating functions) to the script is unnecessary since 
+	// it's called from the ScriptPack if it has been added - Jamextreme140
+
+	// keeping those in case you make a custom class :upside_down:
 	override function update(elapsed:Float) {
-		//_ONE_ARG[0] = elapsed;
-		//script?.call("update", _ONE_ARG);
 		super.update(elapsed);
-		//script?.call("postUpdate", _ONE_ARG);
 	}
 
 	override function draw() {
-		//script?.call("draw");
 		super.draw();
-		//script?.call("postDraw");
 	}
 
 	/**
@@ -495,7 +529,6 @@ class Stage extends Layer {
 			FlxDestroyUtil.destroy(characterPosLookup.get(k));
 		characterPosLookup.clear();
 		
-		// Properly destroy the sprites here.
 		super.destroy();
 	}
 
@@ -507,8 +540,7 @@ class Stage extends Layer {
 
 	//region IHScriptCustomBehaviour implementation
 	override function hget(name:String):Dynamic {
-		// TODO: optimize this since "Type.getInstanceFields(Stage)" also gets the inherited fields from "Layer"
-		if (__instanceFields.exists(name) || __instanceFields.exists('get_$name'))
+		if (!Layer.__instanceFields.exists(name) && (Stage.__instanceFields.exists(name) || Stage.__instanceFields.exists('get_$name')))
 			return Reflect.getProperty(this, name);
 
 		// We should check PlayState last, and check sub-layers before.
@@ -522,7 +554,7 @@ class Stage extends Layer {
 	}
 
 	override function hset(name:String, val:Dynamic):Dynamic {
-		if (__instanceFields.exists(name) || __instanceFields.exists('set_$name')) {
+		if (!Layer.__instanceFields.exists(name) && (Stage.__instanceFields.exists(name) || Stage.__instanceFields.exists('set_$name'))) {
 			Reflect.setProperty(this, name, val);
 			return val;
 		}
@@ -550,7 +582,7 @@ class Stage extends Layer {
 	function get_stageFile():String { return this.fileName; }
 	function get_stageName():String { return this.name; }
 	function set_stageName(name:String):String { return this.name = name; }
-	function get_characterPoses():Map<String, StageCharPos> { return this.characterPosLookup; }
-	public inline function applyCharStuff(char:Character, posName:String, id:Float = 0) { applyCharPos(char, posName, id); }
+	inline function get_characterPoses():Map<String, StageCharPos> { return this.characterPosLookup; }
+	public inline function applyCharStuff(char:Character, posName:String, id:Float = 0, posNameFirst:Bool = false) { applyCharPos(char, posName, id); }
 	//endregion
 }
