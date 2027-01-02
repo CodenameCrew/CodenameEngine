@@ -29,7 +29,6 @@ jobs:
       #       export/debug/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --always --quiet --global --skip-dependencies update haxelib
           arch -x86_64 haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
@@ -89,7 +88,6 @@ jobs:
       #       export/debug/macos/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --always --quiet --global --skip-dependencies update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-gitcheck
       - name: Building the game
         run: |
