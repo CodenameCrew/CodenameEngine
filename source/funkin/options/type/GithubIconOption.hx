@@ -35,6 +35,10 @@ class GithubUserIcon extends FlxSprite
 	public var waitUntilLoad:Null<Float>;
 	private var user:CreditsGitHubContributor;
 	private var size:Int;
+	#if mac
+	private var pendingBytes:openfl.utils.ByteArray = null;
+	private var pendingCached:Bool = false;
+	#end
 
 	public override function new(user:CreditsGitHubContributor, size:Int = 96, waitUntilLoad:Float = 0.25) {
 		this.user = user;
@@ -47,6 +51,31 @@ class GithubUserIcon extends FlxSprite
 
 	override function update(elapsed:Float) {
 		if(waitUntilLoad > 0) waitUntilLoad -= elapsed;
+		#if mac
+		if (pendingCached || pendingBytes != null) {
+			acquireMutex();
+			var key:String = 'GITHUB-USER:${user.login}';
+			if (pendingCached) {
+				pendingCached = false;
+				var cached:FlxGraphic = FlxG.bitmap.get(key);
+				if (cached != null) updateDaFunni(cached);
+			} else if (pendingBytes != null) {
+				var bytes = pendingBytes;
+				pendingBytes = null;
+				try {
+					var bmap = BitmapData.fromBytes(bytes);
+					if (bmap != null) {
+						var leGraphic:FlxGraphic = FlxG.bitmap.add(bmap, false, key);
+						leGraphic.persist = true;
+						updateDaFunni(leGraphic);
+					}
+				} catch(e) {
+					Logs.error('Failed to update the pfp for ${user.login}: ${e.message}');
+				}
+			}
+			releaseMutex();
+		}
+		#end
 		super.update(elapsed);
 	}
 
@@ -83,7 +112,9 @@ class GithubUserIcon extends FlxSprite
 						catch(e) Logs.error('Failed to download github pfp for ${user.login}: ${CoolUtil.removeIP(e.message)} - (Retrying using the api..)');
 
 						if(bytes != null) {
+							#if !mac
 							bmap = BitmapData.fromBytes(bytes);
+							#end
 							planB = false;
 						}
 					}
@@ -93,9 +124,18 @@ class GithubUserIcon extends FlxSprite
 						try bytes = HttpUtil.requestBytes('${user.avatar_url}&size=$size')
 						catch(e) Logs.error('Failed to download github pfp for ${user.login}: ${CoolUtil.removeIP(e.message)}');
 
+						#if !mac
 						if(bytes != null) bmap = BitmapData.fromBytes(bytes);
+						#end
 					}
 
+					#if mac
+					if(bytes != null) {
+						acquireMutex();  // Avoiding critical section  - Nex
+						pendingBytes = bytes;
+						releaseMutex();
+					}
+					#else
 					if(bmap != null) try {
 						acquireMutex();  // Avoiding critical section  - Nex
 						var leGraphic:FlxGraphic = FlxG.bitmap.add(bmap, false, key);
@@ -106,9 +146,14 @@ class GithubUserIcon extends FlxSprite
 					} catch(e) {
 						Logs.error('Failed to update the pfp for ${user.login}: ${e.message}');
 					}
+					#end
 				} else {
 					acquireMutex();
+					#if mac
+					pendingCached = true;
+					#else
 					updateDaFunni(bmap);
+					#end
 					releaseMutex();
 				}
 			});
