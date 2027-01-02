@@ -16,7 +16,7 @@ class HScript extends Script {
 
 	public static function initParser() {
 		var parser = new Parser();
-		parser.allowJSON = parser.allowMetadata = parser.allowTypes = true;
+		parser.allowRegex = parser.allowJSON = parser.allowMetadata = parser.allowTypes = true;
 		parser.preprocessorValues = Script.getDefaultPreprocessors();
 		return parser;
 	}
