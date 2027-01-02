@@ -11,27 +11,30 @@ import openfl.geom.Rectangle;
 class UITextBox extends UISliceSprite implements IUIFocusable {
 	public var label:UIText;
 
-	public var position:Int = 0;
 	public var multiline:Bool = false;
+	public var scrollable:Bool = true;
+	public var textSelectable:Bool = true;
+
+	public var position:Int = 0;
 	public var caretSpr:FlxSprite;
-	public var selectionSpr:UISliceSprite;
 	public var scrollBar:UIScrollBar;
 	public var onChange:String->Void;
-	
+	public var selection:UITextSelection;
+
+	var labelOffsetX:Float = 4; // for the super cool ui code box ima do
+
 	var __lastPosition = -1;
-	var __selectionSprs:Array<UISliceSprite> = [];
 	var __wasFocused:Bool = false;
 	var __anchor:Int = -1; // the position of where the selection started, -1 if nothing
-	var __dragging:Bool = false; // ? maybe make this public?
+	var __dragging:Bool = false;
 
 	public function new(x:Float, y:Float, text:String = "", width:Int = 320, height:Int = 32, multiline:Bool = false, small:Bool = false) {
 		super(x, y, width, height, 'editors/ui/inputbox${small ? "-small" : ""}');
 
 		label = new UIText(0, 0, width, text, small ? 12 : 15);
 		members.push(label);
-		
-		members.push(selectionSpr = makeSelectionSprite());
-		__selectionSprs.push(selectionSpr);
+
+		members.push(selection = new UITextSelection(this, label));
 
 		caretSpr = new FlxSprite(0, 0);
 		caretSpr.makeGraphic(1, 1, -1);
@@ -46,7 +49,6 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			// stop the text from going under the bar
 			label.fieldWidth = width - SCROLLBAR_WIDTH - 4;
 			scrollBar = new UIScrollBar(0, 0, 1, 0, 1, SCROLLBAR_WIDTH, height - PADDING * 2);
-			//scrollBar.onChange = v -> __scroll = v;
 			scrollBar.visible = scrollBar.active = false;
 			members.push(scrollBar);
 		}
@@ -55,13 +57,12 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		cursor = IBEAM;
 	}
 
-	var cacheRect:Rectangle = new Rectangle();
-
 	// https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setdoubleclicktime
 	static inline final DOUBLE_CLICK_SELECT_GRACE_MS = 500;
 	var __prevClickMs:Float = -1000;
-	
-	// should cover most OS-based key repeat gaps 
+	var __clickCount:Int = 0;
+
+	// should cover most OS-based key repeat gaps
 	static inline final CARET_ACTIVE_MS = 400;
 	var __lastCaretActivityMs:Float = -1000;
 	inline function __stampCaretActivity() __lastCaretActivityMs = FlxG.game.ticks;
@@ -74,23 +75,24 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			var index = __getIndexAtMouse();
 			// shift + click extends from where the caret was
 			if (focused && FlxG.keys.pressed.SHIFT) {
-				if (__anchor < 0)
-					__anchor = position;
-			} else
-				__anchor = index;
+				if (__anchor < 0) __anchor = position;
+			} else __anchor = index;
 			position = index;
 			__dragging = true;
 
 			UIState.state.dragFocus = this;
 
-			// customizable grace time via flags?
-			if(FlxG.game.ticks - __prevClickMs < DOUBLE_CLICK_SELECT_GRACE_MS) {
-				selectAll();
+			#if REGION // click-based selection
+			__clickCount = FlxG.game.ticks - __prevClickMs < DOUBLE_CLICK_SELECT_GRACE_MS ? __clickCount + 1 : 1;
+			__prevClickMs = FlxG.game.ticks;
+
+			if(textSelectable && __clickCount > 1) {
+				if(__clickCount == 2) __selectWordAt(index); // <3
+				else __selectLineAt(index);
+
 				__dragging = false;
-				__prevClickMs = -1000; // reset
-			} else {
-				__prevClickMs = FlxG.game.ticks;
 			}
+			#end
 		} else if (__dragging) {
 			__stampCaretActivity();
 			position = __getIndexAtMouse();
@@ -112,9 +114,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		// empty labels USUALLY(?) have no height
 		final off = multiline ? 4 : ((bHeight - Math.max(label.height, label.size + 4)) / 2);
-		
-		label.follow(this, label.autoSize ? (bWidth - label.textField.width) / 2 : 4, off);
+
+		label.follow(this, label.autoSize ? (bWidth - label.textField.width) / 2 : labelOffsetX, off);
 		framesOffset = (selected ? 18 : (hovered ? 9 : 0));
+
+		final rects = getCaretRects();
+		final clampedPos:Int = Std.int(CoolUtil.bound(position, 0, label.text.length));
+
 		@:privateAccess {
 			if (selected) {
 				if (!__wasFocused) {
@@ -129,14 +135,14 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 					}
 				}
 
-				position = Std.int(CoolUtil.bound(position, 0, label.text.length));
-				this.__recordChange();
-				
-				final isCaretActive = __dragging || (FlxG.game.ticks - __lastCaretActivityMs) < CARET_ACTIVE_MS; 
-				caretSpr.alpha = (!hasSelection() && (isCaretActive || (FlxG.game.ticks % 666) >= 333)) ? 1 : 0; // so fast
+				position = clampedPos;
+				this.recordChange();
 
-				final caretRect = __getCaretRects()[Std.int(CoolUtil.bound(position, 0, label.text.length))];
-				caretSpr.follow(this, 4 + caretRect.x, off + caretRect.y);
+				final isCaretActive = __dragging || (FlxG.game.ticks - __lastCaretActivityMs) < CARET_ACTIVE_MS;
+				caretSpr.alpha = (!hasSelection && (isCaretActive || (FlxG.game.ticks % 666) >= 333)) ? 1 : 0; // so fast
+
+				final caretRect = rects[clampedPos];
+				caretSpr.follow(this, labelOffsetX + caretRect.x, off + caretRect.y);
 			} else {
 				if (__wasFocused) {
 					// dont disable typing if another text box took focus
@@ -146,23 +152,25 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 					__wasFocused = false;
 					__anchor = -1;
 					__lastCaretActivityMs = -1000;
-					if (onChange != null)
-						onChange(label.text);
+					if (onChange != null) onChange(label.text);
 				}
 				caretSpr.alpha = 0;
 			}
 		}
 
-		__updateSelectionSprite();
+		if(!textSelectable) __anchor = -1;
+		final showSelection = (focused || __dragging) && hasSelection;
+		selection.start = showSelection ? __selectionStart() : 0;
+		selection.end = showSelection ? __selectionEnd() : 0;
 
-		if(scrollBar != null) __updateScroller(overBar, wasHovered);
+		if(scrollBar != null) updateScroller(overBar, wasHovered, rects, clampedPos);
 	}
 
 	#if REGION // scrollbar
-	
+
 	static inline final SCROLLBAR_WIDTH:Int = 18;
+	static inline final SCROLL_MARGIN:Float = 2;
 	static inline final PADDING = 2;
-	//static inline final MIN_THUMB
 
 	var __scroll:Float = 0;
 
@@ -173,28 +181,23 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	var __clip:FlxRect = new FlxRect();
 	var __barClip:FlxRect = new FlxRect();
 
-	function __updateScroller(overBar:Bool, hovered:Bool) {
-		inline function __withinView(top:Float,height:Float):Bool {
-			return top >= y + PADDING - 2 && top + height <= y + bHeight - PADDING + 2;
-		}
-
-		final rects = __getCaretRects();
+	function updateScroller(overBar:Bool, hovered:Bool, rects:Array<Rectangle>, clampedPos:Int) {
 		final viewHeight:Float = bHeight - PADDING * 2;
-		final maxScroll = Math.max(0, rects[rects.length - 1].bottom + 2 - viewHeight);
+		final maxScroll = Math.max(0, rects[rects.length - 1].bottom + SCROLL_MARGIN * 2 - viewHeight);
 
-		if(position != __lastPosition) {
-			final caret = rects[Std.int(CoolUtil.bound(position, 0, rects.length - 1))];
-			if(caret.y - 2 < __scroll) __scroll = caret.y - 2;
-			if(caret.bottom > __scroll + viewHeight) __scroll = caret.bottom - viewHeight;
-			__lastPosition = position;
+		if(clampedPos != __lastPosition) {
+			final caret = rects[clampedPos];
+			if(caret.y - SCROLL_MARGIN < __scroll) __scroll = caret.y - SCROLL_MARGIN;
+			if(caret.bottom + SCROLL_MARGIN > __scroll + viewHeight) __scroll = caret.bottom + SCROLL_MARGIN- viewHeight;
+			__lastPosition = clampedPos;
 		}
 
-		if((hovered || overBar) && FlxG.mouse.wheel != 0) {
+		if(scrollable && (hovered || overBar) && FlxG.mouse.wheel != 0) {
 			__scroll -= FlxG.mouse.wheel * rects[0].height * 3;
 		}
 
 		#if REGION // fixes the weird scrolling bug
-		if(scrollBar.isScrolling) {
+		if(scrollable && scrollBar.isScrolling) {
 			final cam = __lastDrawCameras[0];
 			final mouse = FlxG.mouse.getViewPosition(cam, FlxPoint.get());
 			final mouseY = mouse.y + cam.scroll.y * scrollFactor.y;
@@ -225,20 +228,16 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		if(focused &&  selectable) {
 			caretSpr.y -= __scroll;
-			caretSpr.visible = __withinView(caretSpr.y, rects[0].height);
+			final caretHeight = rects[0].height;
+			caretSpr.visible = caretSpr.y >= y + PADDING - 2 && caretSpr.y + caretHeight <= y + bHeight - PADDING + 2;
 		}
 
-		for(spr in __selectionSprs) {
-			if(!spr.visible) continue;
+		#if REGION // refresh the selection
+		selection.minY = y + PADDING;
+		selection.maxY = y + bHeight - PADDING;
+		#end
 
-			final top = Math.max(spr.y - __scroll, y + PADDING);
-			final bottom = Math.min(spr.y - __scroll + spr.bHeight, y + bHeight - PADDING);
-			spr.visible = bottom-top >= 2;
-			spr.y = top;
-			spr.bHeight = Std.int(bottom - top);
-		}
-
-		scrollBar.visible = scrollBar.active = maxScroll > 0;
+		scrollBar.visible = scrollBar.active = scrollable && maxScroll > 0;
 		scrollBar.follow(this, bWidth - SCROLLBAR_WIDTH - 2, PADDING);
 
 		#if REGION // clip the scrollbar too :sob:
@@ -263,9 +262,9 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	// how much (length) the label has changed since the last recorded change
 	var __lastDelta:Int = 0;
 
-	function __recordChange() {
-		final anchor = hasSelection() ? __anchor : -1;
-		
+	@:noCompletion function recordChange() {
+		final anchor = hasSelection ? __anchor : -1;
+
 		if(__textBefore == null) {
 			__textBefore = label.text;
 			__caretBefore = position;
@@ -284,7 +283,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				&& Math.abs(delta) == 1 // yo, i keep accidentally typing `Maths` instead of `Math` QwQ - orbl
 				&& delta == __lastDelta
 				&& change.caretAfter == __caretBefore
-				&& !(delta == 1 && label.text.charAt(position - 1) == " "))
+				&& !(delta == 1 && label.text.charCodeAt(position - 1) == " ".code))
 			{
 				change.textAfter = label.text;
 				change.caretAfter = position;
@@ -301,37 +300,36 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			__lastDelta = delta;
 			__textBefore = label.text;
 		}
-		
+
 		__caretBefore = position;
 		__anchorBefore = anchor;
 	}
 	#end
 
 	#if REGION // caret positioning
-	// updates `cacheRect` with the bounds of the character at
-	// `index`, and returns if anything changes.
-	function __getCharacterRect(index:Int):Bool {
-		cacheRect.setEmpty();
-		@:privateAccess label.textField.__getCharBoundaries(index, cacheRect);
-		return cacheRect.height > 0;
-	}
+	@:noCompletion var __cacheRect:Rectangle = new Rectangle();
 
-	inline function __isNewline(char:String):Bool {
-		return char == "\n" || char == "\r"; // yes
+	// updates `__cacheRect` with the bounds of the character at
+	// `index`, and returns if anything changes.
+	@:noCompletion function __getCharacterRect(index:Int):Bool {
+		__cacheRect.setEmpty();
+		@:privateAccess label.textField.__getCharBoundaries(index, __cacheRect);
+		return __cacheRect.height > 0;
 	}
 
 	#if REGION // caret rects
 	@:noCompletion var __caretCache:CaretCache;
-	function __getCaretRects():Array<Rectangle> {
+	function getCaretRects():Array<Rectangle> {
 		// if the label has changed, update the cache
 		if(__caretCache == null || !__caretCache.matches(label)) {
 			__caretCache = new CaretCache(label, __buildCaretRects());
+			selection.dirty = true;
 		}
 		return __caretCache.rects;
 	}
 
 	// one rect per caret pos (including empty lines)
-	function __buildCaretRects():Array<Rectangle> {
+	@:noCompletion function __buildCaretRects():Array<Rectangle> {
 		final text = label.text;
 		final metrics = text.length > 0 ? label.textField.getLineMetrics(0) : null;
 		final lineHeight:Float = metrics != null ? metrics.height : label.size + 4;
@@ -341,17 +339,17 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		var cx = 2.0, cy = 2.0;
 
 		for(i in 0...text.length+1) {
-			if(i < text.length && !__isNewline(text.charAt(i)) && __getCharacterRect(i)) {
-				cx = cacheRect.x;
-				cy = cacheRect.y;
-			} else if (i > 0) if(__isNewline(text.charAt(i-1))) {
+			if(i < text.length && text.charCodeAt(i) != '\n'.code && __getCharacterRect(i)) {
+				cx = __cacheRect.x;
+				cy = __cacheRect.y;
+			} else if (i > 0) if(text.charCodeAt(i-1) == '\n'.code) {
 				//start of empty line
 				cx = 2; // the funi 2 offset
 				cy += lineHeight;
 			} else if (__getCharacterRect(i -1)) {
 				// the end of theline
-				cx = cacheRect.right;
-				cy = cacheRect.y;
+				cx = __cacheRect.right;
+				cy = __cacheRect.y;
 			}
 			rects.push(new Rectangle(cx, cy, 0, lineHeight));
 		}
@@ -360,12 +358,12 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	}
 	#end
 
-	// tHe closest caret position to the given point (relative to label)
-	function __getIndexAtPoint(point:FlxPoint):Int {
+	// The closest caret position to the given point (relative to the label).
+	@:noCompletion function __getIndexAtPoint(point:FlxPoint):Int {
 		var closestIndex = 0;
 		var closestDistX = Math.POSITIVE_INFINITY, closestDistY = Math.POSITIVE_INFINITY;
 
-		for(i => rect in __getCaretRects()) {
+		for(i => rect in getCaretRects()) {
 			// THIS TOOK ME LIKE 2 FREAKIN' HOURS
 			final dy = Math.max(0, Math.max(rect.y - point.y, point.y - rect.bottom));
 			final dx = Math.abs(point.x - rect.x);
@@ -380,9 +378,9 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		return closestIndex;
 	}
 
-	function __getIndexAtMouse():Int {
+	@:noCompletion function __getIndexAtMouse():Int {
 		final cam = __lastDrawCameras[0];
-		
+
 		final pos = FlxG.mouse.getViewPosition(cam, FlxPoint.get());
 		pos.x += cam.scroll.x * scrollFactor.x - label.x;
 		pos.y += cam.scroll.y * scrollFactor.y - label.y;
@@ -392,10 +390,10 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		return index;
 	}
 
-	function __getIndexOnLine(direction:Int):Int {
-		final rects = __getCaretRects();
+	@:noCompletion function __getIndexOnLine(direction:Int):Int {
+		final rects = getCaretRects();
 		final rect = rects[Std.int(CoolUtil.bound(position, 0, label.text.length))];
-		
+
 		#if REGION // UP on anywhere on the first line puts you at the start
 		if(direction < 0 && rect.y <= rects[0].y) {
 			return 0;// start
@@ -407,7 +405,7 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 			return label.text.length; // end
 		}
 		#end
-		
+
 		final point = FlxPoint.get(rect.x, rect.y + rect.height * (.5 + direction));
 		final index = __getIndexAtPoint(point);
 		point.put();
@@ -416,61 +414,21 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	#end
 
 	#if REGION // Selection stuff
-	function makeSelectionSprite():UISliceSprite {
-		// stolen from charting state
-		final spr = new UISliceSprite (0, 0, 2,2, 'editors/ui/selection');
-		spr.visible = false;
-		spr.incorporeal = true;
-		return spr;
-	}
+	public var hasSelection(get, never):Bool;
+	@:noCompletion function get_hasSelection():Bool return __anchor >= 0 && __selectionStart() < __selectionEnd();
 
-	function __updateSelectionSprite() {
-		final lines:Array<Rectangle> = [];
-		if((focused || __dragging) && hasSelection()) {
-			for(i in __selectionStart()...__selectionEnd()) {
-				if(!__getCharacterRect(i)) continue;
-
-				final last = lines[lines.length - 1];
-				if(last != null && Math.abs(last.y - cacheRect.y) < 1) {
-					last.width = cacheRect.right - last.x;
-				} else {
-					lines.push(cacheRect.clone());
-				}
-			}
-		}
-
-		while(__selectionSprs.length < lines.length) {
-			final spr = makeSelectionSprite();
-			members.insert(members.indexOf(caretSpr), spr);
-			__selectionSprs.push(spr);
-		}
-
-		for(i => spr in __selectionSprs) {
-			spr.visible = i < lines.length;
-			if(!spr.visible) continue;
-
-			final line = lines[i];
-
-			spr.bWidth = Std.int(line.width);
-			spr.bHeight = Std.int(line.height);
-			spr.alpha = .45;
-			spr.follow(this, label.x - x + line.x, label.y - y + line.y);
-		}
-	}
-
-	function hasSelection():Bool return __anchor >= 0 && __selectionStart() < __selectionEnd();
-	inline function __selectionStart():Int return FlxMath.maxInt(0, FlxMath.minInt(__anchor, position));
-	inline function __selectionEnd():Int return FlxMath.minInt(label.text.length, FlxMath.maxInt(__anchor, position));
+	@:noCompletion inline function __selectionStart():Int return FlxMath.maxInt(0, FlxMath.minInt(__anchor, position));
+	@:noCompletion inline function __selectionEnd():Int return FlxMath.minInt(label.text.length, FlxMath.maxInt(__anchor, position));
 
 	// As the name suggests, this selects everything, lol
-	function selectAll() {
+	public function selectAll() {
 		__anchor = 0;
 		position = label.text.length;
 		__lastPosition = position;
 	}
 
-	function __getLineSide(end:Bool) {
-		final rects = __getCaretRects();
+	@:noCompletion function __getLineSide(end:Bool) {
+		final rects = getCaretRects();
 		final step = end ? 1 : -1;
 		var i = Std.int(CoolUtil.bound(position, 0, label.text.length));
 		final lineY = rects[i].y;
@@ -483,53 +441,80 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 	}
 
 	// Moves the caret, holding shift selects any characters/spaces along the way
-	function __moveCaret(target:Int, select:Bool) {
+	@:noCompletion function __moveCaret(target:Int, select:Bool) {
 		if (!select) __anchor = -1;
 		else if (__anchor < 0) __anchor = position;
 
 		position = Std.int(CoolUtil.bound(target, 0, label.text.length));
 	}
 
-	function __deleteSelectedText():Bool {
-		if (!hasSelection()) {
+	@:noCompletion function __deleteSelectedText():Bool {
+		if (!hasSelection) {
 			__anchor = -1;
 			return false;
 		}
 
-		__recordChange(); // remember the selection
+		this.recordChange(); // remember the selection
 		final start = __selectionStart();
 		label.text = label.text.substr(0, start) + label.text.substr(__selectionEnd());
 		position = start;
 		__anchor = -1;
 		return true;
 	}
+
+	@:noCompletion function __selectLineAt(index:Int):Void {
+		final text = label.text;
+		final end = text.indexOf("\n", index);
+
+		__anchor = index > 0 ? text.lastIndexOf("\n", index - 1) + 1 : 0;
+		position = end < 0 ? text.length : end;
+	}
+
+	@:noCompletion function __selectWordAt(index:Int):Void
+	{
+		final text = label.text;
+		final atLineEnd = index >= text.length || text.charAt(index) == "\n";
+		if (index > 0 && text.charAt(index - 1) != "\n" && (atLineEnd || (__isSeparators(index) && !__isSeparators(index - 1)))) {
+			index--;
+		}
+
+		final sep = __isSeparators(index);
+		__anchor = __skipGroup(index, -1, sep);
+		position = __skipGroup(index, 1, sep);
+	}
 	#end
 
-	private static var seperators:Array<String> = [
+	static var separators:Array<String> = [
 		" ", "\n", "\t", "\r", "-", "_", "=", "+", "/", "\\", "|", ",", ".", ";", ":", "!", "?", "@", "#", "$", "%", "^", "&", "*", "(", ")", "[", "]", "{",
 		"}", '"', "'", "<", ">"
 	];
 
-	public inline static function isSeperator(char:String):Bool
-		return seperators.contains(char);
+	function __isSeparators(i:Int):Bool {
+		return separators.contains(label.text.charAt(i));
+	}
 
-	public inline static function findWholeWord(text:String, pos:Int, ?isDelete:Bool = false):Null<Array<Int>> {
-		if (text.length == 0)
-			return null;
+	@:noCompletion function __skipGroup(i:Int, step:Int, sep:Bool):Int {
+		final text = label.text;
+		while(step < 0 ? i > 0 : i < text.length) {
+			final next = step < 0 ? i - 1 : i;
+			if(text.charAt(next) == "\n" || __isSeparators(next) != sep) break;
+			i += step;
+		}
+		return i;
+	}
 
-		var start = pos;
-		var end = pos;
+	@:noCompletion function __findWordEdge(from:Int, step:Int, ?separateNewlines:Bool = false):Int {
+		final text = label.text;
+		var i = Std.int(CoolUtil.bound(from, 0, text.length));
 
-		while (!isDelete && start > 0 && !isSeperator(text.charAt(start - 1)))
-			start--;
+		if(step < 0 && i <= 0) return 0;
 
-		while (end < text.length && !isSeperator(text.charAt(end)))
-			end++;
+		final first = step < 0 ? i - 1 : i;
 
-		if (end == pos && isSeperator(text.charAt(end - 1)))
-			start--;
+		if(text.charAt(first) == "\n") return separateNewlines || step > 0 ? i + step : i;
 
-		return [start, end];
+		final sep = __isSeparators(first);
+		return __skipGroup(__skipGroup(i, step, sep), step, !sep);
 	}
 
 	public function onKeyDown(e:KeyCode, modifier:KeyModifier) {
@@ -556,9 +541,9 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 				}
 
 				switch e {
-					case A: selectAll();
+					case A: if(textSelectable) selectAll();
 					case Z | Y:
-						__recordChange();
+						this.recordChange();
 						final undo = (e == Z) && !modifier.shiftKey;
 						final change:TextChange = undo ? changeHistory.undo() : changeHistory.redo();
 
@@ -585,56 +570,32 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 						UIState.playEditorSound(Flags.DEFAULT_EDITOR_PASTE_SOUND);
 
 						// we pasting
-						var data:String = Clipboard.generalClipboard.getData(TEXT_FORMAT);
-						if (data != null)
-							onTextInput(data);
+						final data:String = Clipboard.generalClipboard.getData(TEXT_FORMAT);
+						if (data != null) onTextInput(data);
 					case C:
 						UIState.playEditorSound(Flags.DEFAULT_EDITOR_COPY_SOUND);
 
 						// copying
-						Clipboard.generalClipboard.setData(TEXT_FORMAT, hasSelection() ? label.text.substring(__selectionStart(), __selectionEnd()) : label.text);
+						Clipboard.generalClipboard.setData(TEXT_FORMAT, hasSelection ? label.text.substring(__selectionStart(), __selectionEnd()) : label.text);
 					case X:
 						UIState.playEditorSound(Flags.DEFAULT_EDITOR_CUT_SOUND);
 
 						// cutting
-						if (!hasSelection()) selectAll();
+						if (!hasSelection) selectAll();
 						Clipboard.generalClipboard.setData(TEXT_FORMAT, label.text.substring(__selectionStart(), __selectionEnd()));
 						__deleteSelectedText();
 					default:
 				}
 			#end
-			
+
 			#if REGION // caret movement
-			// todo: shorten this somehow
-			case LEFT:
-				if (hasSelection() && !modifier.shiftKey) {
-					__moveCaret(__selectionStart(), false);
+			case LEFT | RIGHT:
+				if (hasSelection && !modifier.shiftKey) {
+					__moveCaret(e == LEFT ? __selectionStart() : __selectionEnd(), false);
 					return;
 				}
 
-				var target = position - 1;
-				if (modifier.ctrlKey && position > 0) {
-					var wordBounds = findWholeWord(label.text, position);
-					if (wordBounds != null)
-						target = position == wordBounds[0] ? wordBounds[0] - 1 : wordBounds[0];
-					else
-						target = 0;
-				}
-				__moveCaret(target, modifier.shiftKey);
-			case RIGHT:
-				if (hasSelection() && !modifier.shiftKey) {
-					__moveCaret(__selectionEnd(), false);
-					return;
-				}
-
-				var target = position + 1;
-				if (modifier.ctrlKey && position < label.text.length) {
-					var wordBounds = findWholeWord(label.text, position);
-					if (wordBounds != null)
-						target = position == wordBounds[1] ? wordBounds[1] + 1 : wordBounds[1];
-					else
-						target = label.text.length;
-				}
+				final target = modifier.ctrlKey ? __findWordEdge(position, e == LEFT ? -1 : 1) : position + (e == LEFT ? -1 : 1);
 				__moveCaret(target, modifier.shiftKey);
 			case UP | DOWN: if (multiline) __moveCaret(__getIndexOnLine(e == UP ? -1 : 1), modifier.shiftKey);
 			#end
@@ -644,32 +605,37 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 				if (__deleteSelectedText()) return;
 
+				#if REGION // Delete the word on the left of caret.
 				if (modifier.ctrlKey) {
-					var wordBounds = findWholeWord(label.text, position);
-					if (wordBounds != null) {
-						label.text = label.text.substr(0, wordBounds[0]) + label.text.substr(wordBounds[1]);
-						position = wordBounds[0];
+					final start = __findWordEdge(position, -1, true);
+					if(start < position) {
+						this.recordChange();
+						label.text = label.text.substr(0, start) + label.text.substr(position);
+						__moveCaret(start, false);
 					}
 					return;
 				}
+				#end
 
 				if (position > 0) {
 					label.text = label.text.substr(0, position - 1) + label.text.substr(position);
-					changeSelection(-1);
+					__moveCaret(position - 1, false);
 				}
 			case DELETE:
 				UIState.playEditorSound(Flags.DEFAULT_EDITOR_TEXTREMOVE_SOUND);
 
 				if (__deleteSelectedText()) return;
 
+				#if REGION // Delete the word on the right of caret.
 				if (modifier.ctrlKey) {
-					var wordBounds = findWholeWord(label.text, position, true);
-					if (wordBounds != null) {
-						label.text = label.text.substr(0, wordBounds[0]) + label.text.substr(wordBounds[1]);
-						position = wordBounds[0];
+					final end = __findWordEdge(position, 1);
+					if(end > position) {
+						this.recordChange();
+						label.text = label.text.substring(0, position) + label.text.substring(end);
 					}
 					return;
 				}
+				#end
 
 				if (position < label.text.length) {
 					label.text = label.text.substr(0, position) + label.text.substr(position + 1);
@@ -685,15 +651,12 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 		}
 	}
 
-	public function changeSelection(change:Int) {
-		position = Std.int(CoolUtil.bound(position + change, 0, label.text.length));
-	}
-
-	public function onKeyUp(e:KeyCode, modifier:KeyModifier) {}
-
 	public function onTextInput(text:String):Void {
+		// caret can still blink while typing
+		__stampCaretActivity();
+
 		// windows pastes \r\n for some freakin' reason
-		text = StringTools.replace(text, "\r\n", "\n"); // regex instead?
+		text = StringTools.replace(text, "\r\n", "\n");
 		text = StringTools.replace(text, "\r", "\n");
 
 		// non-multiline boxes cannot have newlines
@@ -701,10 +664,13 @@ class UITextBox extends UISliceSprite implements IUIFocusable {
 
 		__deleteSelectedText();
 		label.text = label.text.substr(0, position) + text + label.text.substr(position);
-		position += text.length;
+		__moveCaret(position + text.length, false);
 	}
 
+	#if REGION // UNUSED
+	public function onKeyUp(e:KeyCode, modifier:KeyModifier) {}
 	public function onTextEdit(text:String, start:Int, end:Int):Void {}
+	#end
 }
 
 @:publicFields @:structInit
@@ -716,6 +682,7 @@ final class TextChange {
 	var caretAfter:Int;
 }
 
+// TODO: rework this?
 final class CaretCache {
 	public final rects:Array<Rectangle>;
 
@@ -732,9 +699,8 @@ final class CaretCache {
 		font = label.font;
 	}
 
-	// i dont like this
 	public inline function matches(label:UIText):Bool {
-		return text == label.text 
+		return text == label.text
 			&& size == label.size
 			&& width == label.fieldWidth
 			&& font == label.font;
