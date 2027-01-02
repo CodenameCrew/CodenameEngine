@@ -45,7 +45,6 @@ jobs:
       #       export/release/windows/obj/
       - name: Installing/Updating libraries
         run: |
-          haxelib --always --quiet --global --skip-dependencies update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
       - name: Building the game
         run: haxelib run lime build windows ${{ inputs.release != true && '-DCOMPILE_EXPERIMENTAL' || '' }} -DHXCPP_PDB_FILE="CodenameEngine.pdb"
